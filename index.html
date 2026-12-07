@@ -20,7 +20,7 @@
           }
         }
         const reset = () => {
-          if (location.hash) {
+          if (location.hash && !location.hash.startsWith('#oauth_session=')) {
             try {
               history.replaceState(history.state, '', location.href.split('#')[0])
             } catch {

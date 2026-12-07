@@ -184,6 +184,97 @@ export function useAuth() {
     dispatch(signOutSuccess())
   }, [dispatch])
 
+  const startOAuthLogin = useCallback(
+    async (provider: 'google' | 'github', redirectTo = '/get-started'): Promise<AuthResult> => {
+      const explicitUrl =
+        provider === 'google'
+          ? import.meta.env.VITE_GOOGLE_OAUTH_URL?.trim()
+          : import.meta.env.VITE_GITHUB_OAUTH_URL?.trim()
+      if (explicitUrl) {
+        window.location.assign(explicitUrl)
+        return { ok: true }
+      }
+
+      const safeRedirect = redirectTo.startsWith('/') ? redirectTo : '/get-started'
+      const base = appConfig.authApiBaseUrl
+        ? `${appConfig.authApiBaseUrl.replace(/\/$/, '')}${endpointConfig.authOAuth}`
+        : `${appConfig.apiPrefix}${endpointConfig.authOAuth}`
+      const targetUrl = `${base}?provider=${provider}&mode=json&redirect=${encodeURIComponent(safeRedirect)}`
+
+      try {
+        const res = await fetch(targetUrl, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+        })
+        const contentType = res.headers.get('content-type') || ''
+        if (!contentType.includes('application/json')) {
+          return {
+            ok: false,
+            error: `OAuth sign-in is not connected to a running auth backend yet. Configure ${
+              provider === 'google' ? 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET' : 'GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET'
+            } or VITE_API_BASE_URL, or sign in with your email and password below.`,
+          }
+        }
+        const data = (await res.json()) as { ok?: boolean; authorizeUrl?: string; message?: string }
+        if (!res.ok || !data.ok || !data.authorizeUrl) {
+          return {
+            ok: false,
+            error: data.message || `Could not initiate ${provider} authentication.`,
+          }
+        }
+        window.location.assign(data.authorizeUrl)
+        return { ok: true }
+      } catch {
+        return {
+          ok: false,
+          error: 'Unable to connect to the OAuth endpoint right now. Please try again shortly.',
+        }
+      }
+    },
+    [],
+  )
+
+  const completeOAuthHandoff = useCallback(
+    async (handoff: string): Promise<AuthResult & { redirect?: string }> => {
+      const base = appConfig.authApiBaseUrl
+        ? `${appConfig.authApiBaseUrl.replace(/\/$/, '')}${endpointConfig.authOAuth}`
+        : `${appConfig.apiPrefix}${endpointConfig.authOAuth}`
+      try {
+        const res = await fetch(base, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({ handoff }),
+        })
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean
+          token?: string
+          name?: string
+          email?: string
+          redirect?: string
+          message?: string
+        } | null
+        if (!res.ok || !data?.ok || !data.token || !data.email) {
+          return { ok: false, error: data?.message || 'Could not verify OAuth session.' }
+        }
+        dispatch(
+          signInSuccess({
+            token: data.token,
+            name: data.name || data.email.split('@')[0],
+            email: data.email,
+            authority: [READER],
+          }),
+        )
+        return { ok: true, redirect: data.redirect || '/get-started' }
+      } catch {
+        return { ok: false, error: 'Failed to finalize OAuth session.' }
+      }
+    },
+    [dispatch],
+  )
+
   return {
     authenticated: Boolean(token && signedIn),
     user,
@@ -195,6 +286,8 @@ export function useAuth() {
     hasRegisteredEmail,
     resetAccountPassword,
     signOut,
+    startOAuthLogin,
+    completeOAuthHandoff,
   }
 }
 

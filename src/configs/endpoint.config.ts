@@ -6,6 +6,7 @@ const endpointConfig = {
   authLogin: '/auth/login',
   authRegister: '/auth/register',
   authResetPassword: '/auth/reset-password',
+  authOAuth: '/auth/oauth',
   quranSurahs: '/surah',
   quranSearch: '/search',
 }
