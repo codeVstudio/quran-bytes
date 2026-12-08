@@ -60,7 +60,7 @@
 
 .main-nav a.nav-explore-btn.is-active {
   background: var(--green);
-  border-color: #0b2e22;
+  border-color: var(--green);
   color: #ffffff;
 }
 
@@ -206,7 +206,7 @@
   min-height: 48px;
   padding: 14px 26px;
   border-radius: 8px;
-  border: 1px solid #0b2e22;
+  border: 1px solid var(--green);
   background: var(--green);
   color: #ffffff;
   font-size: 13.5px;
@@ -277,7 +277,7 @@
   min-height: 100vh;
 }
 
-.app-layout > main {
+.app-layout>main {
   width: 100%;
   flex: 1 0 auto;
 }
@@ -1139,6 +1139,7 @@
     opacity: 0;
     transform: translateY(12px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1147,7 +1148,7 @@
 
 .auth-sanctuary-shell {
   --auth-ivory: #f5f0e6;
-  --auth-green: #06452e;
+  --auth-green: var(--green);
   --auth-sage: #dce3cd;
   --auth-ink: #171717;
   position: relative;
@@ -1179,13 +1180,11 @@
 .auth-sanctuary-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    98deg,
-    rgba(245, 240, 230, 0.82) 0%,
-    rgba(245, 240, 230, 0.56) 36%,
-    rgba(245, 240, 230, 0.08) 62%,
-    rgba(245, 240, 230, 0.18) 100%
-  );
+  background: linear-gradient(98deg,
+      rgba(245, 240, 230, 0.82) 0%,
+      rgba(245, 240, 230, 0.56) 36%,
+      rgba(245, 240, 230, 0.08) 62%,
+      rgba(245, 240, 230, 0.18) 100%);
 }
 
 .auth-sanctuary-container {
@@ -1539,7 +1538,7 @@
 
 .auth-card .solid-button:hover:not(:disabled),
 .auth-submit-btn:hover:not(:disabled) {
-  background: #09593c;
+  background: #17523e;
   transform: translateY(-1px);
 }
 
@@ -1669,12 +1668,10 @@
   }
 
   .auth-sanctuary-scrim {
-    background: linear-gradient(
-      180deg,
-      rgba(245, 240, 230, 0.9) 0%,
-      rgba(245, 240, 230, 0.78) 60%,
-      rgba(245, 240, 230, 0.62) 100%
-    );
+    background: linear-gradient(180deg,
+        rgba(245, 240, 230, 0.9) 0%,
+        rgba(245, 240, 230, 0.78) 60%,
+        rgba(245, 240, 230, 0.62) 100%);
   }
 }
 
@@ -1750,6 +1747,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .auth-brand-col,
   .auth-card-col {
     animation: none;
@@ -2626,7 +2624,7 @@
   gap: 12px;
   min-height: 48px;
   padding: 13px 26px;
-  border: 1px solid #0b2e22;
+  border: 1px solid var(--green);
   border-radius: 8px;
   background: var(--green);
   color: #ffffff;
@@ -2891,6 +2889,7 @@
 }
 
 @media (max-width: 899px) {
+
   .editorial-split,
   .contact-layout {
     grid-template-columns: 1fr;
@@ -2906,6 +2905,7 @@
 }
 
 @media (max-width: 719px) {
+
   .editorial-cards-grid,
   .editorial-principles-grid,
   .mission-cards-grid,

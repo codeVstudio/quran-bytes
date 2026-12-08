@@ -246,7 +246,7 @@ svg {
 
 .site-header.is-dark {
   color: var(--ivory);
-  background: #0a2d22;
+  background: var(--green);
   border-color: #2f5443;
 }
 
@@ -1535,7 +1535,7 @@ svg {
   overflow: hidden;
   min-height: min(100svh, 940px);
   color: var(--ivory);
-  background: #0a2d22;
+  background: var(--green);
   padding: 62px var(--pad-right) max(28px, env(safe-area-inset-bottom)) var(--pad-left);
 }
 
@@ -2179,7 +2179,7 @@ svg {
 .solid-button {
   width: 100%;
   padding: 15px 20px;
-  border: 1px solid #174f3b;
+  border: 1px solid var(--green);
   border-radius: 8px;
   background: var(--green);
   color: var(--ivory);
@@ -2362,7 +2362,7 @@ svg {
 }
 
 .help-launcher:hover {
-  background: #174e39;
+  background: #17523e;
 }
 
 .help-launcher svg {
