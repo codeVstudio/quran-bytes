@@ -269,6 +269,31 @@ export async function searchMushaf(
           return results
         }
       } catch {
+        try {
+          const aqRef = await fetchJsonWithTimeout<{
+            data?: Array<{
+              text?: string
+              page?: number
+              surah?: { englishName?: string }
+            }>
+          }>(`${ALQURAN_BASE}/ayah/${sNum}:${aNum}/editions/quran-uthmani,${editionId}`, 8000)
+          const [arEntry, trEntry] = aqRef.data ?? []
+          if (arEntry?.page) {
+            const meta = getSurahByNumber(sNum)
+            results.push({
+              id: `aq-ref-${sNum}-${aNum}`,
+              surahNumber: sNum,
+              surahName: arEntry.surah?.englishName ?? meta.englishName,
+              ayahNumber: aNum,
+              pageNumber: arEntry.page,
+              snippet: trEntry?.text || arEntry.text || `${meta.englishName} ${sNum}:${aNum}`,
+              kind: 'verse',
+            })
+            return results
+          }
+        } catch {
+          // Fall back to Surah start page below if both APIs fail
+        }
         const meta = getSurahByNumber(sNum)
         results.push({
           id: `surah-fallback-${sNum}`,

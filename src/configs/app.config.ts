@@ -18,4 +18,16 @@ const appConfig: AppConfig = {
   enableMock: false,
 }
 
+export const EXPLORE_WORKSPACE_ROUTES = new Set([
+  '/read',
+  '/translation',
+  '/dua-hadith',
+  '/assistant',
+])
+
+export function isExploreWorkspacePath(pathname: string): boolean {
+  const normalized = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/'
+  return EXPLORE_WORKSPACE_ROUTES.has(normalized)
+}
+
 export default appConfig

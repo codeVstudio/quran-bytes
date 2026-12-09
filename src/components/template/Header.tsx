@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { isExploreWorkspacePath } from '@/configs/app.config'
 import useAuth from '@/utils/hooks/useAuth'
 import { cn } from '@/utils/classNames'
 
@@ -12,8 +13,10 @@ export function Header() {
   const [dark, setDark] = useState(false)
 
   const isHome = location.pathname === '/'
+  const isWorkspaceRoute = isExploreWorkspacePath(location.pathname)
 
   useEffect(() => {
+    if (isWorkspaceRoute) return
     const header = headerRef.current
     if (!header) return
 
@@ -79,7 +82,11 @@ export function Header() {
       window.removeEventListener('load', measure)
       ro?.disconnect()
     }
-  }, [isHome])
+  }, [isHome, isWorkspaceRoute])
+
+  if (isWorkspaceRoute) {
+    return null
+  }
 
   return (
     <header

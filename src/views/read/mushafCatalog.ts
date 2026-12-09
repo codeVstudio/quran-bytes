@@ -225,7 +225,7 @@ export function toArabicDigits(num: number): string {
 
 export function getMushafImageUrl(page: number): string {
   const pad = String(clampMushafPage(page)).padStart(3, '0')
-  return `https://android.quran.com/data/width_1260/page${pad}.png`
+  return `https://files.quran.app/hafs/madani/width_1260/page${pad}.png`
 }
 
 export function getMushafFallbackImageUrl(page: number): string {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { LayoutType } from '@/@types/theme'
 import { useAppSelector } from '@/store/hook'
@@ -17,11 +17,17 @@ const layouts: Record<LayoutType, LayoutComponent> = {
 
 export function Layouts() {
   const layoutType = useAppSelector((state) => state.theme.layout.type)
-  const { pathname, search, hash, key } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  const prevPathRef = useRef<string | null>(null)
 
   useEffect(() => {
+    const pathChanged = prevPathRef.current !== pathname
+    prevPathRef.current = pathname
+
     if (!hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      if (pathChanged) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      }
       return
     }
 
@@ -44,7 +50,7 @@ export function Layouts() {
 
     frameId = window.requestAnimationFrame(scrollToTarget)
     return () => window.cancelAnimationFrame(frameId)
-  }, [pathname, search, hash, key])
+  }, [pathname, hash, key])
 
   const AppLayout = useMemo(() => layouts[layoutType] ?? layouts.blank, [layoutType])
 

@@ -6,9 +6,20 @@
   padding-top: clamp(94px, 11vh, 106px);
 }
 
+.mushaf-reader-shell.subpage-shell.is-immersive-shell {
+  padding-top: clamp(14px, 2.2vh, 24px);
+  padding-bottom: 36px;
+}
+
 .mushaf-reader-shell .subpage-topbar {
-  margin-bottom: 8px;
-  padding-bottom: 6px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  padding-bottom: 4px;
 }
 
 .mushaf-reader-shell .subpage-container {
@@ -16,14 +27,15 @@
 }
 
 .mushaf-reader-shell.is-focus-mode .subpage-topbar,
-.mushaf-reader-shell.is-focus-mode .mushaf-subtoolbar {
+.mushaf-reader-shell.is-focus-mode .mushaf-header-tools {
   opacity: 0.42;
   transition: opacity 0.25s ease;
 }
 
 .mushaf-reader-shell.is-focus-mode .subpage-topbar:hover,
-.mushaf-reader-shell.is-focus-mode .mushaf-subtoolbar:hover,
-.mushaf-reader-shell.is-focus-mode .mushaf-subtoolbar:focus-within {
+.mushaf-reader-shell.is-focus-mode .subpage-topbar:focus-within,
+.mushaf-reader-shell.is-focus-mode .mushaf-header-tools:hover,
+.mushaf-reader-shell.is-focus-mode .mushaf-header-tools:focus-within {
   opacity: 1;
 }
 
@@ -33,9 +45,9 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px 18px;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -44,7 +56,7 @@
 }
 
 .mushaf-title-block .subpage-title {
-  font-size: clamp(24px, 2.5vw, 34px);
+  font-size: clamp(23px, 2.35vw, 33px);
   line-height: 1.06;
 }
 
@@ -61,22 +73,31 @@
   margin-inline: 4px;
 }
 
+.mushaf-header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  flex: 1 1 520px;
+}
+
 .mushaf-primary-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .mushaf-select {
   min-height: 36px;
   padding: 6px 10px;
   font-size: 12.5px;
-  max-width: 240px;
+  max-width: 210px;
 }
 
 .mushaf-select-juz {
-  max-width: 155px;
+  max-width: 138px;
 }
 
 .mushaf-page-jump {
@@ -113,41 +134,48 @@
   margin: 0;
 }
 
-/* Compact Action & Search Strip */
-.mushaf-subtoolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  margin-bottom: 8px;
-}
-
+/* Search Field & Reading Tool Pills */
 .mushaf-search-wrap {
   position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1 1 260px;
-  max-width: 420px;
+  flex: 1 1 255px;
+  max-width: 315px;
+}
+
+@media (min-width: 1320px) {
+  .mushaf-search-wrap {
+    flex: 1 1 285px;
+    max-width: 345px;
+  }
 }
 
 .mushaf-search-input {
+  min-width: 0;
+  height: 36px;
   min-height: 36px;
   padding: 6px 12px;
   font-size: 12.5px;
+}
+
+.mushaf-search-wrap .pill-btn {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 14px;
 }
 
 .mushaf-action-pills {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 7px;
 }
 
 .mushaf-action-pills .pill-btn {
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 34px;
+  padding: 5px 12px;
   font-size: 12px;
   gap: 6px;
 }
@@ -184,7 +212,7 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  right: 0;
+  width: max(100%, min(380px, 88vw));
   z-index: 40;
   max-height: 340px;
   overflow-y: auto;
@@ -325,9 +353,20 @@
   cursor: not-allowed;
 }
 
-@media (min-width: 1120px) {
+@media (min-width: 960px) {
   .mushaf-side-arrow {
     display: inline-flex;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .mushaf-side-arrow {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
   }
 }
 
@@ -353,6 +392,14 @@
   width: min(100%, 580px);
   padding: 9px 10px;
   border-radius: 12px;
+}
+
+.mushaf-desk.is-single-mode {
+  padding-bottom: 60px;
+}
+
+.mushaf-turn-bar-bottom {
+  margin-top: 2px;
 }
 
 @media (max-width: 1199px) {
@@ -596,17 +643,51 @@
   min-height: 0;
   margin: clamp(5px, 0.8vw, 10px);
   padding: 2px;
-  border: 1px solid rgba(173, 146, 86, 0.52);
+  border: 1px solid rgba(15, 61, 46, 0.36);
   border-radius: 3px;
   display: flex;
   flex-direction: column;
+}
+
+.mushaf-corner-ornament {
+  position: absolute;
+  width: clamp(8px, 0.9vw, 11px);
+  height: clamp(8px, 0.9vw, 11px);
+  border-color: rgba(173, 138, 66, 0.62);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.mushaf-corner-ornament.is-tl {
+  top: 4px;
+  left: 4px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.mushaf-corner-ornament.is-tr {
+  top: 4px;
+  right: 4px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.mushaf-corner-ornament.is-bl {
+  bottom: 4px;
+  left: 4px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.mushaf-corner-ornament.is-br {
+  bottom: 4px;
+  right: 4px;
+  border-width: 0 1.5px 1.5px 0;
 }
 
 .mushaf-frame-inner {
   flex: 1 1 auto;
   min-height: 0;
   padding: clamp(4px, 0.65vw, 8px) clamp(6px, 0.95vw, 11px);
-  border: 1px solid rgba(15, 61, 46, 0.2);
+  border: 1px solid rgba(176, 141, 69, 0.56);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -642,7 +723,7 @@
   white-space: nowrap;
 }
 
-/* Verified King Fahd Calligraphy Image */
+/* Verified King Fahd Calligraphy Image & Golden Inter-Line Separators */
 .mushaf-calligraphy-wrap {
   position: relative;
   flex: 1 1 auto;
@@ -653,7 +734,33 @@
   padding: clamp(2px, 0.45vh, 6px) 0;
 }
 
+.mushaf-calligraphy-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mushaf-line-separators {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.mushaf-line-separators.is-visible {
+  opacity: 1;
+}
+
 .mushaf-page-img {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -745,8 +852,8 @@
   position: absolute;
   top: 0;
   z-index: 6;
-  width: 22px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   padding: 0;
   display: flex;
   justify-content: center;
@@ -755,12 +862,21 @@
 }
 
 .mushaf-sheet-left .mushaf-ribbon-btn {
-  left: 16px;
+  left: 6px;
 }
 
 .mushaf-sheet-right .mushaf-ribbon-btn,
 .mushaf-sheet-single .mushaf-ribbon-btn {
-  right: 16px;
+  right: 6px;
+}
+
+.mushaf-sheet-left .mushaf-running-header {
+  padding-left: 16px;
+}
+
+.mushaf-sheet-right .mushaf-running-header,
+.mushaf-sheet-single .mushaf-running-header {
+  padding-right: 16px;
 }
 
 .mushaf-ribbon-btn:hover,
@@ -770,7 +886,7 @@
 }
 
 .mushaf-ribbon-btn.is-saved {
-  height: 36px;
+  height: 30px;
 }
 
 .mushaf-ribbon-tail {
@@ -1145,7 +1261,36 @@
 }
 
 /* Mobile & Tablet Responsive Refinements */
+@media (max-width: 1119px) {
+  .mushaf-reader-shell .subpage-topbar {
+    gap: 8px 12px;
+  }
+
+  .mushaf-action-pills {
+    gap: 6px;
+  }
+
+  .mushaf-action-pills .pill-btn {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+}
+
 @media (max-width: 959px) {
+  .mushaf-reader-shell .mushaf-action-pills {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    padding-top: 2px;
+  }
+
+  .mushaf-header-tools {
+    width: 100%;
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
   .mushaf-companion-cols {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1161,9 +1306,36 @@
     max-width: 100%;
   }
 
+  .mushaf-bookmark-popover {
+    position: static;
+  }
+
+  .mushaf-popover-panel {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+
   .mushaf-header {
     gap: 8px;
     margin-bottom: 8px;
+  }
+
+  .mushaf-header-tools {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .mushaf-search-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+  }
+
+  .mushaf-search-panel {
+    width: auto;
+    right: 0;
   }
 
   .mushaf-frame-outer {
@@ -1194,6 +1366,15 @@
 
   .mushaf-turn-btn {
     flex: 1 1 auto;
+  }
+
+  .mushaf-turn-bar-bottom {
+    flex-wrap: nowrap;
+  }
+
+  .mushaf-turn-bar-bottom .mushaf-turn-btn {
+    flex: 0 1 auto;
+    padding: 8px 13px;
   }
 }
 

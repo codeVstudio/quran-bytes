@@ -360,179 +360,8 @@ export function ReadQuranView() {
         <Link to="/get-started" className="back-link">
           <span aria-hidden="true">←</span> Back to Explore
         </Link>
-        <Link
-          to={`/translation?surah=${currentSurah.number}`}
-          className="topbar-secondary-link"
-        >
-          Open Translation View ↗
-        </Link>
-      </div>
 
-      <header className="mushaf-header">
-        <div className="mushaf-title-block">
-          <p className="label subpage-kicker">Madinah Mushaf</p>
-          <h1 className="subpage-title">
-            {currentSurah.englishName}{' '}
-            <em>— {currentSurah.englishNameTranslation}</em>
-          </h1>
-          <p className="mushaf-meta-line">
-            <span className="mushaf-meta-ar" dir="rtl" lang="ar">
-              {currentJuz.arabicName}
-            </span>
-            · Juz {currentJuz.number} of 30 · Surah {currentSurah.number} ({currentSurah.revelationType}) ·{' '}
-            {isSpread
-              ? `Pages ${rightPage}–${leftPage} of ${TOTAL_MUSHAF_PAGES}`
-              : `Page ${currentPage} of ${TOTAL_MUSHAF_PAGES}`}
-          </p>
-        </div>
-
-        <div className="mushaf-primary-controls">
-          <div className="control-group">
-            <label className="sr-only" htmlFor="reader-surah-select">
-              Choose Surah
-            </label>
-            <select
-              id="reader-surah-select"
-              className="editorial-select mushaf-select"
-              value={currentSurah.number}
-              onChange={(e) => {
-                const targetSurah = getSurahByNumber(Number(e.target.value))
-                goToPage(targetSurah.startPage)
-              }}
-            >
-              {MUSHAF_SURAHS.map((item) => (
-                <option key={item.number} value={item.number}>
-                  {item.number}. {item.englishName} (p.{item.startPage})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="control-group">
-            <label className="sr-only" htmlFor="reader-juz-select">
-              Choose Juz
-            </label>
-            <select
-              id="reader-juz-select"
-              className="editorial-select mushaf-select mushaf-select-juz"
-              value={currentJuz.number}
-              onChange={(e) => {
-                const j = MUSHAF_JUZS[Number(e.target.value) - 1]
-                if (j) goToPage(j.startPage)
-              }}
-            >
-              {MUSHAF_JUZS.map((j) => (
-                <option key={j.number} value={j.number}>
-                  Juz {j.number} (p.{j.startPage})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <form
-            className="mushaf-page-jump"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const parsed = Number(pageInput)
-              if (Number.isFinite(parsed)) {
-                goToPage(parsed)
-              }
-            }}
-          >
-            <label htmlFor="reader-page-input">Page</label>
-            <input
-              id="reader-page-input"
-              type="number"
-              min={1}
-              max={TOTAL_MUSHAF_PAGES}
-              className="mushaf-page-input"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value)}
-              onBlur={() => {
-                const parsed = Number(pageInput)
-                if (Number.isFinite(parsed) && parsed >= 1 && parsed <= TOTAL_MUSHAF_PAGES) {
-                  if (parsed !== currentPage) goToPage(parsed)
-                } else {
-                  setPageInput(String(currentPage))
-                }
-              }}
-              aria-label="Mushaf page number (1 to 604)"
-            />
-            <span>/ {TOTAL_MUSHAF_PAGES}</span>
-          </form>
-        </div>
-      </header>
-
-      <div className="mushaf-subtoolbar">
-        <form className="mushaf-search-wrap" onSubmit={(e) => void handleSearchSubmit(e)}>
-          <input
-            id="mushaf-search-input"
-            type="search"
-            className="editorial-search mushaf-search-input"
-            placeholder="Search verse, Surah, 2:255, or page #"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value)
-              if (!e.target.value.trim()) setSearchOpen(false)
-            }}
-            onFocus={() => {
-              if (searchResults.length > 0) setSearchOpen(true)
-            }}
-            aria-label="Search Quran verses, Surahs, or Mushaf page numbers"
-          />
-          <button type="submit" className="pill-btn" aria-label="Search Quran">
-            {searching ? 'Searching…' : 'Search'}
-          </button>
-
-          {searchOpen && (
-            <div className="mushaf-search-panel" role="region" aria-label="Quran search results">
-              <div className="mushaf-audio-actions" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                <span className="mushaf-popover-title" style={{ marginBottom: 0 }}>
-                  {searching ? 'Searching Qur’an…' : `Results (${searchResults.length})`}
-                </span>
-                <button
-                  type="button"
-                  className="mini-action-btn"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  Close
-                </button>
-              </div>
-              {!searching && searchResults.length === 0 ? (
-                <p className="mushaf-empty-note">
-                  No matches found. Try a keyword, Surah name, “2:255”, or page number “1–604”.
-                </p>
-              ) : (
-                searchResults.map((hit) => (
-                  <button
-                    key={hit.id}
-                    type="button"
-                    className="mushaf-search-item"
-                    onClick={() => {
-                      const verseKey = hit.ayahNumber
-                        ? `${hit.surahNumber}:${hit.ayahNumber}`
-                        : undefined
-                      goToPage(hit.pageNumber, verseKey)
-                      if (verseKey) setShowTranslation(true)
-                      setSearchOpen(false)
-                    }}
-                  >
-                    <span className="mushaf-search-item-head">
-                      <span>
-                        {hit.surahName}
-                        {hit.ayahNumber ? ` ${hit.surahNumber}:${hit.ayahNumber}` : ''}
-                      </span>
-                      <span>Page {hit.pageNumber} →</span>
-                    </span>
-                    <span className="mushaf-search-item-snippet">{hit.snippet}</span>
-                  </button>
-                ))
-              )}
-            </div>
-          )}
-        </form>
-
-        <div className="mushaf-action-pills">
+        <div className="mushaf-action-pills" role="toolbar" aria-label="Mushaf reading tools">
           <button
             id="mushaf-translation-toggle"
             type="button"
@@ -648,7 +477,179 @@ export function ReadQuranView() {
             Focus
           </button>
         </div>
+
+        <Link
+          to={`/translation?surah=${currentSurah.number}`}
+          className="topbar-secondary-link"
+        >
+          Open Translation View ↗
+        </Link>
       </div>
+
+      <header className="mushaf-header">
+        <div className="mushaf-title-block">
+          <p className="label subpage-kicker">Madinah Mushaf</p>
+          <h1 className="subpage-title">
+            {currentSurah.englishName}{' '}
+            <em>— {currentSurah.englishNameTranslation}</em>
+          </h1>
+          <p className="mushaf-meta-line">
+            <span className="mushaf-meta-ar" dir="rtl" lang="ar">
+              {currentJuz.arabicName}
+            </span>
+            · Juz {currentJuz.number} of 30 · Surah {currentSurah.number} ({currentSurah.revelationType}) ·{' '}
+            {isSpread
+              ? `Pages ${rightPage}–${leftPage} of ${TOTAL_MUSHAF_PAGES}`
+              : `Page ${currentPage} of ${TOTAL_MUSHAF_PAGES}`}
+          </p>
+        </div>
+
+        <div className="mushaf-header-tools">
+          <form className="mushaf-search-wrap" onSubmit={(e) => void handleSearchSubmit(e)}>
+            <input
+              id="mushaf-search-input"
+              type="search"
+              className="editorial-search mushaf-search-input"
+              placeholder="Search verse, Surah, 2:255, or page #"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                if (!e.target.value.trim()) setSearchOpen(false)
+              }}
+              onFocus={() => {
+                if (searchResults.length > 0) setSearchOpen(true)
+              }}
+              aria-label="Search Quran verses, Surahs, or Mushaf page numbers"
+            />
+            <button type="submit" className="pill-btn" aria-label="Search Quran">
+              {searching ? 'Searching…' : 'Search'}
+            </button>
+
+            {searchOpen && (
+              <div className="mushaf-search-panel" role="region" aria-label="Quran search results">
+                <div className="mushaf-audio-actions" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+                  <span className="mushaf-popover-title" style={{ marginBottom: 0 }}>
+                    {searching ? 'Searching Qur’an…' : `Results (${searchResults.length})`}
+                  </span>
+                  <button
+                    type="button"
+                    className="mini-action-btn"
+                    onClick={() => setSearchOpen(false)}
+                  >
+                    Close
+                  </button>
+                </div>
+                {!searching && searchResults.length === 0 ? (
+                  <p className="mushaf-empty-note">
+                    No matches found. Try a keyword, Surah name, “2:255”, or page number “1–604”.
+                  </p>
+                ) : (
+                  searchResults.map((hit) => (
+                    <button
+                      key={hit.id}
+                      type="button"
+                      className="mushaf-search-item"
+                      onClick={() => {
+                        const verseKey = hit.ayahNumber
+                          ? `${hit.surahNumber}:${hit.ayahNumber}`
+                          : undefined
+                        goToPage(hit.pageNumber, verseKey)
+                        if (verseKey) setShowTranslation(true)
+                        setSearchOpen(false)
+                      }}
+                    >
+                      <span className="mushaf-search-item-head">
+                        <span>
+                          {hit.surahName}
+                          {hit.ayahNumber ? ` ${hit.surahNumber}:${hit.ayahNumber}` : ''}
+                        </span>
+                        <span>Page {hit.pageNumber} →</span>
+                      </span>
+                      <span className="mushaf-search-item-snippet">{hit.snippet}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </form>
+
+          <div className="mushaf-primary-controls">
+            <div className="control-group">
+              <label className="sr-only" htmlFor="reader-surah-select">
+                Choose Surah
+              </label>
+              <select
+                id="reader-surah-select"
+                className="editorial-select mushaf-select"
+                value={currentSurah.number}
+                onChange={(e) => {
+                  const targetSurah = getSurahByNumber(Number(e.target.value))
+                  goToPage(targetSurah.startPage)
+                }}
+              >
+                {MUSHAF_SURAHS.map((item) => (
+                  <option key={item.number} value={item.number}>
+                    {item.number}. {item.englishName} (p.{item.startPage})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="control-group">
+              <label className="sr-only" htmlFor="reader-juz-select">
+                Choose Juz
+              </label>
+              <select
+                id="reader-juz-select"
+                className="editorial-select mushaf-select mushaf-select-juz"
+                value={currentJuz.number}
+                onChange={(e) => {
+                  const j = MUSHAF_JUZS[Number(e.target.value) - 1]
+                  if (j) goToPage(j.startPage)
+                }}
+              >
+                {MUSHAF_JUZS.map((j) => (
+                  <option key={j.number} value={j.number}>
+                    Juz {j.number} (p.{j.startPage})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <form
+              className="mushaf-page-jump"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const parsed = Number(pageInput)
+                if (Number.isFinite(parsed)) {
+                  goToPage(parsed)
+                }
+              }}
+            >
+              <label htmlFor="reader-page-input">Page</label>
+              <input
+                id="reader-page-input"
+                type="number"
+                min={1}
+                max={TOTAL_MUSHAF_PAGES}
+                className="mushaf-page-input"
+                value={pageInput}
+                onChange={(e) => setPageInput(e.target.value)}
+                onBlur={() => {
+                  const parsed = Number(pageInput)
+                  if (Number.isFinite(parsed) && parsed >= 1 && parsed <= TOTAL_MUSHAF_PAGES) {
+                    if (parsed !== currentPage) goToPage(parsed)
+                  } else {
+                    setPageInput(String(currentPage))
+                  }
+                }}
+                aria-label="Mushaf page number (1 to 604)"
+              />
+              <span>/ {TOTAL_MUSHAF_PAGES}</span>
+            </form>
+          </div>
+        </div>
+      </header>
 
       {audioStatus && (
         <div className="mushaf-audio-bar" role="status">
