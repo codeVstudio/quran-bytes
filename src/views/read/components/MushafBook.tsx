@@ -3,18 +3,25 @@ import { cn } from '@/utils/classNames'
 import {
   clampMushafPage,
   getJuzForPage,
-  getMushafFallbackImageUrl,
-  getMushafImageUrl,
   getPrimarySurahForPage,
   getSpreadPages,
   toArabicDigits,
   TOTAL_MUSHAF_PAGES,
 } from '../mushafCatalog'
+import {
+  MUSHAF_EDITIONS,
+  type MushafEdition,
+  type MushafOpeningPageMeta,
+  type MushafSvgLineMeta,
+} from '../mushafEditions'
+import { warmTypesetEdition } from '../api/mushafEditionTextService'
 import { MUSHAF_LINE_SEPARATORS } from '../mushafLineSeparators'
+import MushafTypesetPage from './MushafTypesetPage'
 
 export interface MushafBookProps {
   currentPage: number
   isSpread: boolean
+  edition?: MushafEdition
   bookmarkedPages: number[]
   onPageChange: (page: number) => void
   onTogglePageBookmark: (page: number) => void
@@ -38,14 +45,217 @@ interface SingleFlipState {
 const FLIP_DURATION_MS = 560
 const loadedMushafUrls = new Set<string>()
 
-function warmMushafPages(pages: number[]) {
+const SVG_OVERLAY_VBH = Math.round((550 / 345) * 1260) // 2009 — exact match to 345x550 SVG viewBox
+const svgLineSepCache = new Map<string, Promise<readonly number[]>>()
+
+interface QuranWsPolygonRow {
+  y?: number
+  polygon?: string
+}
+
+type PolyPoint = readonly [number, number]
+
+function parsePolygonParts(poly: string): PolyPoint[][] {
+  if (!poly) return []
+  const parts = poly.includes('M') || poly.includes('m') ? poly.split(/(?=[Mm])/) : [poly]
+  const out: PolyPoint[][] = []
+  for (const part of parts) {
+    const nums = part.match(/-?\d+(?:\.\d+)?/g)
+    if (!nums || nums.length < 6) continue
+    const pts: PolyPoint[] = []
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      const x = Number(nums[i])
+      const y = Number(nums[i + 1])
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        pts.push([x, y])
+      }
+    }
+    if (pts.length >= 3) out.push(pts)
+  }
+  return out
+}
+
+function pointInPolygon(x: number, y: number, pts: readonly PolyPoint[]): boolean {
+  let inside = false
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i]
+    const [xj, yj] = pts[j]
+    const denom = yj - yi
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (denom === 0 ? 1e-9 : denom) + xi) {
+      inside = !inside
+    }
+  }
+  return inside
+}
+
+function clusterSorted(values: number[], threshold: number): number[] {
+  if (values.length === 0) return []
+  const sorted = [...values].sort((a, b) => a - b)
+  const out: number[] = []
+  let sum = sorted[0]
+  let count = 1
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] - sorted[i - 1] <= threshold) {
+      sum += sorted[i]
+      count += 1
+    } else {
+      out.push(sum / count)
+      sum = sorted[i]
+      count = 1
+    }
+  }
+  out.push(sum / count)
+  return out
+}
+
+/**
+ * Fits the rigid 15-line Madinah baseline grid from ayah markers (sub-unit
+ * accuracy), then checks point-in-polygon row coverage so multi-line polygons
+ * are never dropped and Surah header/Bismillah gaps are always skipped.
+ */
+function computeSvgSeparatorYs(
+  rows: QuranWsPolygonRow[],
+  defaultStep: number,
+  defaultBaseY: number,
+  lineYOffset: number,
+): number[] {
+  const allPolys: PolyPoint[][] = []
+  for (const row of rows) {
+    if (row.polygon) {
+      allPolys.push(...parsePolygonParts(row.polygon))
+    }
+  }
+  if (allPolys.length === 0) return []
+
+  const rawAyahYs = rows
+    .map((r) => r.y)
+    .filter((y): y is number => typeof y === 'number' && Number.isFinite(y) && y >= -5 && y <= 555)
+  const ayahYs = clusterSorted(rawAyahYs, 12)
+
+  let step = defaultStep
+  let baseY = defaultBaseY
+
+  if (ayahYs.length >= 2) {
+    const diffs: number[] = []
+    for (let i = 0; i < ayahYs.length; i++) {
+      for (let j = i + 1; j < ayahYs.length; j++) {
+        const d = ayahYs[j] - ayahYs[i]
+        if (d >= 31 && d <= 41) diffs.push(d)
+      }
+    }
+    if (diffs.length > 0) {
+      diffs.sort((a, b) => a - b)
+      step = diffs[Math.floor(diffs.length / 2)]
+    }
+
+    let bestErr = Number.POSITIVE_INFINITY
+    for (let cand = 0; cand < step; cand += 0.25) {
+      let err = 0
+      for (const y of ayahYs) {
+        const rem = (((y - cand) % step) + step) % step
+        const d = Math.min(rem, step - rem)
+        err += d * d
+      }
+      if (err < bestErr) {
+        bestErr = err
+        baseY = cand
+      }
+    }
+
+    let sx = 0
+    let sy = 0
+    let sxx = 0
+    let sxy = 0
+    for (const y of ayahYs) {
+      const k = Math.round((y - baseY) / step)
+      sx += k
+      sy += y
+      sxx += k * k
+      sxy += k * y
+    }
+    const n = ayahYs.length
+    const denom = n * sxx - sx * sx
+    if (denom > 0) {
+      const slope = (n * sxy - sx * sy) / denom
+      const intercept = (sy - slope * sx) / n
+      if (slope >= 32 && slope <= 39) {
+        step = slope
+        baseY = intercept
+      }
+    }
+  } else if (ayahYs.length === 1) {
+    baseY = (((ayahYs[0] % step) + step) % step)
+  }
+
+  while (baseY >= step) baseY -= step
+  while (baseY < 0) baseY += step
+
+  const sampleXs = [30, 80, 130, 170, 210, 260, 310]
+  const occupied: Array<{ slot: number; cy: number }> = []
+  for (let k = 0; baseY + k * step <= 548; k++) {
+    const cy = baseY + k * step
+    if (allPolys.some((pts) => sampleXs.some((x) => pointInPolygon(x, cy, pts)))) {
+      occupied.push({ slot: k, cy })
+    }
+  }
+
+  const seps: number[] = []
+  for (let i = 0; i + 1 < occupied.length; i++) {
+    if (occupied[i + 1].slot === occupied[i].slot + 1) {
+      const midSvgY = (occupied[i].cy + occupied[i + 1].cy) / 2
+      const ovY = Math.round((midSvgY / 550) * SVG_OVERLAY_VBH + lineYOffset)
+      if (ovY > 36 && ovY < SVG_OVERLAY_VBH - 36) {
+        seps.push(ovY)
+      }
+    }
+  }
+  return seps
+}
+
+function loadSvgLineSeparators(
+  meta: MushafSvgLineMeta,
+  page: number,
+): Promise<readonly number[]> {
+  if (page === 1 || page === 2) {
+    return Promise.resolve(meta.openingPages[page].seps)
+  }
+  const jsonUrl = meta.getJsonUrl(page)
+  const existing = svgLineSepCache.get(jsonUrl)
+  if (existing) return existing
+
+  const promise = fetch(jsonUrl)
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      return res.json() as Promise<QuranWsPolygonRow[]>
+    })
+    .then((rows) =>
+      computeSvgSeparatorYs(rows, meta.defaultStep, meta.defaultBaseY, meta.lineYOffset),
+    )
+    .catch(() => {
+      svgLineSepCache.delete(jsonUrl)
+      return []
+    })
+
+  svgLineSepCache.set(jsonUrl, promise)
+  return promise
+}
+
+function warmMushafPages(pages: number[], edition: MushafEdition) {
+  if (edition.renderKind !== 'image') {
+    warmTypesetEdition(edition.renderKind)
+    return
+  }
   pages.forEach((page) => {
     if (page < 1 || page > TOTAL_MUSHAF_PAGES) return
-    const url = getMushafImageUrl(page)
-    if (loadedMushafUrls.has(url)) return
-    const preload = new Image()
-    preload.onload = () => loadedMushafUrls.add(url)
-    preload.src = url
+    const url = edition.getAssetUrls?.(page)[0]
+    if (url && !loadedMushafUrls.has(url)) {
+      const preload = new Image()
+      preload.onload = () => loadedMushafUrls.add(url)
+      preload.src = url
+    }
+    if (edition.svgLineMeta && page > 2) {
+      void loadSvgLineSeparators(edition.svgLineMeta, page)
+    }
   })
 }
 
@@ -53,10 +263,12 @@ function MushafLineOverlay({
   ys,
   narrow,
   visible,
+  vbH = 2038,
 }: {
   ys: readonly number[]
   narrow: boolean
   visible: boolean
+  vbH?: number
 }) {
   const gradId = useId()
   const xStart = narrow ? 180 : 18
@@ -68,7 +280,7 @@ function MushafLineOverlay({
   return (
     <svg
       className={cn('mushaf-line-separators', visible && 'is-visible')}
-      viewBox="0 0 1260 2038"
+      viewBox={`0 0 1260 ${vbH}`}
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
@@ -116,9 +328,226 @@ function MushafLineOverlay({
   )
 }
 
+/**
+ * Refined antique-gold illuminated framing & Bismillah ornament for pages 1 & 2
+ * (Al-Fatihah & opening of Al-Baqarah). Sits strictly behind the SVG calligraphy
+ * and stays clear of both the built-in Surah title and Arabic text glyphs.
+ */
+function OpeningBismillahDecor({
+  meta,
+  visible,
+}: {
+  meta: MushafOpeningPageMeta
+  visible: boolean
+}) {
+  const bandGradId = useId()
+  const ruleGradId = useId()
+  const frameX0 = 96
+  const frameX1 = 1164
+  const frameW = frameX1 - frameX0
+  const frameTop = 276
+  const frameBot = Math.min(SVG_OVERLAY_VBH - 120, meta.bottomY + 62)
+  const cx = 630
+
+  const bTop = meta.bismillahBand?.topY ?? meta.topY
+  const bBot = meta.bismillahBand?.bottomY
+  const bMid = bBot !== undefined ? (bTop + bBot) / 2 : undefined
+
+  return (
+    <svg
+      className={cn('mushaf-opening-decor', visible && 'is-visible')}
+      viewBox={`0 0 1260 ${SVG_OVERLAY_VBH}`}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={bandGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#c49a3a" stopOpacity="0" />
+          <stop offset="16%" stopColor="#c49a3a" stopOpacity="0.11" />
+          <stop offset="50%" stopColor="#d4b15b" stopOpacity="0.16" />
+          <stop offset="84%" stopColor="#c49a3a" stopOpacity="0.11" />
+          <stop offset="100%" stopColor="#c49a3a" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={ruleGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#ad8636" stopOpacity="0.06" />
+          <stop offset="12%" stopColor="#ad8636" stopOpacity="0.72" />
+          <stop offset="50%" stopColor="#a67e2d" stopOpacity="0.92" />
+          <stop offset="88%" stopColor="#ad8636" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#ad8636" stopOpacity="0.06" />
+        </linearGradient>
+      </defs>
+
+      {/* Outer illuminated double-ruled frame */}
+      <rect
+        x={frameX0}
+        y={frameTop}
+        width={frameW}
+        height={frameBot - frameTop}
+        rx="18"
+        fill="#f7efda"
+        fillOpacity="0.22"
+        stroke="#a67e2d"
+        strokeOpacity="0.52"
+        strokeWidth="3.2"
+      />
+      <rect
+        x={frameX0 + 18}
+        y={frameTop + 18}
+        width={frameW - 36}
+        height={frameBot - frameTop - 36}
+        rx="11"
+        fill="none"
+        stroke="#174434"
+        strokeOpacity="0.34"
+        strokeWidth="1.6"
+      />
+
+      {/* Corner gold rosettes */}
+      {[
+        [frameX0 + 18, frameTop + 18],
+        [frameX1 - 18, frameTop + 18],
+        [frameX0 + 18, frameBot - 18],
+        [frameX1 - 18, frameBot - 18],
+      ].map(([rx, ry]) => (
+        <g key={`${rx}-${ry}`} transform={`translate(${rx} ${ry})`}>
+          <path
+            d="M 0 -17 L 5 -5 L 17 0 L 5 5 L 0 17 L -5 5 L -17 0 L -5 -5 Z"
+            fill="#f7f0de"
+            stroke="#a67e2d"
+            strokeWidth="2.1"
+          />
+          <circle cx="0" cy="0" r="4.5" fill="#174434" fillOpacity="0.78" />
+          <circle cx="0" cy="0" r="1.8" fill="#f7f0de" />
+        </g>
+      ))}
+
+      {/* Top illuminated dome crest (palmette finial in empty margin above Surah title) */}
+      <g transform={`translate(${cx} ${frameTop})`}>
+        <path
+          d="M -112 0 C -84 -4 -66 -46 -32 -52 C -14 -55 -7 -72 0 -92 C 7 -72 14 -55 32 -52 C 66 -46 84 -4 112 0 Z"
+          fill="#f2e4bf"
+          fillOpacity="0.92"
+          stroke="#a67e2d"
+          strokeWidth="2.6"
+        />
+        <path
+          d="M -78 -4 C -58 -8 -44 -34 -22 -38 C -9 -40 -4 -52 0 -66 C 4 -52 9 -40 22 -38 C 44 -34 58 -8 78 -4"
+          fill="none"
+          stroke="#174434"
+          strokeOpacity="0.45"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M 0 -44 L 11 -26 L 28 -22 L 11 -16 L 0 0 L -11 -16 L -28 -22 L -11 -26 Z"
+          fill="#a67e2d"
+          fillOpacity="0.9"
+        />
+        <circle cx="0" cy="-22" r="4.8" fill="#f7f0de" />
+        <circle cx="0" cy="-106" r="5" fill="#a67e2d" />
+        <circle cx="-132" cy="-2" r="3.6" fill="#a67e2d" fillOpacity="0.75" />
+        <circle cx="132" cy="-2" r="3.6" fill="#a67e2d" fillOpacity="0.75" />
+      </g>
+
+      {/* Side mid-height subtle diamond clasps inside outer frame */}
+      {[frameX0 + 18, frameX1 - 18].map((sx) => {
+        const sy = Math.round((frameTop + frameBot) / 2)
+        return (
+          <g key={`side-${sx}`} transform={`translate(${sx} ${sy})`}>
+            <path d="M 0 -16 L 9 0 L 0 16 L -9 0 Z" fill="#f7f0de" stroke="#a67e2d" strokeWidth="2" />
+            <circle cx="0" cy="0" r="3" fill="#a67e2d" />
+          </g>
+        )
+      })}
+
+      {/* Illuminated crest rule separating Surah title from Bismillah / opening verse */}
+      <g>
+        <line
+          x1={frameX0 + 54}
+          y1={bTop - 4}
+          x2={frameX1 - 54}
+          y2={bTop - 4}
+          stroke={`url(#${ruleGradId})`}
+          strokeWidth="1.9"
+        />
+        <line
+          x1={frameX0 + 88}
+          y1={bTop + 3}
+          x2={frameX1 - 88}
+          y2={bTop + 3}
+          stroke={`url(#${ruleGradId})`}
+          strokeWidth="1"
+          strokeOpacity="0.65"
+        />
+        <g transform={`translate(${cx} ${bTop - 4})`}>
+          <path
+            d="M -26 0 L -7 -4 L 0 -14 L 7 -4 L 26 0 L 7 4 L 0 14 L -7 4 Z"
+            fill="#f7f0de"
+            stroke="#a67e2d"
+            strokeWidth="1.9"
+          />
+          <circle cx="0" cy="0" r="3.1" fill="#a67e2d" />
+        </g>
+      </g>
+
+      {/* Soft gold parchment halo + flanking margin rosettes around the Bismillah row */}
+      {bBot !== undefined && bMid !== undefined && (
+        <g>
+          <rect
+            x={frameX0 + 36}
+            y={bTop + 6}
+            width={frameW - 72}
+            height={Math.max(54, bBot - bTop - 12)}
+            rx="14"
+            fill={`url(#${bandGradId})`}
+          />
+          {[frameX0 + 74, frameX1 - 74].map((mx) => (
+            <g key={`bism-${mx}`} transform={`translate(${mx} ${bMid})`}>
+              <line
+                x1={mx < cx ? -24 : 24}
+                y1={0}
+                x2={mx < cx ? 38 : -38}
+                y2={0}
+                stroke="#a67e2d"
+                strokeOpacity="0.58"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M 0 -20 L 6 -6 L 20 0 L 6 6 L 0 20 L -6 6 L -20 0 L -6 -6 Z"
+                fill="#f5e9cb"
+                stroke="#a67e2d"
+                strokeWidth="2"
+              />
+              <path
+                d="M 0 -9 L 9 0 L 0 9 L -9 0 Z"
+                fill="#174434"
+                fillOpacity="0.72"
+              />
+              <circle cx="0" cy="0" r="2.6" fill="#f7f0de" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* Bottom closing gold finial rule */}
+      <g transform={`translate(${cx} ${frameBot})`}>
+        <path
+          d="M -68 0 C -46 4 -34 26 -16 30 C -6 32 -3 42 0 54 C 3 42 6 32 16 30 C 34 26 46 4 68 0 Z"
+          fill="#f2e4bf"
+          fillOpacity="0.92"
+          stroke="#a67e2d"
+          strokeWidth="2.2"
+        />
+        <circle cx="0" cy="18" r="4.2" fill="#a67e2d" />
+        <circle cx="0" cy="18" r="1.8" fill="#f7f0de" />
+      </g>
+    </svg>
+  )
+}
+
 interface PageFaceProps {
   pageNumber: number
   side: 'right' | 'left' | 'single'
+  edition: MushafEdition
   isBookmarked: boolean
   interactive?: boolean
   onToggleBookmark?: (page: number) => void
@@ -129,22 +558,33 @@ interface PageFaceProps {
 function MushafPageSheet({
   pageNumber,
   side,
+  edition,
   isBookmarked,
   interactive = true,
   onToggleBookmark,
   onCornerTurn,
   turnHint,
 }: PageFaceProps) {
-  const primaryUrl = getMushafImageUrl(pageNumber)
+  const assetUrls = edition.getAssetUrls?.(pageNumber) ?? []
+  const primaryUrl = assetUrls[0] ?? ''
   const imgRef = useRef<HTMLImageElement>(null)
-  const [imgSrc, setImgSrc] = useState(() => primaryUrl)
-  const [imgLoaded, setImgLoaded] = useState(() => loadedMushafUrls.has(primaryUrl))
+  const [urlIndex, setUrlIndex] = useState(0)
+  const imgSrc = assetUrls[urlIndex] ?? ''
+  const [imgLoaded, setImgLoaded] = useState(() =>
+    Boolean(primaryUrl && loadedMushafUrls.has(primaryUrl)),
+  )
   const [imgFailed, setImgFailed] = useState(false)
+  const [svgSepYs, setSvgSepYs] = useState<readonly number[]>([])
 
   useEffect(() => {
-    const nextUrl = getMushafImageUrl(pageNumber)
-    setImgSrc(nextUrl)
+    const urls = edition.getAssetUrls?.(pageNumber) ?? []
+    const nextUrl = urls[0] ?? ''
+    setUrlIndex(0)
     setImgFailed(false)
+    if (!nextUrl) {
+      setImgLoaded(false)
+      return
+    }
     if (
       loadedMushafUrls.has(nextUrl) ||
       (imgRef.current?.complete && imgRef.current.naturalWidth > 0 && imgRef.current.src === nextUrl)
@@ -154,15 +594,41 @@ function MushafPageSheet({
     } else {
       setImgLoaded(false)
     }
-  }, [pageNumber])
+  }, [edition, pageNumber])
+
+  useEffect(() => {
+    let active = true
+    if (!edition.hasLineSeparators || !edition.svgLineMeta) {
+      setSvgSepYs([])
+      return
+    }
+    if (pageNumber === 1 || pageNumber === 2) {
+      setSvgSepYs(edition.svgLineMeta.openingPages[pageNumber].seps)
+      return
+    }
+    loadSvgLineSeparators(edition.svgLineMeta, pageNumber).then((ys) => {
+      if (active) setSvgSepYs(ys)
+    })
+    return () => {
+      active = false
+    }
+  }, [edition, pageNumber])
+
+  const isSvgAsset = imgSrc.endsWith('.svg')
+  const openingMeta =
+    isSvgAsset && (pageNumber === 1 || pageNumber === 2)
+      ? edition.svgLineMeta?.openingPages[pageNumber]
+      : undefined
+  const overlayYs = isSvgAsset ? svgSepYs : (MUSHAF_LINE_SEPARATORS[pageNumber - 1] ?? [])
+  const overlayVbH = isSvgAsset ? SVG_OVERLAY_VBH : 2038
 
   const surah = getPrimarySurahForPage(pageNumber)
   const juz = getJuzForPage(pageNumber)
 
   const handleImgError = () => {
-    const fallback = getMushafFallbackImageUrl(pageNumber)
-    if (imgSrc === primaryUrl) {
-      setImgSrc(fallback)
+    if (urlIndex + 1 < assetUrls.length) {
+      setUrlIndex(urlIndex + 1)
+      setImgLoaded(false)
     } else {
       setImgFailed(true)
     }
@@ -173,10 +639,11 @@ function MushafPageSheet({
       className={cn(
         'mushaf-sheet',
         `mushaf-sheet-${side}`,
+        `mushaf-edition-${edition.id}`,
         isBookmarked && 'is-bookmarked',
       )}
       data-page={pageNumber}
-      aria-label={`Madinah Mushaf Page ${pageNumber}, Surah ${surah.englishName}, Juz ${juz.number}`}
+      aria-label={`${edition.title} Page ${pageNumber}, Surah ${surah.englishName}, Juz ${juz.number}`}
     >
       <div className="mushaf-paper-grain" aria-hidden="true" />
       <div className="mushaf-spine-lighting" aria-hidden="true" />
@@ -217,42 +684,68 @@ function MushafPageSheet({
           </header>
 
           <div className="mushaf-calligraphy-wrap">
-            {!imgLoaded && !imgFailed && (
-              <div className="mushaf-page-skeleton" aria-hidden="true">
-                <span className="mushaf-skeleton-ring" />
-                <span className="mushaf-skeleton-label">Page {pageNumber}</span>
-              </div>
-            )}
-
-            {imgFailed ? (
-              <div className="mushaf-page-fallback">
-                <p>Madinah Mushaf Page {pageNumber}</p>
-                <span>
-                  Surah {surah.englishName} ({surah.arabicName}) · Juz {juz.number}
-                </span>
-              </div>
+            {edition.renderKind !== 'image' ? (
+              <MushafTypesetPage
+                key={`${edition.renderKind}:${pageNumber}`}
+                pageNumber={pageNumber}
+                variant={edition.renderKind}
+                editionTitle={edition.title}
+              />
             ) : (
-              <div className="mushaf-calligraphy-stage">
-                <MushafLineOverlay
-                  ys={MUSHAF_LINE_SEPARATORS[pageNumber - 1] ?? []}
-                  narrow={pageNumber <= 2}
-                  visible={imgLoaded}
-                />
-                <img
-                  ref={imgRef}
-                  src={imgSrc}
-                  alt={`Authentic Madinah Mushaf Page ${pageNumber} — Surah ${surah.englishName}`}
-                  className={cn('mushaf-page-img', imgLoaded && 'is-loaded')}
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  onLoad={() => {
-                    loadedMushafUrls.add(imgSrc)
-                    setImgLoaded(true)
-                  }}
-                  onError={handleImgError}
-                />
-              </div>
+              <>
+                {!imgLoaded && !imgFailed && (
+                  <div className="mushaf-page-skeleton" aria-hidden="true">
+                    <span className="mushaf-skeleton-ring" />
+                    <span className="mushaf-skeleton-label">
+                      {edition.shortLabel} · Page {pageNumber}
+                    </span>
+                  </div>
+                )}
+
+                {imgFailed ? (
+                  <div className="mushaf-page-fallback">
+                    <p>
+                      {edition.title} · Page {pageNumber}
+                    </p>
+                    <span>
+                      Surah {surah.englishName} ({surah.arabicName}) · Juz {juz.number}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mushaf-calligraphy-stage">
+                    {openingMeta && (
+                      <OpeningBismillahDecor meta={openingMeta} visible={imgLoaded} />
+                    )}
+                    {edition.hasLineSeparators && (
+                      <MushafLineOverlay
+                        ys={overlayYs}
+                        vbH={overlayVbH}
+                        narrow={pageNumber <= 2}
+                        visible={imgLoaded && overlayYs.length > 0}
+                      />
+                    )}
+                    <img
+                      key={`${edition.id}:${pageNumber}:${urlIndex}`}
+                      ref={imgRef}
+                      src={imgSrc}
+                      alt={`${edition.title} Page ${pageNumber} — Surah ${surah.englishName}`}
+                      className={cn(
+                        'mushaf-page-img',
+                        imgSrc.endsWith('.svg') && 'mushaf-page-svg',
+                        imgLoaded && 'is-loaded',
+                      )}
+                      loading="eager"
+                      decoding="async"
+                      draggable={false}
+                      onLoad={() => {
+                        if (imgSrc) loadedMushafUrls.add(imgSrc)
+                        setImgLoaded(true)
+                      }}
+                      onError={handleImgError}
+                    />
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -285,6 +778,7 @@ function MushafPageSheet({
 export function MushafBook({
   currentPage,
   isSpread,
+  edition = MUSHAF_EDITIONS[0],
   bookmarkedPages,
   onPageChange,
   onTogglePageBookmark,
@@ -306,10 +800,13 @@ export function MushafBook({
   useEffect(() => {
     const offsets = isSpread ? [2, 3, -1, -2] : [1, -1, 2]
     const timer = window.setTimeout(() => {
-      warmMushafPages(offsets.map((delta) => currentPage + delta))
+      warmMushafPages(
+        offsets.map((delta) => currentPage + delta),
+        edition,
+      )
     }, 350)
     return () => window.clearTimeout(timer)
-  }, [currentPage, isSpread])
+  }, [currentPage, edition, isSpread])
 
   useEffect(() => {
     return () => {
@@ -384,7 +881,7 @@ export function MushafBook({
       if (rightPage + 2 > TOTAL_MUSHAF_PAGES) return
       const nextRight = clampMushafPage(rightPage + 2)
       const nextSpread = getSpreadPages(nextRight)
-      warmMushafPages([nextSpread.rightPage + 2, nextSpread.leftPage + 2])
+      warmMushafPages([nextSpread.rightPage + 2, nextSpread.leftPage + 2], edition)
       finishSpreadFlip(nextSpread.rightPage, {
         dir: 'next',
         fromRight: rightPage,
@@ -395,14 +892,14 @@ export function MushafBook({
     } else {
       if (currentPage >= TOTAL_MUSHAF_PAGES) return
       const nextSingle = clampMushafPage(currentPage + 1)
-      warmMushafPages([nextSingle, nextSingle + 1])
+      warmMushafPages([nextSingle, nextSingle + 1], edition)
       finishSingleFlip(nextSingle, {
         dir: 'next',
         fromPage: currentPage,
         toPage: nextSingle,
       })
     }
-  }, [currentPage, finishSingleFlip, finishSpreadFlip, isSpread, leftPage, rightPage, singleFlip, spreadFlip])
+  }, [currentPage, edition, finishSingleFlip, finishSpreadFlip, isSpread, leftPage, rightPage, singleFlip, spreadFlip])
 
   const handleTurnPrev = useCallback(() => {
     if (spreadFlip || singleFlip) return
@@ -410,7 +907,7 @@ export function MushafBook({
       if (rightPage <= 1) return
       const prevRight = clampMushafPage(rightPage - 2)
       const prevSpread = getSpreadPages(prevRight)
-      warmMushafPages([prevSpread.rightPage - 2, prevSpread.leftPage - 2])
+      warmMushafPages([prevSpread.rightPage - 2, prevSpread.leftPage - 2], edition)
       finishSpreadFlip(prevSpread.rightPage, {
         dir: 'prev',
         fromRight: rightPage,
@@ -421,14 +918,14 @@ export function MushafBook({
     } else {
       if (currentPage <= 1) return
       const prevSingle = clampMushafPage(currentPage - 1)
-      warmMushafPages([prevSingle, prevSingle - 1])
+      warmMushafPages([prevSingle, prevSingle - 1], edition)
       finishSingleFlip(prevSingle, {
         dir: 'prev',
         fromPage: currentPage,
         toPage: prevSingle,
       })
     }
-  }, [currentPage, finishSingleFlip, finishSpreadFlip, isSpread, leftPage, rightPage, singleFlip, spreadFlip])
+  }, [currentPage, edition, finishSingleFlip, finishSpreadFlip, isSpread, leftPage, rightPage, singleFlip, spreadFlip])
 
   // Swipe / drag gesture handler for single-page mode (and quick drag turn on touch)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -524,6 +1021,7 @@ export function MushafBook({
                 <MushafPageSheet
                   pageNumber={shownLeftPage}
                   side="left"
+                  edition={edition}
                   isBookmarked={bookmarkedPages.includes(shownLeftPage)}
                   onToggleBookmark={onTogglePageBookmark}
                   onCornerTurn={canGoNext ? handleTurnNext : undefined}
@@ -541,6 +1039,7 @@ export function MushafBook({
                 <MushafPageSheet
                   pageNumber={shownRightPage}
                   side="right"
+                  edition={edition}
                   isBookmarked={bookmarkedPages.includes(shownRightPage)}
                   onToggleBookmark={onTogglePageBookmark}
                   onCornerTurn={canGoPrev ? handleTurnPrev : undefined}
@@ -560,6 +1059,7 @@ export function MushafBook({
                     <MushafPageSheet
                       pageNumber={spreadFlip.dir === 'next' ? spreadFlip.fromLeft : spreadFlip.fromRight}
                       side={spreadFlip.dir === 'next' ? 'left' : 'right'}
+                      edition={edition}
                       isBookmarked={bookmarkedPages.includes(
                         spreadFlip.dir === 'next' ? spreadFlip.fromLeft : spreadFlip.fromRight,
                       )}
@@ -571,6 +1071,7 @@ export function MushafBook({
                     <MushafPageSheet
                       pageNumber={spreadFlip.dir === 'next' ? spreadFlip.toRight : spreadFlip.toLeft}
                       side={spreadFlip.dir === 'next' ? 'right' : 'left'}
+                      edition={edition}
                       isBookmarked={bookmarkedPages.includes(
                         spreadFlip.dir === 'next' ? spreadFlip.toRight : spreadFlip.toLeft,
                       )}
@@ -599,6 +1100,7 @@ export function MushafBook({
                 <MushafPageSheet
                   pageNumber={singleFlip ? singleFlip.toPage : currentPage}
                   side="single"
+                  edition={edition}
                   isBookmarked={bookmarkedPages.includes(singleFlip ? singleFlip.toPage : currentPage)}
                   onToggleBookmark={onTogglePageBookmark}
                   onCornerTurn={canGoNext ? handleTurnNext : undefined}
@@ -616,6 +1118,7 @@ export function MushafBook({
                     <MushafPageSheet
                       pageNumber={singleFlip.fromPage}
                       side="single"
+                      edition={edition}
                       isBookmarked={bookmarkedPages.includes(singleFlip.fromPage)}
                       interactive={false}
                     />
