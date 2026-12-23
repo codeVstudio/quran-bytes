@@ -27,11 +27,28 @@ import {
   type MushafPageVerse,
   type MushafSearchResult,
 } from './api/mushafService'
+import {
+  DEFAULT_MUSHAF_EDITION_ID,
+  getMushafEdition,
+  isValidMushafEditionId,
+  MUSHAF_EDITIONS,
+  type MushafEditionId,
+} from './mushafEditions'
 import './readMushaf.css'
 
 const PAGE_BOOKMARKS_KEY = 'qb_mushaf_page_bookmarks_v1'
 const LAST_PAGE_KEY = 'qb_mushaf_last_page_v1'
+const MUSHAF_EDITION_KEY = 'qb_mushaf_edition_v1'
 const SPREAD_MIN_WIDTH = 960
+
+function readStoredMushafEdition(): MushafEditionId {
+  try {
+    const raw = window.localStorage.getItem(MUSHAF_EDITION_KEY)
+    return isValidMushafEditionId(raw) ? raw : DEFAULT_MUSHAF_EDITION_ID
+  } catch {
+    return DEFAULT_MUSHAF_EDITION_ID
+  }
+}
 
 function readStoredPageBookmarks(): number[] {
   try {
@@ -99,6 +116,13 @@ export function ReadQuranView() {
     typeof window !== 'undefined' ? readStoredPageBookmarks() : [],
   )
 
+  const [mushafEditionId, setMushafEditionId] = useState<MushafEditionId>(() => {
+    const param = searchParams.get('mushaf')
+    if (isValidMushafEditionId(param)) return param
+    return typeof window !== 'undefined' ? readStoredMushafEdition() : DEFAULT_MUSHAF_EDITION_ID
+  })
+  const activeMushaf = useMemo(() => getMushafEdition(mushafEditionId), [mushafEditionId])
+
   const [editionId, setEditionId] = useState<string>(preferredEdition || 'en.sahih')
   const [pageVersesMap, setPageVersesMap] = useState<Record<number, MushafPageData>>({})
   const [companionLoading, setCompanionLoading] = useState(false)
@@ -146,9 +170,32 @@ export function ReadQuranView() {
       } catch {
         // Ignore storage quota issues
       }
-      setSearchParams({ page: String(safe), surah: String(surah.number) }, { replace: true })
+      setSearchParams(
+        { page: String(safe), surah: String(surah.number), mushaf: mushafEditionId },
+        { replace: true },
+      )
     },
-    [dispatch, setSearchParams],
+    [dispatch, mushafEditionId, setSearchParams],
+  )
+
+  const handleSelectMushaf = useCallback(
+    (nextId: MushafEditionId) => {
+      setMushafEditionId(nextId)
+      try {
+        window.localStorage.setItem(MUSHAF_EDITION_KEY, nextId)
+      } catch {
+        // Ignore storage quota issues
+      }
+      setSearchParams(
+        {
+          page: String(currentPage),
+          surah: String(currentSurah.number),
+          mushaf: nextId,
+        },
+        { replace: true },
+      )
+    },
+    [currentPage, currentSurah.number, setSearchParams],
   )
 
   // Persist page bookmarks
@@ -488,7 +535,7 @@ export function ReadQuranView() {
 
       <header className="mushaf-header">
         <div className="mushaf-title-block">
-          <p className="label subpage-kicker">Madinah Mushaf</p>
+          <p className="label subpage-kicker">{activeMushaf.kicker}</p>
           <h1 className="subpage-title">
             {currentSurah.englishName}{' '}
             <em>— {currentSurah.englishNameTranslation}</em>
@@ -574,6 +621,29 @@ export function ReadQuranView() {
           </form>
 
           <div className="mushaf-primary-controls">
+            <div className="control-group">
+              <label className="sr-only" htmlFor="reader-mushaf-select">
+                Choose Mushaf edition
+              </label>
+              <select
+                id="reader-mushaf-select"
+                className="editorial-select mushaf-select mushaf-select-edition"
+                value={mushafEditionId}
+                onChange={(e) => {
+                  const next = e.target.value
+                  if (isValidMushafEditionId(next)) {
+                    handleSelectMushaf(next)
+                  }
+                }}
+              >
+                {MUSHAF_EDITIONS.map((ed) => (
+                  <option key={ed.id} value={ed.id}>
+                    {ed.order}. {ed.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="control-group">
               <label className="sr-only" htmlFor="reader-surah-select">
                 Choose Surah
@@ -695,6 +765,7 @@ export function ReadQuranView() {
       <MushafBook
         currentPage={currentPage}
         isSpread={isSpread}
+        edition={activeMushaf}
         bookmarkedPages={bookmarkedPages}
         onPageChange={(page) => goToPage(page)}
         onTogglePageBookmark={handleTogglePageBookmark}
