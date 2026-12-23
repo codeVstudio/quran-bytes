@@ -99,32 +99,48 @@ function CartoucheFlank({ side }: { side: 'left' | 'right' }) {
       aria-hidden="true"
     >
       <path
-        d="M 32 4 L 54 14 L 60 32 L 54 50 L 32 60 L 10 50 L 4 32 L 10 14 Z"
-        fill="#efe6ce"
-        stroke="#1a1712"
+        d="M 32 5 L 53 15 L 59 32 L 53 49 L 32 59 L 11 49 L 5 32 L 11 15 Z"
+        fill="#f5ebd1"
+        stroke="#a67e2d"
         strokeWidth="2.1"
       />
       <path
-        d="M 32 11 L 48 19 L 52 32 L 48 45 L 32 53 L 16 45 L 12 32 L 16 19 Z"
+        d="M 32 12 L 47 19 L 51 32 L 47 45 L 32 52 L 17 45 L 13 32 L 17 19 Z"
         fill="none"
-        stroke="#a67e2d"
-        strokeWidth="1.7"
+        stroke="#174434"
+        strokeOpacity="0.45"
+        strokeWidth="1.5"
       />
       <path
-        d="M 32 19 L 44 32 L 32 45 L 20 32 Z"
-        fill="#1a1712"
+        d="M 32 20 L 43 32 L 32 44 L 21 32 Z"
+        fill="#a67e2d"
         fillOpacity="0.86"
       />
-      <circle cx="32" cy="32" r="4.2" fill="#f7f0de" />
+      <circle cx="32" cy="32" r="3.8" fill="#f7f0de" />
     </svg>
   )
 }
 
 /**
- * Traditional monochrome ink & antique-gold Surah cartouche styled after
- * printed King Fahd Complex Madinah Mushaf headers.
+ * Antique-gold & emerald Surah header cartouche aligned visually with the
+ * printed King Fahd Complex vector SVG editions.
  */
-function SurahCartouche({ arabicName }: { arabicName: string }) {
+function SurahCartouche({
+  arabicName,
+  isOpening,
+}: {
+  arabicName: string
+  isOpening: boolean
+}) {
+  if (isOpening) {
+    return (
+      <div className="mushaf-opening-surah-head">
+        <span className="mushaf-opening-surah-title">سُورَةُ {arabicName}</span>
+        <span className="mushaf-opening-crest-rule" aria-hidden="true" />
+      </div>
+    )
+  }
+
   return (
     <div className="mushaf-surah-cartouche">
       <div className="mushaf-cartouche-inner">
@@ -133,6 +149,126 @@ function SurahCartouche({ arabicName }: { arabicName: string }) {
         <CartoucheFlank side="left" />
       </div>
     </div>
+  )
+}
+
+/**
+ * Mirrors OpeningBismillahDecor from MushafBook.tsx so Al-Susi & Indo-Pak
+ * opening pages (1 & 2) share the exact same illuminated frame, palmette
+ * crown crest, corner rosettes, side clasps, and bottom finial as the SVGs.
+ */
+function TypesetOpeningFrame({ vbH }: { vbH: number }) {
+  const safeVbH = vbH > 200 ? vbH : 2009
+  const frameX0 = 64
+  const frameX1 = 1196
+  const frameW = frameX1 - frameX0
+  const frameTop = 148
+  const frameBot = safeVbH - 96
+  const cx = 630
+
+  return (
+    <svg
+      className="mushaf-opening-decor is-visible mushaf-typeset-opening-frame"
+      viewBox={`0 0 1260 ${safeVbH}`}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      <rect
+        x={frameX0}
+        y={frameTop}
+        width={frameW}
+        height={frameBot - frameTop}
+        rx="18"
+        fill="#f7efda"
+        fillOpacity="0.22"
+        stroke="#a67e2d"
+        strokeOpacity="0.55"
+        strokeWidth="3.2"
+        vectorEffect="non-scaling-stroke"
+      />
+      <rect
+        x={frameX0 + 18}
+        y={frameTop + 18}
+        width={frameW - 36}
+        height={frameBot - frameTop - 36}
+        rx="11"
+        fill="none"
+        stroke="#174434"
+        strokeOpacity="0.34"
+        strokeWidth="1.6"
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Corner gold rosettes */}
+      {[
+        [frameX0 + 18, frameTop + 18],
+        [frameX1 - 18, frameTop + 18],
+        [frameX0 + 18, frameBot - 18],
+        [frameX1 - 18, frameBot - 18],
+      ].map(([rx, ry]) => (
+        <g key={`${rx}-${ry}`} transform={`translate(${rx} ${ry})`}>
+          <path
+            d="M 0 -17 L 5 -5 L 17 0 L 5 5 L 0 17 L -5 5 L -17 0 L -5 -5 Z"
+            fill="#f7f0de"
+            stroke="#a67e2d"
+            strokeWidth="2.1"
+          />
+          <circle cx="0" cy="0" r="4.5" fill="#174434" fillOpacity="0.78" />
+          <circle cx="0" cy="0" r="1.8" fill="#f7f0de" />
+        </g>
+      ))}
+
+      {/* Top illuminated dome crest (palmette finial) */}
+      <g transform={`translate(${cx} ${frameTop})`}>
+        <path
+          d="M -112 0 C -84 -4 -66 -46 -32 -52 C -14 -55 -7 -72 0 -92 C 7 -72 14 -55 32 -52 C 66 -46 84 -4 112 0 Z"
+          fill="#f2e4bf"
+          fillOpacity="0.92"
+          stroke="#a67e2d"
+          strokeWidth="2.6"
+        />
+        <path
+          d="M -78 -4 C -58 -8 -44 -34 -22 -38 C -9 -40 -4 -52 0 -66 C 4 -52 9 -40 22 -38 C 44 -34 58 -8 78 -4"
+          fill="none"
+          stroke="#174434"
+          strokeOpacity="0.45"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M 0 -44 L 11 -26 L 28 -22 L 11 -16 L 0 0 L -11 -16 L -28 -22 L -11 -26 Z"
+          fill="#a67e2d"
+          fillOpacity="0.9"
+        />
+        <circle cx="0" cy="-22" r="4.8" fill="#f7f0de" />
+        <circle cx="0" cy="-106" r="5" fill="#a67e2d" />
+        <circle cx="-132" cy="-2" r="3.6" fill="#a67e2d" fillOpacity="0.75" />
+        <circle cx="132" cy="-2" r="3.6" fill="#a67e2d" fillOpacity="0.75" />
+      </g>
+
+      {/* Side mid-height diamond clasps */}
+      {[frameX0 + 18, frameX1 - 18].map((sx) => {
+        const sy = Math.round((frameTop + frameBot) / 2)
+        return (
+          <g key={`side-${sx}`} transform={`translate(${sx} ${sy})`}>
+            <path d="M 0 -16 L 9 0 L 0 16 L -9 0 Z" fill="#f7f0de" stroke="#a67e2d" strokeWidth="2" />
+            <circle cx="0" cy="0" r="3" fill="#a67e2d" />
+          </g>
+        )
+      })}
+
+      {/* Bottom finial */}
+      <g transform={`translate(${cx} ${frameBot})`}>
+        <path
+          d="M -68 0 C -44 4 -30 28 0 36 C 30 28 44 4 68 0 Z"
+          fill="#f2e4bf"
+          fillOpacity="0.9"
+          stroke="#a67e2d"
+          strokeWidth="2.2"
+        />
+        <circle cx="0" cy="14" r="4.2" fill="#174434" fillOpacity="0.75" />
+        <circle cx="0" cy="48" r="3.8" fill="#a67e2d" />
+      </g>
+    </svg>
   )
 }
 
@@ -430,6 +566,8 @@ export function MushafTypesetPage({
       dir="rtl"
       lang="ar"
     >
+      {isOpeningPage && <TypesetOpeningFrame vbH={separators.vbH} />}
+
       <TypesetLineSeparators
         vbH={separators.vbH}
         ys={separators.ys}
@@ -439,7 +577,12 @@ export function MushafTypesetPage({
       <div ref={innerRef} className="mushaf-typeset-inner">
         {data.blocks.map((block) => (
           <div key={`b-${block.surahNumber}`} className="mushaf-typeset-block">
-            {block.showHeader && <SurahCartouche arabicName={block.surahArabicName} />}
+            {block.showHeader && (
+              <SurahCartouche
+                arabicName={block.surahArabicName}
+                isOpening={isOpeningPage}
+              />
+            )}
 
             {block.showBismillah &&
               (isOpeningPage ? (
