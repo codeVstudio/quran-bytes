@@ -1,6 +1,26 @@
 /* ==========================================================================
-   Quran Bytes — Digital Madinah Mushaf Reader (Strictly Scoped to /read)
+   Quran Bytes — Digital Multi-Riwayah Mushaf Reader (Strictly Scoped to /read)
    ========================================================================== */
+
+@font-face {
+  font-family: 'QuranBytesIndoPak';
+  src: url('https://cdn.jsdelivr.net/gh/quran8vs/IndoPak@main/fonts/1.woff2') format('woff2'),
+    url('https://cdn.jsdelivr.net/gh/quran8vs/IndoPak@main/fonts/1.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'QuranBytesSusi';
+  src: url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/soosi/font/soosi.9.woff2')
+    format('woff2'),
+    url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/soosi/font/soosi.9.ttf')
+      format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 .mushaf-reader-shell.subpage-shell {
   padding-top: clamp(94px, 11vh, 106px);
@@ -79,7 +99,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px 12px;
-  flex: 1 1 520px;
+  flex: 1 1 560px;
 }
 
 .mushaf-primary-controls {
@@ -94,6 +114,10 @@
   padding: 6px 10px;
   font-size: 12.5px;
   max-width: 210px;
+}
+
+.mushaf-select-edition {
+  max-width: 230px;
 }
 
 .mushaf-select-juz {
@@ -731,7 +755,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(2px, 0.45vh, 6px) 0;
+  padding: clamp(8px, 1.5vh, 14px) clamp(4px, 0.8%, 10px);
 }
 
 .mushaf-calligraphy-stage {
@@ -755,6 +779,21 @@
 }
 
 .mushaf-line-separators.is-visible {
+  opacity: 1;
+}
+
+.mushaf-opening-decor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.mushaf-opening-decor.is-visible {
   opacity: 1;
 }
 
@@ -1401,5 +1440,219 @@
   .mushaf-single-flip-leaf,
   .mushaf-curl-shade {
     animation: none !important;
+  }
+}
+
+/* Vector SVG Mushaf Pages (Hafs, Warsh, Qalun, Al-Duri, Shu'bah via cdn.quran.ws) */
+.mushaf-page-svg {
+  padding: 0;
+  filter: contrast(1.06);
+}
+
+/* All 7 editions share the identical emerald-and-gold Madinah Mushaf frame */
+
+/* ==========================================================================
+   Typeset Mushaf Pages (Indo-Pak Nastaliq & 5 KFGQPC Classical Riwayat)
+   Styled to match the Madinah Uthmani – Hafs first edition visually
+   ========================================================================== */
+
+.mushaf-typeset-page {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: clamp(4px, 0.9%, 8px) clamp(4px, 0.9%, 8px);
+  color: #0d0d0d;
+  scrollbar-width: thin;
+}
+
+.mushaf-typeset-separators {
+  z-index: 0;
+}
+
+/* margin-block: auto centers short pages without clipping; font-size is auto-fitted in JS */
+.mushaf-typeset-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex-shrink: 0;
+  margin-block: auto;
+  font-size: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22em;
+}
+
+.mushaf-typeset-page.is-opening-page .mushaf-typeset-inner {
+  max-width: 96%;
+  margin-inline: auto;
+  gap: 0.28em;
+  padding: 0.45em 0.4em;
+  border: 1.5px solid rgba(166, 126, 45, 0.58);
+  border-radius: 10px;
+  background: rgba(247, 239, 218, 0.38);
+  box-shadow: inset 0 0 0 4px rgba(247, 240, 222, 0.72),
+    inset 0 0 0 5px rgba(23, 68, 52, 0.28);
+}
+
+.mushaf-typeset-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14em;
+}
+
+.mushaf-surah-cartouche {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 2px;
+  margin-block: 0.08em;
+  border: 1.5px solid #1a1712;
+  border-radius: 3px;
+  background: rgba(247, 240, 222, 0.92);
+}
+
+.mushaf-cartouche-inner {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em;
+  padding: 0.14em 0.32em;
+  border: 1px solid rgba(166, 126, 45, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(26, 23, 18, 0.18);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(173, 134, 54, 0.12) 0%,
+      rgba(247, 240, 222, 0.65) 14%,
+      rgba(247, 240, 222, 0.65) 86%,
+      rgba(173, 134, 54, 0.12) 100%
+    );
+}
+
+.mushaf-cartouche-flank {
+  flex: 0 0 auto;
+  width: 1.32em;
+  height: 1.32em;
+}
+
+.mushaf-surah-cartouche-title {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  font-family: 'Amiri', var(--arabic);
+  font-weight: 700;
+  font-size: 0.84em;
+  line-height: 1.25;
+  color: #0d0d0d;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mushaf-bismillah {
+  font-family: 'Amiri', var(--arabic);
+  text-align: center;
+  color: #0d0d0d;
+  mix-blend-mode: multiply;
+  margin: 0;
+  font-size: 0.78em;
+  line-height: 1.55;
+}
+
+.mushaf-bismillah-orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  padding: 0.22em 0.3em;
+  margin-block: 0.12em 0.18em;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    rgba(196, 154, 58, 0) 0%,
+    rgba(196, 154, 58, 0.13) 18%,
+    rgba(212, 177, 91, 0.2) 50%,
+    rgba(196, 154, 58, 0.13) 82%,
+    rgba(196, 154, 58, 0) 100%
+  );
+  border-block: 1px solid rgba(166, 126, 45, 0.42);
+}
+
+.mushaf-bismillah-orn .mushaf-bismillah {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+.mushaf-bismillah-rosette {
+  flex: 0 0 auto;
+  width: 0.76em;
+  height: 0.76em;
+}
+
+.mushaf-bismillah-rule {
+  flex: 1 1 0.5em;
+  min-width: 0.35em;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(173, 134, 54, 0.12),
+    rgba(166, 126, 45, 0.72),
+    rgba(173, 134, 54, 0.12)
+  );
+}
+
+.mushaf-typeset-page.is-variant-indopak .mushaf-typeset-flow {
+  font-family: 'QuranBytesIndoPak', 'Amiri', serif;
+}
+
+.mushaf-typeset-page.is-variant-soosi .mushaf-typeset-flow {
+  font-family: 'QuranBytesSusi', 'Amiri', serif;
+}
+
+/* Al-Susi (soosi.9.ttf) max ink span = 1.775em; 1.88em gives ~0.10em clearance above/below lines */
+.mushaf-typeset-flow {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.88;
+  color: #0d0d0d;
+  mix-blend-mode: multiply;
+  text-align: justify;
+  text-align-last: center;
+  word-spacing: 0.02em;
+  overflow-wrap: break-word;
+}
+
+.mushaf-typeset-flow.is-centered-flow {
+  text-align: center;
+}
+
+.mushaf-typeset-page.is-opening-page .mushaf-typeset-flow {
+  line-height: 2;
+}
+
+/* Indo-Pak Nastaliq (1.ttf) max ink span = 1.905em; 2.02em gives ~0.11em clearance above/below lines */
+.mushaf-typeset-page.is-variant-indopak .mushaf-typeset-flow {
+  line-height: 2.02;
+}
+
+.mushaf-typeset-page.is-variant-indopak.is-opening-page .mushaf-typeset-flow {
+  line-height: 2.14;
+}
+
+@media (max-width: 640px) {
+  .mushaf-typeset-page {
+    padding: 4px 3px;
   }
 }
