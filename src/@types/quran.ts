@@ -96,6 +96,19 @@ export type DuaHadithTopic =
   | 'Forgiveness'
   | 'Daily Remembrance'
   | 'Character'
+  | 'Forgiveness and Repentance'
+  | 'Guidance and Strength in Faith'
+  | 'Protection from Evil and Harm'
+  | 'Knowledge, Wisdom and Success'
+  | 'Rizq, Wealth and Blessings'
+  | 'Parents, Family and Children'
+  | 'Health, Healing and Well-being'
+  | 'Anxiety, Difficulties and Patience'
+  | 'Jannah, Hereafter and Protection from Hellfire'
+  | 'Daily Life and General Needs'
+  | 'Additional Duas for Faith, Mercy and the Hereafter'
+  | "Further Supplications from the Qur'an"
+  | "Additional Qur'anic Supplications"
 
 export interface DuaHadithEntry {
   id: string
