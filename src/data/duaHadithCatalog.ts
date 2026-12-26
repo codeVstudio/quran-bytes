@@ -1,5 +1,6 @@
 import type { DuaHadithEntry } from '@/@types/quran'
 import { PDF_DUAS_CATALOG } from './pdfDuasCatalog'
+import { SUNNAH_DUAS_CATALOG } from './sunnahDuasCatalog'
 
 export const DUA_HADITH_CATALOG: DuaHadithEntry[] = [
   {
@@ -166,4 +167,5 @@ export const DUA_HADITH_CATALOG: DuaHadithEntry[] = [
     authenticity: 'Sahih Muslim',
   },
   ...PDF_DUAS_CATALOG,
+  ...SUNNAH_DUAS_CATALOG,
 ]
