@@ -48,7 +48,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
     id: 'yassarnal-quran',
     to: '/yassarnal-quran',
     kicker: '01B · Qur’anic Primer',
-    title: 'Yassarnal Quran',
+    title: 'Read Yassarnal Quran',
     description:
       'Read Qa‘idah Yassarnal-Qur’ān with Arabic verses, exercises, and English translation.',
     cta: 'Open Primer',
@@ -126,6 +126,28 @@ const EXPLORE_PATHS: ExplorePath[] = [
         />
         <path d="m32 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" />
         <path d="m14 33 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'zikr',
+    to: '/zikr',
+    kicker: '03B · Daily Remembrance',
+    title: 'Read Zikr',
+    description:
+      'Recite authentic Tasbih, Tahmid, Tahlil, Istighfar, and daily Adhkar with counters.',
+    cta: 'Open Zikr',
+    icon: (
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="8.5" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2.5 2.5" />
+        <circle cx="14" cy="14" r="3" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    ),
+    ornament: (
+      <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="17" strokeDasharray="2 3" />
+        <circle cx="24" cy="24" r="9.5" />
+        <circle cx="24" cy="24" r="2.5" />
       </svg>
     ),
   },

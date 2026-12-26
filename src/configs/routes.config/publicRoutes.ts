@@ -58,6 +58,12 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
+    key: 'zikr',
+    path: '/zikr',
+    component: lazy(() => import('@/views/practice/ZikrView')),
+    authority: [],
+  },
+  {
     key: 'assistant',
     path: '/assistant',
     component: lazy(() => import('@/views/assistant/AssistantView')),

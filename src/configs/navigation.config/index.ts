@@ -51,6 +51,16 @@ const navigationConfig: NavigationTree[] = [
     authority: [],
     subMenu: [],
   },
+  {
+    key: 'zikr',
+    path: '/zikr',
+    title: 'Zikr',
+    translateKey: 'nav.zikr',
+    icon: 'practice',
+    type: 'item',
+    authority: [],
+    subMenu: [],
+  },
 ]
 
 export default navigationConfig
