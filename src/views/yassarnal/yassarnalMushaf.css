@@ -1,0 +1,138 @@
+/* Keep Yassarnal pages strictly inside the green hardcover and fit edge-to-edge */
+.yassarnal-reader-shell {
+  background-color: #f6f2e7;
+}
+
+.yassarnal-reader-shell .mushaf-page-slot,
+.yassarnal-reader-shell .mushaf-single-slot {
+  min-width: 0;
+  min-height: 0;
+}
+
+.yassarnal-reader-shell .mushaf-sheet {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(180deg, #faf6ea 0%, #f8f3e4 52%, #f4eedb 100%);
+}
+
+/* Muted olive/sage green double-line frame with subtle inner framing line */
+.yassarnal-reader-shell .mushaf-frame-outer {
+  border: 1.5px solid rgba(94, 118, 92, 0.55);
+  box-shadow: inset 0 0 0 2px #f8f3e4, inset 0 0 0 3px rgba(173, 146, 86, 0.45);
+}
+
+.yassarnal-reader-shell .mushaf-frame-inner {
+  border: 1px solid rgba(94, 118, 92, 0.35);
+}
+
+/* Dark green center spine divider */
+.yassarnal-reader-shell .mushaf-center-spine {
+  background: linear-gradient(
+    90deg,
+    rgba(19, 62, 46, 0.14) 0%,
+    rgba(15, 61, 46, 0.42) 50%,
+    rgba(19, 62, 46, 0.14) 100%
+  );
+}
+
+.yassarnal-reader-shell .mushaf-spine-seam {
+  background: #0f3d2e;
+  opacity: 0.72;
+}
+
+.yassarnal-reader-shell .mushaf-running-header {
+  gap: 6px;
+  white-space: nowrap;
+  color: #184232;
+  border-bottom: 1px solid rgba(94, 118, 92, 0.32);
+}
+
+.yassarnal-reader-shell .mushaf-header-juz,
+.yassarnal-reader-shell .mushaf-header-surah {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.yassarnal-reader-shell .mushaf-header-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.yassarnal-reader-shell .mushaf-page-img {
+  mix-blend-mode: multiply;
+}
+
+/* Subtle hover-only side arrows on desktop/laptop */
+@media (min-width: 960px) {
+  .yassarnal-reader-shell .mushaf-stage {
+    padding: 0 4px 8px;
+  }
+
+  .yassarnal-reader-shell .mushaf-side-arrow {
+    display: inline-flex;
+    opacity: 0;
+    transition:
+      opacity 0.22s ease,
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .yassarnal-reader-shell .mushaf-stage:hover .mushaf-side-arrow:not(:disabled),
+  .yassarnal-reader-shell .mushaf-side-arrow:focus-visible:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  .yassarnal-reader-shell .mushaf-side-arrow:hover:not(:disabled) {
+    opacity: 1;
+  }
+
+  .yassarnal-reader-shell .mushaf-desk.is-spread-mode .mushaf-cover {
+    width: min(100%, calc((100vh - 155px) * 1.24), 1080px);
+  }
+
+  .yassarnal-reader-shell.is-focus-mode .mushaf-desk.is-spread-mode .mushaf-cover {
+    width: min(100%, calc((100vh - 48px) * 1.24), 1160px);
+  }
+}
+
+/* Mobile / Phone: edge-to-edge single page with invisible left/right tap zones */
+.yassarnal-tap-zone {
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  width: 22%;
+  z-index: 6;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.yassarnal-tap-zone-left {
+  left: 0;
+}
+
+.yassarnal-tap-zone-right {
+  right: 0;
+}
+
+@media (max-width: 959px) {
+  .yassarnal-reader-shell .mushaf-stage {
+    padding: 0 2px 8px;
+  }
+
+  .yassarnal-reader-shell .mushaf-desk.is-single-mode .mushaf-cover {
+    width: min(100%, calc((100dvh - 140px) * 0.62), 560px);
+  }
+
+  .yassarnal-reader-shell.is-focus-mode .mushaf-desk.is-single-mode .mushaf-cover {
+    width: min(100%, calc((100dvh - 36px) * 0.62), 600px);
+  }
+}
