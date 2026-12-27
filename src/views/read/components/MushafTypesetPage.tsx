@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/utils/classNames'
 import { getPrimarySurahForPage } from '../mushafCatalog'
 import type { MushafTypesetVariant } from '../mushafEditions'
@@ -7,11 +7,25 @@ import {
   TYPESET_EDITION_CONFIG,
   type TypesetPageData,
 } from '../api/mushafEditionTextService'
+import {
+  fetchSurahAlignment,
+  needsRiwayahAlignment,
+  type SurahAlignment,
+} from '../api/riwayahAlignmentService'
+import {
+  isWordInHighlight,
+  tokenizeArabicWords,
+  type ActiveWordHighlight,
+} from '../utils/arabicWordTokens'
 
 interface MushafTypesetPageProps {
   pageNumber: number
   variant: MushafTypesetVariant
   editionTitle: string
+  activeAyahKey?: string | null
+  activeWordHighlight?: ActiveWordHighlight | null
+  onAyahClick?: (ayahKey: string, surahNumber: number) => void
+  shouldIgnoreAyahClick?: () => boolean
 }
 
 interface LineSeparatorState {
@@ -406,17 +420,23 @@ export function MushafTypesetPage({
   pageNumber,
   variant,
   editionTitle,
+  activeAyahKey,
+  activeWordHighlight,
+  onAyahClick,
+  shouldIgnoreAyahClick,
 }: MushafTypesetPageProps) {
   const [data, setData] = useState<TypesetPageData | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [fontTick, setFontTick] = useState(0)
   const [separators, setSeparators] = useState<LineSeparatorState>({ vbH: 0, ys: [] })
+  const [alignments, setAlignments] = useState<Record<number, SurahAlignment>>({})
 
   const pageRef = useRef<HTMLDivElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
 
   const isOpeningPage = pageNumber <= 2
+  const usesAlignment = needsRiwayahAlignment(variant)
 
   useEffect(() => {
     let active = true
@@ -452,6 +472,62 @@ export function MushafTypesetPage({
       active = false
     }
   }, [pageNumber, variant])
+
+  // Load exact word-level Hafs -> Riwayah alignment for Warsh (3), Qalun (4), Al-Duri (5), Al-Susi (7)
+  useEffect(() => {
+    if (!usesAlignment || !data || data.blocks.length === 0) return
+    let active = true
+    const surahNums = [...new Set(data.blocks.map((b) => b.surahNumber))]
+    Promise.all(
+      surahNums.map((sNum) =>
+        fetchSurahAlignment(variant, sNum)
+          .then((al) => [sNum, al] as const)
+          .catch(() => null),
+      ),
+    ).then((entries) => {
+      if (!active) return
+      setAlignments((prev) => {
+        const next = { ...prev }
+        let changed = false
+        for (const entry of entries) {
+          if (entry && next[entry[0]] !== entry[1]) {
+            next[entry[0]] = entry[1]
+            changed = true
+          }
+        }
+        return changed ? next : prev
+      })
+    })
+    return () => {
+      active = false
+    }
+  }, [data, usesAlignment, variant])
+
+  // Reset alignments when switching Mushaf edition
+  useEffect(() => {
+    setAlignments({})
+  }, [variant])
+
+  const mappedActiveKeys = useMemo<Set<string> | null>(() => {
+    if (!usesAlignment || !activeAyahKey) return null
+    const sNum = Number(activeAyahKey.split(':')[0])
+    const al = alignments[sNum]
+    if (!al) return null
+    return al.hVerseToRVerses.get(activeAyahKey) ?? new Set<string>()
+  }, [activeAyahKey, alignments, usesAlignment])
+
+  const mappedActiveWords = useMemo<Set<string> | null>(() => {
+    if (!usesAlignment || !activeWordHighlight) return null
+    const sNum = Number(activeWordHighlight.verseKey.split(':')[0])
+    const al = alignments[sNum]
+    if (!al) return null
+    const set = new Set<string>()
+    for (let w = activeWordHighlight.startIdx; w < activeWordHighlight.endIdx; w += 1) {
+      const ref = al.hToR.get(`${activeWordHighlight.verseKey}:${w}`)
+      if (ref) set.add(`${ref.key}:${ref.wIdx}`)
+    }
+    return set
+  }, [activeWordHighlight, alignments, usesAlignment])
 
   const fitTextToPage = useCallback(() => {
     const pageEl = pageRef.current
@@ -592,11 +668,71 @@ export function MushafTypesetPage({
               ))}
 
             <p className={cn('mushaf-typeset-flow', isOpeningPage && 'is-centered-flow')}>
-              {block.ayahs.map((ayah) => (
-                <span key={ayah.key} className="mushaf-typeset-ayah">
-                  {ayah.text}{' '}
-                </span>
-              ))}
+              {block.ayahs.map((ayah) => {
+                const isActiveAyah = usesAlignment
+                  ? Boolean(mappedActiveKeys?.has(ayah.key))
+                  : activeAyahKey === ayah.key
+                const hasAlignedWordHighlight =
+                  usesAlignment && isActiveAyah && Boolean(mappedActiveWords && mappedActiveWords.size > 0)
+                const ayahTokens =
+                  hasAlignedWordHighlight ||
+                  (!usesAlignment && isActiveAyah && activeWordHighlight?.verseKey === ayah.key)
+                    ? tokenizeArabicWords(ayah.text)
+                    : null
+                const ayahWordCount =
+                  !usesAlignment && ayahTokens
+                    ? ayahTokens.reduce((n, t) => (t.wordIdx !== null ? n + 1 : n), 0)
+                    : 0
+                const canBoldWords =
+                  hasAlignedWordHighlight ||
+                  (Boolean(ayahTokens) &&
+                    !usesAlignment &&
+                    (!activeWordHighlight?.totalWords ||
+                      ayahWordCount === activeWordHighlight.totalWords))
+                return (
+                  <span
+                    key={ayah.key}
+                    data-verse-key={ayah.key}
+                    title={onAyahClick ? `Play ayah ${ayah.key}` : undefined}
+                    className={cn(
+                      'mushaf-typeset-ayah',
+                      onAyahClick && 'is-clickable',
+                      isActiveAyah && 'is-active-ayah',
+                    )}
+                    onClick={
+                      onAyahClick
+                        ? (e) => {
+                            if (shouldIgnoreAyahClick?.()) return
+                            e.stopPropagation()
+                            const targetKey = usesAlignment
+                              ? alignments[ayah.surahNumber]?.rVerseToHVerse.get(ayah.key) ?? ayah.key
+                              : ayah.key
+                            onAyahClick(targetKey, ayah.surahNumber)
+                          }
+                        : undefined
+                    }
+                  >
+                    {canBoldWords && ayahTokens
+                      ? ayahTokens.map((tok, i) => {
+                          const isActiveWord = hasAlignedWordHighlight
+                            ? tok.wordIdx !== null && Boolean(mappedActiveWords?.has(`${ayah.key}:${tok.wordIdx}`))
+                            : isWordInHighlight(tok.wordIdx, activeWordHighlight, ayah.key)
+                          return (
+                            <span
+                              key={`${ayah.key}-w-${i}`}
+                              className={cn(
+                                'mushaf-typeset-word',
+                                isActiveWord && 'is-active-word',
+                              )}
+                            >
+                              {tok.text}{' '}
+                            </span>
+                          )
+                        })
+                      : `${ayah.text} `}
+                  </span>
+                )
+              })}
             </p>
           </div>
         ))}

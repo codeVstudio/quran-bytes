@@ -15,7 +15,10 @@ import {
   type MushafSvgLineMeta,
 } from '../mushafEditions'
 import { warmTypesetEdition } from '../api/mushafEditionTextService'
+import { warmQcfPage } from '../api/mushafQcfService'
 import { MUSHAF_LINE_SEPARATORS } from '../mushafLineSeparators'
+import type { ActiveWordHighlight } from '../utils/arabicWordTokens'
+import MushafQcfPage from './MushafQcfPage'
 import MushafTypesetPage from './MushafTypesetPage'
 
 export interface MushafBookProps {
@@ -23,8 +26,11 @@ export interface MushafBookProps {
   isSpread: boolean
   edition?: MushafEdition
   bookmarkedPages: number[]
+  activeAyahKey?: string | null
+  activeWordHighlight?: ActiveWordHighlight | null
   onPageChange: (page: number) => void
   onTogglePageBookmark: (page: number) => void
+  onAyahClick?: (ayahKey: string, surahNumber: number, pageNumber: number) => void
   onViewModeReport?: (mode: 'spread' | 'single') => void
 }
 
@@ -46,11 +52,59 @@ const FLIP_DURATION_MS = 560
 const loadedMushafUrls = new Set<string>()
 
 const SVG_OVERLAY_VBH = Math.round((550 / 345) * 1260) // 2009 — exact match to 345x550 SVG viewBox
-const svgLineSepCache = new Map<string, Promise<readonly number[]>>()
+
+interface MushafAyahPolygon {
+  verseKey: string
+  surahNumber: number
+  ayahNumber: number
+  pathD: string
+}
+
+interface SvgPageMetaResult {
+  seps: readonly number[]
+  ayahPolygons: readonly MushafAyahPolygon[]
+}
+
+const svgPageMetaCache = new Map<string, Promise<SvgPageMetaResult>>()
 
 interface QuranWsPolygonRow {
+  surahNumber?: number
+  ayahNumber?: number
+  x?: number
   y?: number
   polygon?: string
+}
+
+function polygonToSvgPath(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) return ''
+  if (trimmed.includes('M') || trimmed.includes('m')) return trimmed
+  const nums = trimmed.match(/-?\d+(?:\.\d+)?/g)
+  if (!nums || nums.length < 6) return ''
+  const cmds: string[] = []
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    cmds.push(`${i === 0 ? 'M' : 'L'} ${nums[i]} ${nums[i + 1]}`)
+  }
+  cmds.push('Z')
+  return cmds.join(' ')
+}
+
+function extractAyahPolygons(rows: QuranWsPolygonRow[]): MushafAyahPolygon[] {
+  const out: MushafAyahPolygon[] = []
+  for (const row of rows) {
+    if (!row.polygon || typeof row.surahNumber !== 'number' || typeof row.ayahNumber !== 'number') {
+      continue
+    }
+    const pathD = polygonToSvgPath(row.polygon)
+    if (!pathD) continue
+    out.push({
+      verseKey: `${row.surahNumber}:${row.ayahNumber}`,
+      surahNumber: row.surahNumber,
+      ayahNumber: row.ayahNumber,
+      pathD,
+    })
+  }
+  return out
 }
 
 type PolyPoint = readonly [number, number]
@@ -212,15 +266,12 @@ function computeSvgSeparatorYs(
   return seps
 }
 
-function loadSvgLineSeparators(
+function loadSvgPageMeta(
   meta: MushafSvgLineMeta,
   page: number,
-): Promise<readonly number[]> {
-  if (page === 1 || page === 2) {
-    return Promise.resolve(meta.openingPages[page].seps)
-  }
+): Promise<SvgPageMetaResult> {
   const jsonUrl = meta.getJsonUrl(page)
-  const existing = svgLineSepCache.get(jsonUrl)
+  const existing = svgPageMetaCache.get(jsonUrl)
   if (existing) return existing
 
   const promise = fetch(jsonUrl)
@@ -228,19 +279,34 @@ function loadSvgLineSeparators(
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return res.json() as Promise<QuranWsPolygonRow[]>
     })
-    .then((rows) =>
-      computeSvgSeparatorYs(rows, meta.defaultStep, meta.defaultBaseY, meta.lineYOffset),
-    )
+    .then((rows) => ({
+      seps:
+        page === 1 || page === 2
+          ? meta.openingPages[page].seps
+          : computeSvgSeparatorYs(rows, meta.defaultStep, meta.defaultBaseY, meta.lineYOffset),
+      ayahPolygons: extractAyahPolygons(rows),
+    }))
     .catch(() => {
-      svgLineSepCache.delete(jsonUrl)
-      return []
+      svgPageMetaCache.delete(jsonUrl)
+      return {
+        seps: page === 1 || page === 2 ? meta.openingPages[page].seps : [],
+        ayahPolygons: [],
+      }
     })
 
-  svgLineSepCache.set(jsonUrl, promise)
+  svgPageMetaCache.set(jsonUrl, promise)
   return promise
 }
 
 function warmMushafPages(pages: number[], edition: MushafEdition) {
+  if (edition.renderKind === 'qcf') {
+    pages.forEach((page) => {
+      if (page >= 1 && page <= TOTAL_MUSHAF_PAGES) {
+        warmQcfPage(page)
+      }
+    })
+    return
+  }
   if (edition.renderKind !== 'image') {
     warmTypesetEdition(edition.renderKind)
     return
@@ -253,10 +319,64 @@ function warmMushafPages(pages: number[], edition: MushafEdition) {
       preload.onload = () => loadedMushafUrls.add(url)
       preload.src = url
     }
-    if (edition.svgLineMeta && page > 2) {
-      void loadSvgLineSeparators(edition.svgLineMeta, page)
+    if (edition.svgLineMeta) {
+      void loadSvgPageMeta(edition.svgLineMeta, page)
     }
   })
+}
+
+function MushafAyahOverlay({
+  polygons,
+  viewBox,
+  pageNumber,
+  activeAyahKey,
+  visible,
+  interactive,
+  onAyahClick,
+  shouldIgnoreAyahClick,
+}: {
+  polygons: readonly MushafAyahPolygon[]
+  viewBox: string
+  pageNumber: number
+  activeAyahKey?: string | null
+  visible: boolean
+  interactive: boolean
+  onAyahClick?: (ayahKey: string, surahNumber: number, pageNumber: number) => void
+  shouldIgnoreAyahClick?: () => boolean
+}) {
+  if (!visible || polygons.length === 0) return null
+
+  return (
+    <svg
+      className={cn('mushaf-ayah-overlay', interactive && onAyahClick && 'is-interactive')}
+      viewBox={viewBox}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden={!interactive || !onAyahClick}
+    >
+      {polygons.map((poly) => {
+        const isActive = activeAyahKey === poly.verseKey
+        return (
+          <path
+            key={poly.verseKey}
+            d={poly.pathD}
+            data-verse-key={poly.verseKey}
+            className={cn(
+              'mushaf-ayah-poly',
+              isActive && 'is-active-ayah',
+            )}
+            onClick={(e) => {
+              if (!interactive || !onAyahClick) return
+              if (shouldIgnoreAyahClick?.()) return
+              e.stopPropagation()
+              onAyahClick(poly.verseKey, poly.surahNumber, pageNumber)
+            }}
+          >
+            {interactive && onAyahClick && <title>Play ayah {poly.verseKey}</title>}
+          </path>
+        )
+      })}
+    </svg>
+  )
 }
 
 function MushafLineOverlay({
@@ -549,8 +669,12 @@ interface PageFaceProps {
   side: 'right' | 'left' | 'single'
   edition: MushafEdition
   isBookmarked: boolean
+  activeAyahKey?: string | null
+  activeWordHighlight?: ActiveWordHighlight | null
   interactive?: boolean
   onToggleBookmark?: (page: number) => void
+  onAyahClick?: (ayahKey: string, surahNumber: number, pageNumber: number) => void
+  shouldIgnoreAyahClick?: () => boolean
   onCornerTurn?: () => void
   turnHint?: string
 }
@@ -560,8 +684,12 @@ function MushafPageSheet({
   side,
   edition,
   isBookmarked,
+  activeAyahKey,
+  activeWordHighlight,
   interactive = true,
   onToggleBookmark,
+  onAyahClick,
+  shouldIgnoreAyahClick,
   onCornerTurn,
   turnHint,
 }: PageFaceProps) {
@@ -575,6 +703,7 @@ function MushafPageSheet({
   )
   const [imgFailed, setImgFailed] = useState(false)
   const [svgSepYs, setSvgSepYs] = useState<readonly number[]>([])
+  const [svgAyahPolys, setSvgAyahPolys] = useState<readonly MushafAyahPolygon[]>([])
 
   useEffect(() => {
     const urls = edition.getAssetUrls?.(pageNumber) ?? []
@@ -598,16 +727,20 @@ function MushafPageSheet({
 
   useEffect(() => {
     let active = true
-    if (!edition.hasLineSeparators || !edition.svgLineMeta) {
+    if (edition.renderKind !== 'image' || !edition.svgLineMeta) {
       setSvgSepYs([])
+      setSvgAyahPolys([])
       return
     }
     if (pageNumber === 1 || pageNumber === 2) {
       setSvgSepYs(edition.svgLineMeta.openingPages[pageNumber].seps)
-      return
     }
-    loadSvgLineSeparators(edition.svgLineMeta, pageNumber).then((ys) => {
-      if (active) setSvgSepYs(ys)
+    loadSvgPageMeta(edition.svgLineMeta, pageNumber).then((meta) => {
+      if (!active) return
+      if (edition.hasLineSeparators) {
+        setSvgSepYs(meta.seps)
+      }
+      setSvgAyahPolys(meta.ayahPolygons)
     })
     return () => {
       active = false
@@ -621,6 +754,11 @@ function MushafPageSheet({
       : undefined
   const overlayYs = isSvgAsset ? svgSepYs : (MUSHAF_LINE_SEPARATORS[pageNumber - 1] ?? [])
   const overlayVbH = isSvgAsset ? SVG_OVERLAY_VBH : 2038
+  const ayahViewBox = edition.svgLineMeta
+    ? pageNumber <= 2
+      ? edition.svgLineMeta.openingViewBox
+      : edition.svgLineMeta.bodyViewBox
+    : '0 0 345 550'
 
   const surah = getPrimarySurahForPage(pageNumber)
   const juz = getJuzForPage(pageNumber)
@@ -684,12 +822,31 @@ function MushafPageSheet({
           </header>
 
           <div className="mushaf-calligraphy-wrap">
-            {edition.renderKind !== 'image' ? (
+            {edition.renderKind === 'qcf' ? (
+              <MushafQcfPage
+                key={`qcf:${pageNumber}`}
+                pageNumber={pageNumber}
+                editionTitle={edition.title}
+                activeAyahKey={activeAyahKey}
+                activeWordHighlight={activeWordHighlight}
+                interactive={interactive}
+                onAyahClick={onAyahClick}
+                shouldIgnoreAyahClick={shouldIgnoreAyahClick}
+              />
+            ) : edition.renderKind !== 'image' ? (
               <MushafTypesetPage
                 key={`${edition.renderKind}:${pageNumber}`}
                 pageNumber={pageNumber}
                 variant={edition.renderKind}
                 editionTitle={edition.title}
+                activeAyahKey={activeAyahKey}
+                activeWordHighlight={activeWordHighlight}
+                onAyahClick={
+                  interactive && onAyahClick
+                    ? (ayahKey, surahNumber) => onAyahClick(ayahKey, surahNumber, pageNumber)
+                    : undefined
+                }
+                shouldIgnoreAyahClick={shouldIgnoreAyahClick}
               />
             ) : (
               <>
@@ -743,6 +900,18 @@ function MushafPageSheet({
                       }}
                       onError={handleImgError}
                     />
+                    {isSvgAsset && (
+                      <MushafAyahOverlay
+                        polygons={svgAyahPolys}
+                        viewBox={ayahViewBox}
+                        pageNumber={pageNumber}
+                        activeAyahKey={activeAyahKey}
+                        visible={imgLoaded && svgAyahPolys.length > 0}
+                        interactive={interactive}
+                        onAyahClick={onAyahClick}
+                        shouldIgnoreAyahClick={shouldIgnoreAyahClick}
+                      />
+                    )}
                   </div>
                 )}
               </>
@@ -780,8 +949,11 @@ export function MushafBook({
   isSpread,
   edition = MUSHAF_EDITIONS[0],
   bookmarkedPages,
+  activeAyahKey,
+  activeWordHighlight,
   onPageChange,
   onTogglePageBookmark,
+  onAyahClick,
   onViewModeReport,
 }: MushafBookProps) {
   const [spreadFlip, setSpreadFlip] = useState<SpreadFlipState | null>(null)
@@ -791,6 +963,8 @@ export function MushafBook({
   const deskRef = useRef<HTMLDivElement>(null)
   const flipTimerRef = useRef<number | null>(null)
   const dragStartRef = useRef<{ x: number; y: number; id: number } | null>(null)
+  const dragMovedRef = useRef(false)
+  const shouldIgnoreAyahClick = useCallback(() => dragMovedRef.current, [])
 
   useEffect(() => {
     onViewModeReport?.(isSpread ? 'spread' : 'single')
@@ -931,6 +1105,7 @@ export function MushafBook({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (spreadFlip || singleFlip) return
     if ((e.target as HTMLElement).closest('button')) return
+    dragMovedRef.current = false
     dragStartRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
   }
 
@@ -938,6 +1113,9 @@ export function MushafBook({
     if (!dragStartRef.current || dragStartRef.current.id !== e.pointerId) return
     const dx = e.clientX - dragStartRef.current.x
     const dy = e.clientY - dragStartRef.current.y
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+      dragMovedRef.current = true
+    }
     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
       // Clamp live curl tilt preview so single page bends subtly under finger without leaving bounds
       const tilt = Math.max(-24, Math.min(24, (dx / 180) * 24))
@@ -1023,7 +1201,11 @@ export function MushafBook({
                   side="left"
                   edition={edition}
                   isBookmarked={bookmarkedPages.includes(shownLeftPage)}
+                  activeAyahKey={activeAyahKey}
+                  activeWordHighlight={activeWordHighlight}
                   onToggleBookmark={onTogglePageBookmark}
+                  onAyahClick={onAyahClick}
+                  shouldIgnoreAyahClick={shouldIgnoreAyahClick}
                   onCornerTurn={canGoNext ? handleTurnNext : undefined}
                   turnHint={canGoNext ? `Turn to Pages ${rightPage + 2}–${Math.min(TOTAL_MUSHAF_PAGES, rightPage + 3)}` : undefined}
                 />
@@ -1041,7 +1223,11 @@ export function MushafBook({
                   side="right"
                   edition={edition}
                   isBookmarked={bookmarkedPages.includes(shownRightPage)}
+                  activeAyahKey={activeAyahKey}
+                  activeWordHighlight={activeWordHighlight}
                   onToggleBookmark={onTogglePageBookmark}
+                  onAyahClick={onAyahClick}
+                  shouldIgnoreAyahClick={shouldIgnoreAyahClick}
                   onCornerTurn={canGoPrev ? handleTurnPrev : undefined}
                   turnHint={canGoPrev ? `Return to Pages ${Math.max(1, rightPage - 2)}–${Math.max(2, rightPage - 1)}` : undefined}
                 />
@@ -1102,7 +1288,11 @@ export function MushafBook({
                   side="single"
                   edition={edition}
                   isBookmarked={bookmarkedPages.includes(singleFlip ? singleFlip.toPage : currentPage)}
+                  activeAyahKey={activeAyahKey}
+                  activeWordHighlight={activeWordHighlight}
                   onToggleBookmark={onTogglePageBookmark}
+                  onAyahClick={onAyahClick}
+                  shouldIgnoreAyahClick={shouldIgnoreAyahClick}
                   onCornerTurn={canGoNext ? handleTurnNext : undefined}
                   turnHint={canGoNext ? `Turn to Page ${currentPage + 1}` : undefined}
                 />

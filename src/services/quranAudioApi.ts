@@ -1,0 +1,795 @@
+import type { MushafEditionId } from '@/views/read/mushafEditions'
+
+export type AudioReciterSource = 'quran-com' | 'mp3quran'
+export type ReciterCategory = 'all' | 'haram' | 'nabawi' | 'other'
+export type MushafRiwayahKey = 'hafs' | 'warsh' | 'qalun' | 'duri' | 'shubah' | 'susi'
+
+export interface ChapterReciterRaw {
+  id: number
+  name: string
+  arabic_name?: string | null
+  style?: { name?: string | null; language_name?: string | null } | string | null
+  qirat?: { name?: string | null; language_name?: string | null } | null
+  translated_name?: { name?: string | null; language_name?: string | null } | null
+}
+
+export interface ChapterAudioFile {
+  chapterNumber: number
+  audioUrl: string
+  duration?: number
+  fileSize?: number
+  format?: string
+}
+
+export interface AyahRecitationOption {
+  id: number
+  reciterName: string
+  translatedName: string
+  style: string | null
+}
+
+export interface AyahAudioFile {
+  verseKey: string
+  surahNumber: number
+  ayahNumber: number
+  url: string
+  duration?: number
+  segments?: Array<Array<number | string>>
+}
+
+export interface ChapterVerseMeta {
+  pageMap: Record<string, number>
+  textMap: Record<string, string>
+}
+
+export interface Mp3QuranMoshaf {
+  id: number
+  name: string
+  rewayaId?: number
+  server: string
+  surahTotal?: number
+  moshafType?: number
+  surahList: number[]
+}
+
+export interface Mp3QuranReciter {
+  id: number
+  name: string
+  letter?: string
+  moshaf: Mp3QuranMoshaf[]
+}
+
+export interface AudioReciter {
+  /** Stable unique key across merged API sources */
+  uid: string
+  source: AudioReciterSource
+  /** Numeric ID in its primary API (`quran-com` chapter_reciter id or `mp3quran` reciter id) */
+  id: number
+  /** Matching Quran.com ayah-by-ayah recitation ID when available */
+  ayahRecitationId: number | null
+  name: string
+  arabicName?: string
+  style: string
+  riwayahLabel: string
+  riwayahKey: MushafRiwayahKey | null
+  category: Exclude<ReciterCategory, 'all'>
+  /** Present when source === 'mp3quran' */
+  mp3QuranMoshaf?: Mp3QuranMoshaf
+  /** Linked MP3Quran backup stream matched by normalized name + riwayah */
+  fallbackMp3Quran?: {
+    reciterId: number
+    reciterName: string
+    moshaf: Mp3QuranMoshaf
+  }
+  /** True when the reciter supports per-ayah audio via Quran.com v4 */
+  supportsAyahByAyah: boolean
+}
+
+const QURAN_COM_BASE = 'https://api.quran.com/api/v4'
+const VERSE_AUDIO_BASE = 'https://verses.quran.foundation/'
+const MP3QURAN_BASE = 'https://www.mp3quran.net/api/v3'
+const DEFAULT_TIMEOUT_MS = 12000
+const STORAGE_PREFIX = 'qb_audio_api_v1:'
+const LIST_CACHE_TTL_MS = 1000 * 60 * 60 * 6 // 6 hours
+const AUDIO_CACHE_TTL_MS = 1000 * 60 * 60 * 12 // 12 hours
+
+interface CacheEnvelope<T> {
+  ts: number
+  data: T
+}
+
+const memoryCache = new Map<string, CacheEnvelope<unknown>>()
+
+function readCache<T>(key: string, ttlMs: number): T | null {
+  const now = Date.now()
+  const mem = memoryCache.get(key)
+  if (mem && now - mem.ts < ttlMs) {
+    return mem.data as T
+  }
+  try {
+    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${key}`)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as CacheEnvelope<T>
+    if (parsed && typeof parsed.ts === 'number' && now - parsed.ts < ttlMs && parsed.data !== undefined) {
+      memoryCache.set(key, parsed)
+      return parsed.data
+    }
+  } catch {
+    // Ignore storage read errors / corrupted entries
+  }
+  return null
+}
+
+function writeCache<T>(key: string, data: T): void {
+  const entry: CacheEnvelope<T> = { ts: Date.now(), data }
+  memoryCache.set(key, entry)
+  try {
+    window.localStorage.setItem(`${STORAGE_PREFIX}${key}`, JSON.stringify(entry))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, { signal: controller.signal })
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`)
+    }
+    return (await res.json()) as T
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
+export function normalizeAyahAudioUrl(rawUrl: string): string {
+  const trimmed = (rawUrl || '').trim()
+  if (!trimmed) return ''
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed
+  }
+  if (trimmed.startsWith('//')) {
+    return `https:${trimmed}`
+  }
+  const cleanRel = trimmed.replace(/^\/+/, '')
+  return `${VERSE_AUDIO_BASE}${cleanRel}`
+}
+
+export function ensureTrailingSlash(url: string): string {
+  const trimmed = url.trim()
+  if (!trimmed) return ''
+  return trimmed.endsWith('/') ? trimmed : `${trimmed}/`
+}
+
+export function buildMp3QuranSurahUrl(moshaf: Mp3QuranMoshaf, surahNumber: number): string {
+  const base = ensureTrailingSlash(moshaf.server)
+  if (!base) return ''
+  return `${base}${String(surahNumber).padStart(3, '0')}.mp3`
+}
+
+export function normalizeName(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[`'’‘ʼ]/g, '')
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[-_.,()]+/g, ' ')
+    .replace(/\b(al|ash|as|ad|ar|at|an|az|el|ul)\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function getCoreIdentityTokens(value: string): string {
+  return normalizeName(value)
+    .replace(/\b(streaming|with kids|kids repeat|murattal|mujawwad|muallim|teacher)\b/g, '')
+    .replace(/\babdul\s+rahman\b/g, 'abdurrahman')
+    .replace(/\babdur\s+rahman\b/g, 'abdurrahman')
+    .replace(/\babdul\s+basit\b/g, 'abdulbasit')
+    .replace(/\babdul\s+baset\b/g, 'abdulbasit')
+    .replace(/\babdul\s+samad\b/g, 'abdulsamad')
+    .replace(/\bmohamed\b/g, 'muhammad')
+    .replace(/\bshuraym\b/g, 'shuraim')
+    .replace(/\bdussary\b/g, 'dosari')
+    .replace(/\bdosary\b/g, 'dosari')
+    .replace(/\baldori\b/g, 'duri')
+    .replace(/\baldosari\b/g, 'dosari')
+    .replace(/\balshamsan\b/g, 'shamsan')
+    .replace(/\balturki\b/g, 'turki')
+    .replace(/\balbudair\b/g, 'budair')
+    .replace(/\balqarafi\b/g, 'qarafi')
+    .replace(/\bsudais|alsudaes|sudaes|sudays\b/g, 'sudais')
+    .replace(/\bmuaiqly|almuaiqly|muayqili|muaiqili|meaqli|muayqli\b/g, 'muaiqly')
+    .replace(/\bhudhaify|hudaifi|alhudaifi|alhudhaify|huthaifi|huthaify\b/g, 'hudhaify')
+    .replace(/\bthubaity|althubaity|thubaiti|toubayti|tubaiti|tubaity\b/g, 'thubaity')
+    .replace(/\bbuaijan|albuaijan|buayjan|buajan\b/g, 'buaijan')
+    .replace(/\bkhaleel\b/g, 'khalil')
+    .replace(/\bmishari|mishary\b/g, 'mishari')
+    .replace(/\bafasy|alafasy\b/g, 'afasy')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+const HARAM_PATTERNS: RegExp[] = [
+  /sudais|sudaes|sudays|السديس/,
+  /shuraim|shuraym|الشريم/,
+  /muaiqly|muayqili|muaiqili|meaqli|muayqli|المعيقلي/,
+  /yasser.*(dosari|dussary|dosary)|ياسر.*الدوسري/,
+  /baleela|baleelah|balila|balilah|بليلة/,
+  /juhani|juhany|johani|johany|الجهني/,
+  /(badr|bader).*turki|بدر.*التركي/,
+  /(waleed|walid).*shamsan|الوليد.*الشمسان/,
+  /ghazzawi|ghazawi|غزاوي/,
+  /khayyat|خياط/,
+  /salih.*humaid|صالح.*حميد/,
+  /khalid.*(ghamdi|gamdi)|خالد.*الغامدي/,
+  /\bsaleh.*talib\b|صالح.*طالب/,
+  /\bali\s+jaber\b|علي.*جابر/,
+  /\badel.*(khalbany|kalbany|kalbani|khalbani)|عادل.*الكلباني/,
+]
+
+const NABAWI_PATTERNS: RegExp[] = [
+  /hudhaify|hudaifi|hudayfi|huthaifi|huthaify|الحذيفي/,
+  /budair|budayr|البدير/,
+  /thubaity|thubaiti|toubayti|tubaiti|tubaity|الثبيتي/,
+  /buaijan|buayjan|buajan|البعيجان/,
+  /(abdul\s*mohsen|abdel\s*mohsen|abdulmohsen).*qasim|عبدالمحسن.*القاسم|عبد\s*المحسن.*القاسم/,
+  /(hussain|husayn|hussein).*(al\s*)?(sheikh|shaikh|shaik|shaykh)|حسين.*آل\s*الشيخ/,
+  /khalid.*(muhanna|mohana|mohanna)|خالد.*المهنا/,
+  /qarafi|القرافي/,
+  /(ahmad|ahmed).*talib.*humaid|أحمد.*طالب.*حميد/,
+  /(muhammad|mohammed|mohamed).*ayy?ub|محمد.*أيوب/,
+  /ibrahim.*(akh?dar|akdar)|إبراهيم.*الأخضر/,
+  /(muhammad|mohammed|mohammad).*khalil.*qari|محمد.*خليل.*قارئ/,
+]
+
+export function categorizeImam(name: string, arabicName?: string): Exclude<ReciterCategory, 'all'> {
+  const combined = `${normalizeName(name)} ${arabicName ? normalizeName(arabicName) : ''}`
+  if (HARAM_PATTERNS.some((rx) => rx.test(combined))) {
+    return 'haram'
+  }
+  if (NABAWI_PATTERNS.some((rx) => rx.test(combined))) {
+    return 'nabawi'
+  }
+  return 'other'
+}
+
+export function detectRiwayah(text: string): { key: MushafRiwayahKey | null; label: string } {
+  const norm = normalizeName(text)
+  if (/warsh|ورش/.test(norm)) return { key: 'warsh', label: 'Warsh' }
+  if (/qalon|qalun|قالون/.test(norm)) return { key: 'qalun', label: 'Qalun' }
+  if (/aldori|dori|douri|doori|duri|الدوري/.test(norm) && !/kisa/.test(norm)) {
+    return { key: 'duri', label: 'Al-Duri' }
+  }
+  if (/shobah|shubah|shubba|شعبة/.test(norm)) return { key: 'shubah', label: "Shu'bah" }
+  if (/assosi|soosi|sousi|susi|السوسي/.test(norm)) return { key: 'susi', label: 'Al-Susi' }
+  if (/hafs|حفص/.test(norm)) return { key: 'hafs', label: 'Hafs' }
+  return { key: null, label: 'Hafs' }
+}
+
+export function getEditionRiwayahKey(editionId: MushafEditionId): MushafRiwayahKey {
+  switch (editionId) {
+    case 'warsh-maghribi':
+      return 'warsh'
+    case 'qalun-nafi':
+      return 'qalun'
+    case 'duri-sudanese':
+      return 'duri'
+    case 'shubah-asim':
+      return 'shubah'
+    case 'susi-abu-amr':
+      return 'susi'
+    case 'hafs-madinah':
+    case 'indopak-hafs':
+    default:
+      return 'hafs'
+  }
+}
+
+export function getRiwayahDisplayName(key: MushafRiwayahKey): string {
+  switch (key) {
+    case 'warsh':
+      return 'Warsh'
+    case 'qalun':
+      return 'Qalun'
+    case 'duri':
+      return 'Al-Duri'
+    case 'shubah':
+      return "Shu'bah"
+    case 'susi':
+      return 'Al-Susi'
+    case 'hafs':
+    default:
+      return 'Hafs'
+  }
+}
+
+function extractStyleLabel(raw: ChapterReciterRaw['style']): string {
+  if (!raw) return 'Murattal'
+  if (typeof raw === 'string') return raw.trim() || 'Murattal'
+  return raw.name?.trim() || 'Murattal'
+}
+
+function parseStyleFromMoshafName(name: string): string {
+  const lower = name.toLowerCase()
+  if (lower.includes('mujawwad') || lower.includes('mojawwad')) return 'Mujawwad'
+  if (lower.includes('muallim') || lower.includes("mo'lim") || lower.includes('teacher')) {
+    return 'Muallim'
+  }
+  return 'Murattal'
+}
+
+function parseSurahList(rawList: string | undefined): number[] {
+  if (!rawList) return []
+  return rawList
+    .split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= 114)
+}
+
+/**
+ * Primary API: Quran.com v4 full-surah chapter reciters.
+ */
+export async function fetchChapterReciters(): Promise<ChapterReciterRaw[]> {
+  const cacheKey = 'qc_chapter_reciters_en'
+  const cached = readCache<ChapterReciterRaw[]>(cacheKey, LIST_CACHE_TTL_MS)
+  if (cached) return cached
+
+  const payload = await fetchJsonWithTimeout<{ reciters?: ChapterReciterRaw[] }>(
+    `${QURAN_COM_BASE}/resources/chapter_reciters?language=en`,
+  )
+  const list = Array.isArray(payload.reciters) ? payload.reciters : []
+  if (list.length > 0) writeCache(cacheKey, list)
+  return list
+}
+
+/**
+ * Primary API: Quran.com v4 all 114 surah MP3 audio files for a chapter reciter.
+ */
+export async function fetchChapterAudioFiles(reciterId: number): Promise<ChapterAudioFile[]> {
+  const cacheKey = `qc_chapter_audio_${reciterId}`
+  const cached = readCache<ChapterAudioFile[]>(cacheKey, AUDIO_CACHE_TTL_MS)
+  if (cached) return cached
+
+  const payload = await fetchJsonWithTimeout<{
+    audio_files?: Array<{
+      chapter_id: number
+      audio_url: string
+      duration?: number
+      file_size?: number
+      format?: string
+    }>
+  }>(`${QURAN_COM_BASE}/chapter_recitations/${encodeURIComponent(String(reciterId))}`)
+
+  const files: ChapterAudioFile[] = (payload.audio_files ?? [])
+    .filter((item) => item && typeof item.chapter_id === 'number' && Boolean(item.audio_url))
+    .map((item) => ({
+      chapterNumber: item.chapter_id,
+      audioUrl: normalizeAyahAudioUrl(item.audio_url),
+      duration: item.duration,
+      fileSize: item.file_size,
+      format: item.format,
+    }))
+    .sort((a, b) => a.chapterNumber - b.chapterNumber)
+
+  if (files.length > 0) writeCache(cacheKey, files)
+  return files
+}
+
+/**
+ * Primary API: Quran.com v4 ayah-by-ayah recitations.
+ */
+export async function fetchAyahRecitations(): Promise<AyahRecitationOption[]> {
+  const cacheKey = 'qc_ayah_recitations_en'
+  const cached = readCache<AyahRecitationOption[]>(cacheKey, LIST_CACHE_TTL_MS)
+  if (cached) return cached
+
+  const payload = await fetchJsonWithTimeout<{
+    recitations?: Array<{
+      id: number
+      reciter_name: string
+      style?: string | null
+      translated_name?: { name?: string | null } | null
+    }>
+  }>(`${QURAN_COM_BASE}/resources/recitations?language=en`)
+
+  const list: AyahRecitationOption[] = (payload.recitations ?? []).map((item) => ({
+    id: item.id,
+    reciterName: item.reciter_name,
+    translatedName: item.translated_name?.name || item.reciter_name,
+    style: item.style ?? null,
+  }))
+
+  if (list.length > 0) writeCache(cacheKey, list)
+  return list
+}
+
+/**
+ * Primary API: Quran.com v4 ayah-by-ayah audio files for a specific chapter.
+ * Uses per_page=300 (covers Al-Baqarah's 286 verses) and paginates if needed.
+ */
+export async function fetchAyahAudioByChapter(
+  recitationId: number,
+  chapterNumber: number,
+): Promise<AyahAudioFile[]> {
+  const cacheKey = `qc_ayah_audio_${recitationId}_${chapterNumber}`
+  const cached = readCache<AyahAudioFile[]>(cacheKey, AUDIO_CACHE_TTL_MS)
+  if (cached) return cached
+
+  const collected: AyahAudioFile[] = []
+  let page = 1
+  let totalPages = 1
+
+  while (page <= totalPages && page <= 10) {
+    const payload = await fetchJsonWithTimeout<{
+      audio_files?: Array<{
+        verse_key: string
+        url: string
+        duration?: number
+        segments?: number[][]
+      }>
+      pagination?: {
+        total_pages?: number
+      }
+    }>(
+      `${QURAN_COM_BASE}/recitations/${encodeURIComponent(String(recitationId))}/by_chapter/${encodeURIComponent(String(chapterNumber))}?fields=url,duration,segments&per_page=300&page=${page}`,
+    )
+
+    for (const item of payload.audio_files ?? []) {
+      const normalizedUrl = normalizeAyahAudioUrl(item.url)
+      if (!normalizedUrl || !item.verse_key) continue
+      const [sNum, aNum] = item.verse_key.split(':').map(Number)
+      collected.push({
+        verseKey: item.verse_key,
+        surahNumber: sNum || chapterNumber,
+        ayahNumber: aNum || collected.length + 1,
+        url: normalizedUrl,
+        duration: item.duration,
+        segments: item.segments,
+      })
+    }
+
+    totalPages = payload.pagination?.total_pages ?? 1
+    page += 1
+  }
+
+  if (collected.length > 0) writeCache(cacheKey, collected)
+  return collected
+}
+
+/**
+ * Primary API: Quran.com v4 verse_key -> page_number & Uthmani text map for a chapter.
+ * Lightweight single call per surah (cached 12h) powering both page-follow and live word bolding.
+ */
+export async function fetchChapterVerseMeta(
+  chapterNumber: number,
+): Promise<ChapterVerseMeta> {
+  const cacheKey = `qc_chapter_verse_meta_${chapterNumber}`
+  const cached = readCache<ChapterVerseMeta>(cacheKey, AUDIO_CACHE_TTL_MS)
+  if (cached) return cached
+
+  const pageMap: Record<string, number> = {}
+  const textMap: Record<string, string> = {}
+  let page = 1
+  let totalPages = 1
+
+  while (page <= totalPages && page <= 10) {
+    const payload = await fetchJsonWithTimeout<{
+      verses?: Array<{
+        verse_key?: string
+        page_number?: number
+        text_uthmani?: string
+      }>
+      pagination?: {
+        total_pages?: number
+      }
+    }>(
+      `${QURAN_COM_BASE}/verses/by_chapter/${encodeURIComponent(String(chapterNumber))}?fields=verse_key,page_number,text_uthmani&per_page=300&page=${page}`,
+    )
+
+    for (const item of payload.verses ?? []) {
+      if (!item.verse_key) continue
+      if (typeof item.page_number === 'number' && item.page_number >= 1) {
+        pageMap[item.verse_key] = item.page_number
+      }
+      if (typeof item.text_uthmani === 'string' && item.text_uthmani.trim()) {
+        textMap[item.verse_key] = item.text_uthmani.trim()
+      }
+    }
+
+    totalPages = payload.pagination?.total_pages ?? 1
+    page += 1
+  }
+
+  const result: ChapterVerseMeta = { pageMap, textMap }
+  if (Object.keys(pageMap).length > 0 || Object.keys(textMap).length > 0) {
+    writeCache(cacheKey, result)
+  }
+  return result
+}
+
+/**
+ * Primary API: Quran.com v4 verse_key -> Madinah Mushaf page_number map for a chapter.
+ * Cached alongside chapter audio so Ayah-by-Ayah auto-follow turns pages instantaneously.
+ */
+export async function fetchChapterVersePages(
+  chapterNumber: number,
+): Promise<Record<string, number>> {
+  const meta = await fetchChapterVerseMeta(chapterNumber)
+  return meta.pageMap
+}
+
+/**
+ * Secondary Fallback API: MP3Quran.net v3 reciters with moshaf streams & surah lists.
+ */
+export async function fetchMp3QuranReciters(lang = 'eng'): Promise<Mp3QuranReciter[]> {
+  const cacheKey = `mp3quran_reciters_${lang}`
+  const cached = readCache<Mp3QuranReciter[]>(cacheKey, LIST_CACHE_TTL_MS)
+  if (cached) return cached
+
+  const payload = await fetchJsonWithTimeout<{
+    reciters?: Array<{
+      id: number
+      name: string
+      letter?: string
+      moshaf?: Array<{
+        id: number
+        name: string
+        rewaya_id?: number
+        server: string
+        surah_total?: number
+        moshaf_type?: number
+        surah_list?: string
+      }>
+    }>
+  }>(`${MP3QURAN_BASE}/reciters?language=${encodeURIComponent(lang)}`)
+
+  const list: Mp3QuranReciter[] = (payload.reciters ?? [])
+    .map((rec) => ({
+      id: rec.id,
+      name: rec.name,
+      letter: rec.letter,
+      moshaf: (rec.moshaf ?? [])
+        .filter((m) => Boolean(m.server))
+        .map((m) => ({
+          id: m.id,
+          name: m.name || 'Hafs - Murattal',
+          rewayaId: m.rewaya_id,
+          server: ensureTrailingSlash(m.server),
+          surahTotal: m.surah_total,
+          moshafType: m.moshaf_type,
+          surahList: parseSurahList(m.surah_list),
+        })),
+    }))
+    .filter((rec) => rec.moshaf.length > 0)
+
+  if (list.length > 0) writeCache(cacheKey, list)
+  return list
+}
+
+function matchAyahRecitationId(
+  name: string,
+  style: string,
+  ayahRecitations: AyahRecitationOption[],
+): number | null {
+  const targetName = getCoreIdentityTokens(name)
+  const targetStyle = style.toLowerCase()
+
+  const exactMatch = ayahRecitations.find((opt) => {
+    const optName = getCoreIdentityTokens(opt.reciterName)
+    const optStyle = (opt.style || 'murattal').toLowerCase()
+    return (
+      (optName === targetName || optName.includes(targetName) || targetName.includes(optName)) &&
+      optStyle === targetStyle
+    )
+  })
+  if (exactMatch) return exactMatch.id
+
+  const nameOnly = ayahRecitations.find((opt) => {
+    const optName = getCoreIdentityTokens(opt.reciterName)
+    return optName === targetName || optName.includes(targetName) || targetName.includes(optName)
+  })
+  return nameOnly ? nameOnly.id : null
+}
+
+function findMatchingMp3Entry(
+  name: string,
+  style: string,
+  riwayahKey: MushafRiwayahKey | null,
+  mp3Reciters: Mp3QuranReciter[],
+): { reciterId: number; reciterName: string; moshaf: Mp3QuranMoshaf } | undefined {
+  const targetTokens = getCoreIdentityTokens(name)
+  const targetLastWord = targetTokens.split(' ').slice(-1)[0] ?? ''
+  const wantStyle = style.toLowerCase()
+
+  let bestCandidate:
+    | { reciterId: number; reciterName: string; moshaf: Mp3QuranMoshaf; score: number }
+    | undefined
+
+  for (const rec of mp3Reciters) {
+    const recTokens = getCoreIdentityTokens(rec.name)
+    const sameExact = recTokens === targetTokens
+    const sharesPhrase =
+      targetTokens.length >= 4 &&
+      (recTokens.includes(targetTokens) || targetTokens.includes(recTokens))
+    const sharesLast =
+      targetLastWord.length >= 5 && recTokens.split(' ').includes(targetLastWord)
+
+    if (!sameExact && !sharesPhrase && !sharesLast) continue
+
+    for (const moshaf of rec.moshaf) {
+      const mRiwayah = detectRiwayah(moshaf.name).key
+      const mStyle = parseStyleFromMoshafName(moshaf.name).toLowerCase()
+      let score = sameExact ? 50 : sharesPhrase ? 35 : 15
+      if (riwayahKey && mRiwayah === riwayahKey) score += 20
+      else if (mRiwayah === 'hafs' && (!riwayahKey || riwayahKey === 'hafs')) score += 10
+      if (mStyle === wantStyle) score += 10
+      if (moshaf.surahList.length === 114) score += 5
+
+      if (!bestCandidate || score > bestCandidate.score) {
+        bestCandidate = {
+          reciterId: rec.id,
+          reciterName: rec.name,
+          moshaf,
+          score,
+        }
+      }
+    }
+  }
+
+  return bestCandidate && bestCandidate.score >= 30
+    ? {
+        reciterId: bestCandidate.reciterId,
+        reciterName: bestCandidate.reciterName,
+        moshaf: bestCandidate.moshaf,
+      }
+    : undefined
+}
+
+export interface MergedRecitersResult {
+  reciters: AudioReciter[]
+  primaryAvailable: boolean
+  fallbackAvailable: boolean
+  usedFallbackOnly: boolean
+}
+
+/**
+ * Fetches & merges Quran.com v4 (primary) and MP3Quran v3 (fallback + extra
+ * Haramain imams + non-Hafs riwayat like Warsh, Qalun, Al-Duri, Shu'bah, Al-Susi).
+ * Prefers Quran.com as primary when the exact same reciter + style + riwayah exists.
+ */
+export async function fetchMergedReciters(): Promise<MergedRecitersResult> {
+  const [chapterRes, ayahRes, mp3Res] = await Promise.allSettled([
+    fetchChapterReciters(),
+    fetchAyahRecitations(),
+    fetchMp3QuranReciters('eng'),
+  ])
+
+  const chapterReciters = chapterRes.status === 'fulfilled' ? chapterRes.value : []
+  const ayahRecitations = ayahRes.status === 'fulfilled' ? ayahRes.value : []
+  const mp3Reciters = mp3Res.status === 'fulfilled' ? mp3Res.value : []
+
+  const primaryAvailable = chapterReciters.length > 0
+  const fallbackAvailable = mp3Reciters.length > 0
+
+  if (!primaryAvailable && !fallbackAvailable) {
+    throw new Error('Unable to load reciters right now. Please try again.')
+  }
+
+  const merged: AudioReciter[] = []
+  const seenKeys = new Set<string>()
+
+  // 1. Primary entries from Quran.com v4 (skip streaming duplicate variants)
+  for (const raw of chapterReciters) {
+    if (/streaming/i.test(raw.name)) continue
+    const displayName = raw.translated_name?.name?.trim() || raw.name.trim()
+    const style = extractStyleLabel(raw.style)
+    const riwayahRaw = raw.qirat?.name || 'Hafs'
+    const { key: riwayahKey, label: riwayahLabel } = detectRiwayah(riwayahRaw)
+    const dedupeKey = `${getCoreIdentityTokens(raw.name)}|${style.toLowerCase()}|${riwayahKey ?? 'hafs'}`
+    if (seenKeys.has(dedupeKey)) continue
+    seenKeys.add(dedupeKey)
+
+    const ayahRecitationId = matchAyahRecitationId(raw.name, style, ayahRecitations)
+    const fallbackMp3Quran = findMatchingMp3Entry(raw.name, style, riwayahKey, mp3Reciters)
+
+    merged.push({
+      uid: `qc:${raw.id}`,
+      source: 'quran-com',
+      id: raw.id,
+      ayahRecitationId,
+      name: displayName,
+      arabicName: raw.arabic_name ?? undefined,
+      style,
+      riwayahLabel,
+      riwayahKey: riwayahKey ?? 'hafs',
+      category: categorizeImam(displayName, raw.arabic_name ?? undefined),
+      fallbackMp3Quran,
+      supportsAyahByAyah: ayahRecitationId !== null,
+    })
+  }
+
+  // 2. Fallback & extra/rare entries from MP3Quran v3 (Haramain imams + non-Hafs riwayat)
+  for (const rec of mp3Reciters) {
+    for (const moshaf of rec.moshaf) {
+      const style = parseStyleFromMoshafName(moshaf.name)
+      const { key: riwayahKey, label: riwayahLabel } = detectRiwayah(moshaf.name)
+      const dedupeKey = `${getCoreIdentityTokens(rec.name)}|${style.toLowerCase()}|${riwayahKey ?? 'hafs'}`
+      if (seenKeys.has(dedupeKey)) continue
+      seenKeys.add(dedupeKey)
+
+      merged.push({
+        uid: `mp3:${rec.id}:${moshaf.id}`,
+        source: 'mp3quran',
+        id: rec.id,
+        ayahRecitationId: null,
+        name: rec.name.trim(),
+        style,
+        riwayahLabel,
+        riwayahKey,
+        category: categorizeImam(rec.name),
+        mp3QuranMoshaf: moshaf,
+        supportsAyahByAyah: false,
+      })
+    }
+  }
+
+  // Sort: Haramain imams first (Makkah, Madinah), primary Quran.com before fallback, then alpha
+  const categoryRank: Record<Exclude<ReciterCategory, 'all'>, number> = {
+    haram: 0,
+    nabawi: 1,
+    other: 2,
+  }
+  merged.sort((a, b) => {
+    if (categoryRank[a.category] !== categoryRank[b.category]) {
+      return categoryRank[a.category] - categoryRank[b.category]
+    }
+    if (a.source !== b.source) {
+      return a.source === 'quran-com' ? -1 : 1
+    }
+    return a.name.localeCompare(b.name)
+  })
+
+  return {
+    reciters: merged,
+    primaryAvailable,
+    fallbackAvailable,
+    usedFallbackOnly: !primaryAvailable && fallbackAvailable,
+  }
+}
+
+/**
+ * Resolves a fallback MP3Quran stream URL for stream-level error recovery.
+ */
+export async function findMp3QuranFallbackUrl(
+  reciter: AudioReciter,
+  surahNumber: number,
+): Promise<string | null> {
+  if (reciter.fallbackMp3Quran) {
+    const { moshaf } = reciter.fallbackMp3Quran
+    if (moshaf.surahList.length === 0 || moshaf.surahList.includes(surahNumber)) {
+      return buildMp3QuranSurahUrl(moshaf, surahNumber)
+    }
+  }
+
+  try {
+    const mp3Reciters = await fetchMp3QuranReciters('eng')
+    const matched = findMatchingMp3Entry(
+      reciter.name,
+      reciter.style,
+      reciter.riwayahKey,
+      mp3Reciters,
+    )
+    if (
+      matched &&
+      (matched.moshaf.surahList.length === 0 || matched.moshaf.surahList.includes(surahNumber))
+    ) {
+      return buildMp3QuranSurahUrl(matched.moshaf, surahNumber)
+    }
+  } catch {
+    return null
+  }
+  return null
+}

@@ -58,6 +58,26 @@ export const TYPESET_EDITION_CONFIG: Record<MushafTypesetVariant, EditionDataset
     fontFamily: 'QuranBytesIndoPak',
     showBismillahForSurah1: false,
   },
+  warsh: {
+    dataUrl: `${KFGQPC_BASE}/warsh/data/warshData_v10.json`,
+    fontFamily: 'QuranBytesWarsh',
+    showBismillahForSurah1: true,
+  },
+  qaloon: {
+    dataUrl: `${KFGQPC_BASE}/qaloon/data/QaloonData_v10.json`,
+    fontFamily: 'QuranBytesQalun',
+    showBismillahForSurah1: true,
+  },
+  doori: {
+    dataUrl: `${KFGQPC_BASE}/doori/data/DooriData_v09.json`,
+    fontFamily: 'QuranBytesDoori',
+    showBismillahForSurah1: true,
+  },
+  shouba: {
+    dataUrl: `${KFGQPC_BASE}/shouba/data/ShoubaData08.json`,
+    fontFamily: 'QuranBytesShouba',
+    showBismillahForSurah1: false,
+  },
   soosi: {
     dataUrl: `${KFGQPC_BASE}/soosi/data/SoosiData09.json`,
     fontFamily: 'QuranBytesSusi',
@@ -218,6 +238,25 @@ export async function fetchTypesetMushafPage(
       totalChars: 0,
     }
   )
+}
+
+export async function fetchTypesetSurahVerses(
+  variant: MushafTypesetVariant,
+  surahNumber: number,
+): Promise<Array<{ key: string; text: string }>> {
+  const index =
+    variant === 'indopak' ? await loadIndopakIndex() : await loadKfgqpcIndex(variant)
+  const collected: Array<{ key: string; text: string; ayahNumber: number }> = []
+  for (const pageData of index.values()) {
+    for (const block of pageData.blocks) {
+      if (block.surahNumber !== surahNumber) continue
+      for (const ayah of block.ayahs) {
+        collected.push({ key: ayah.key, text: ayah.text, ayahNumber: ayah.ayahNumber })
+      }
+    }
+  }
+  collected.sort((a, b) => a.ayahNumber - b.ayahNumber)
+  return collected.map(({ key, text }) => ({ key, text }))
 }
 
 export function warmTypesetEdition(variant: MushafTypesetVariant): void {
