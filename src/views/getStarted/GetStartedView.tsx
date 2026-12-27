@@ -103,7 +103,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
     id: 'dua-hadith',
     to: '/dua-hadith',
     kicker: '03 · Sunnah & Supplications',
-    title: 'Dua & Hadith',
+    title: 'Duas',
     description:
       'Explore authentic daily duas, supplications, and Hadith collections.',
     cta: 'Explore',
@@ -193,7 +193,7 @@ export function GetStartedView() {
   const reducedMotion = usePrefersReducedMotion()
 
   return (
-    <SubpageLayout shellClassName="get-started-shell">
+    <SubpageLayout shellClassName="get-started-shell" hideFooter>
       <nav className="subpage-breadcrumb" aria-label="Back navigation">
         <Link to="/" className="back-link">
           <span aria-hidden="true">←</span> Back to Home

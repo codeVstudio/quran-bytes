@@ -1,4 +1,5 @@
 export type ZikrTopic =
+  | 'After-Prayer Tasbih (33 / 33 / 34)'
   | 'Tasbih & Tahmid'
   | 'Tahlil & Takbir'
   | 'Istighfar'
@@ -23,6 +24,7 @@ export interface ZikrEntry {
 
 export const ZIKR_TOPICS: Array<'All' | ZikrTopic> = [
   'All',
+  'After-Prayer Tasbih (33 / 33 / 34)',
   'Tasbih & Tahmid',
   'Tahlil & Takbir',
   'Istighfar',
@@ -34,19 +36,44 @@ export const ZIKR_TOPICS: Array<'All' | ZikrTopic> = [
 ]
 
 export const ZIKR_CATALOG: ZikrEntry[] = [
-  // Tasbih & Tahmid
+  // After-Prayer Tasbih (33 / 33 / 34)
   {
-    id: 'zikr-tasbih-after-prayer',
-    topic: 'Tasbih & Tahmid',
-    title: 'Tasbih, Tahmid & Takbir After Each Prayer (33× / 33× / 34×)',
-    arabic: 'سُبْحَانَ اللَّهِ (٣٣) · الْحَمْدُ لِلَّهِ (٣٣) · اللَّهُ أَكْبَرُ (٣٤)',
-    transliteration: 'SubhanAllah (33×), Alhamdulillah (33×), Allahu Akbar (34×).',
+    id: 'zikr-after-prayer-subhanallah',
+    topic: 'After-Prayer Tasbih (33 / 33 / 34)',
+    title: 'SubhanAllah (33× After Prayer)',
+    arabic: 'سُبْحَانَ اللَّهِ',
+    transliteration: 'SubhanAllah (33×).',
     translation:
-      '“Glory be to Allah (33 times), Praise be to Allah (33 times), Allah is the Greatest (34 times) — whoever says this after every prescribed prayer will have his sins forgiven even if they are like the foam of the sea.”',
+      '“Glory be to Allah.” Recite 33 times after every prescribed prayer.',
     source: 'Sahih Muslim 597',
     authenticity: 'Sahih Muslim',
     recommendedCount: 33,
   },
+  {
+    id: 'zikr-after-prayer-alhamdulillah',
+    topic: 'After-Prayer Tasbih (33 / 33 / 34)',
+    title: 'Alhamdulillah (33× After Prayer)',
+    arabic: 'الْحَمْدُ لِلَّهِ',
+    transliteration: 'Alhamdulillah (33×).',
+    translation:
+      '“All praise is due to Allah.” Recite 33 times after every prescribed prayer.',
+    source: 'Sahih Muslim 597',
+    authenticity: 'Sahih Muslim',
+    recommendedCount: 33,
+  },
+  {
+    id: 'zikr-after-prayer-allahuakbar',
+    topic: 'After-Prayer Tasbih (33 / 33 / 34)',
+    title: 'Allahu Akbar (34× After Prayer)',
+    arabic: 'اللَّهُ أَكْبَرُ',
+    transliteration: 'Allahu Akbar (34×).',
+    translation:
+      '“Allah is the Greatest.” Recite 34 times after every prescribed prayer (completing 100).',
+    source: 'Sahih Muslim 597',
+    authenticity: 'Sahih Muslim',
+    recommendedCount: 34,
+  },
+  // Tasbih & Tahmid
   {
     id: 'zikr-subhanallahi-wa-bihamdihi-100',
     topic: 'Tasbih & Tahmid',

@@ -238,6 +238,7 @@ export function YassarnalQuranView() {
   return (
     <SubpageLayout
       shellClassName={cn('reader-shell mushaf-reader-shell yassarnal-reader-shell', focusMode && 'is-focus-mode')}
+      hideFooter
     >
       <div className="subpage-topbar">
         <Link to="/get-started" className="back-link">

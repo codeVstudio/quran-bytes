@@ -44,7 +44,7 @@ const navigationConfig: NavigationTree[] = [
   {
     key: 'practice',
     path: '/dua-hadith',
-    title: 'Dua & Hadith',
+    title: 'Duas',
     translateKey: 'nav.practice',
     icon: 'practice',
     type: 'item',
