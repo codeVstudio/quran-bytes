@@ -9,10 +9,6 @@ body,
   padding: 0;
 }
 
-body {
-  font-family: 'Manrope', Arial, sans-serif;
-}
-
 html {
   scrollbar-width: thin;
   scrollbar-color: rgba(16, 55, 39, 0.25) #faf6ee;
