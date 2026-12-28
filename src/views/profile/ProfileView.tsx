@@ -199,12 +199,6 @@ export function ProfileView() {
 
   return (
     <SubpageLayout shellClassName="profile-shell">
-      <nav className="subpage-breadcrumb" aria-label="Back navigation">
-        <Link to="/get-started" className="back-link">
-          <span aria-hidden="true">←</span> Back to Explore
-        </Link>
-      </nav>
-
       <div className="mx-auto w-full max-w-[1040px] pb-16 pt-1">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
           {/* Left Sidebar (Desktop) / Horizontal Tabs (Mobile) */}

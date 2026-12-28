@@ -145,12 +145,6 @@ export function GetStartedView() {
 
   return (
     <SubpageLayout shellClassName="get-started-shell">
-      <nav className="subpage-breadcrumb" aria-label="Back navigation">
-        <Link to="/" className="back-link">
-          <span aria-hidden="true">←</span> Back to Home
-        </Link>
-      </nav>
-
       <header className="get-started-header">
         <p className="label subpage-kicker">Your Learning Path</p>
         <h1 className="subpage-title">

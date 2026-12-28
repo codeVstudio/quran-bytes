@@ -137,34 +137,43 @@ export function Header() {
       <header
         ref={headerRef}
         className={cn(
-          'site-header',
-          (scrolled || !isHome) && 'is-scrolled',
+          'site-header transition-all',
+          (scrolled || !isHome) && 'is-scrolled bg-[#FAF6EE]/70 backdrop-blur-md border-b border-[#1B4332]/10',
           dark && 'is-dark',
           !isHome && 'is-subpage-header',
         )}
         id="site-header"
       >
-        <Link
-          className="brand"
-          to="/"
-          aria-label="Quran Bytes, home"
-          onClick={(e) => {
-            if (isHome) {
+        {isHome ? (
+          <Link
+            className="brand"
+            to="/"
+            aria-label="Quran Bytes, home"
+            onClick={(e) => {
               e.preventDefault()
               window.scrollTo({ top: 0, behavior: 'smooth' })
-            }
-          }}
-        >
-          <svg className="brand-mark" viewBox="0 0 32 43" fill="none" aria-hidden="true">
-            <path d="M3 40V18C3 11 10 7 16 2c6 5 13 9 13 16v22Z" />
-            <path d="M9 34V20c0-4 4-7 7-10 3 3 7 6 7 10v14" />
-            <path d="M1 40h30" />
-          </svg>
-          <span>
-            quran <i>bytes</i>
-            <span className="brand-period">.</span>
-          </span>
-        </Link>
+            }}
+          >
+            <svg className="brand-mark" viewBox="0 0 32 43" fill="none" aria-hidden="true">
+              <path d="M3 40V18C3 11 10 7 16 2c6 5 13 9 13 16v22Z" />
+              <path d="M9 34V20c0-4 4-7 7-10 3 3 7 6 7 10v14" />
+              <path d="M1 40h30" />
+            </svg>
+            <span>
+              quran <i>bytes</i>
+              <span className="brand-period">.</span>
+            </span>
+          </Link>
+        ) : (
+          <Link
+            to="/"
+            id="header-back-home-link"
+            className="inline-flex items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/60 px-3.5 py-1.5 text-sm font-medium text-[#1B4332] shadow-sm transition-all hover:bg-white hover:border-[#1B4332]/30"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Home</span>
+          </Link>
+        )}
 
         <nav className="main-nav" aria-label="Main navigation">
           {!isExploreRoute && (

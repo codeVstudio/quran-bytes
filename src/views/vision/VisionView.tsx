@@ -80,10 +80,7 @@ const MISSION_PILLARS: MissionPillar[] = [
 export function VisionView() {
   return (
     <SubpageLayout shellClassName="editorial-page-shell vision-page-shell">
-      <div className="subpage-topbar">
-        <Link to="/" className="back-link">
-          <span aria-hidden="true">←</span> Back to Home
-        </Link>
+      <div className="subpage-topbar justify-end">
         <Link to="/about" className="topbar-secondary-link">
           About Quran Bytes ↗
         </Link>
