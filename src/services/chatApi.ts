@@ -18,12 +18,14 @@ export interface ChatResponse {
   message?: string
   answer?: string
   suggestions?: unknown
+  has_rag_sources?: boolean
   detail?: string
 }
 
 export interface ChatReplyResult {
   reply: string
   suggestions?: string[]
+  hasRagSources?: boolean
 }
 
 export const INITIAL_CHAT_SUGGESTIONS: string[] = [
@@ -32,12 +34,32 @@ export const INITIAL_CHAT_SUGGESTIONS: string[] = [
   'Virtues of patience in Quran',
 ]
 
+export const ASSISTANT_STARTER_PROMPTS: string[] = [
+  'What does Surah Ash-Sharh (94:5-6) teach?',
+  'Authentic Dua for anxiety and relief',
+  'Virtues of Surah Al-Mulk',
+  'How to develop khushu in Salah?',
+]
+
 export const ROTATING_CHAT_PLACEHOLDERS: string[] = [
   'Ask about a Surah or Ayah (e.g., 94:5)...',
   'Ask for an authentic daily Dua...',
   'Ask about patience, gratitude, or Seerah...',
   'Ask for the meaning of a Qur’anic verse...',
 ]
+
+export function cleanAssistantReply(raw: string): string {
+  return raw
+    .replace(/\r\n/g, '\n')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, '$1$2')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^\s*[-*]\s+/gm, '• ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
 
 export async function sendChatMessage(
   message: string,
@@ -56,11 +78,13 @@ export async function sendChatMessage(
           .map((item) => item.trim())
           .slice(0, 3)
       : undefined
+    const hasRagSources = Boolean(data?.has_rag_sources)
 
     if (typeof reply === 'string' && reply.trim()) {
       return {
-        reply: reply.trim(),
+        reply: cleanAssistantReply(reply),
         suggestions: suggestions && suggestions.length > 0 ? suggestions : undefined,
+        hasRagSources,
       }
     }
     throw new Error('The assistant returned an empty response. Please try again.')
