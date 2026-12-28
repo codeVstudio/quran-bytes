@@ -3,14 +3,12 @@ import { Link } from 'react-router-dom'
 import type { AssistantMessage } from '@/@types/quran'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import SvgIcon from '@/components/shared/SvgIcon'
-import { sendChatMessage, type ChatHistoryItem } from '@/services/chatApi'
-
-const STARTER_PROMPTS = [
-  'Show Ayat al-Kursi (2:255)',
-  'Dua for beneficial knowledge',
-  'What does the Qur’an say about patience?',
-  'Show Hadith about learning the Qur’an',
-]
+import {
+  INITIAL_CHAT_SUGGESTIONS,
+  ROTATING_CHAT_PLACEHOLDERS,
+  sendChatMessage,
+  type ChatHistoryItem,
+} from '@/services/chatApi'
 
 const WELCOME_MSG: AssistantMessage = {
   id: 'init-0',
@@ -28,9 +26,20 @@ export function AssistantView() {
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   const [messages, setMessages] = useState<AssistantMessage[]>([WELCOME_MSG])
+  const [suggestions, setSuggestions] = useState<string[]>(INITIAL_CHAT_SUGGESTIONS)
   const [question, setQuestion] = useState('')
+  const [inputFocused, setInputFocused] = useState(false)
+  const [placeholderIndex, setPlaceholderIndex] = useState(0)
   const [loading, setLoading] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (question.length > 0 || inputFocused) return
+    const id = window.setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % ROTATING_CHAT_PLACEHOLDERS.length)
+    }, 3500)
+    return () => window.clearInterval(id)
+  }, [question, inputFocused])
 
   useEffect(() => {
     if (listRef.current) {
@@ -59,15 +68,18 @@ export function AssistantView() {
     setLoading(true)
 
     try {
-      const replyText = await sendChatMessage(text, history)
+      const result = await sendChatMessage(text, history)
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: replyText,
+          text: result.reply,
         },
       ])
+      if (result.suggestions && result.suggestions.length > 0) {
+        setSuggestions(result.suggestions)
+      }
     } catch (err) {
       const errorText =
         err instanceof Error
@@ -121,6 +133,7 @@ export function AssistantView() {
             className="pill-btn"
             onClick={() => {
               setMessages([WELCOME_MSG])
+              setSuggestions(INITIAL_CHAT_SUGGESTIONS)
               setQuestion('')
             }}
           >
@@ -168,7 +181,9 @@ export function AssistantView() {
                   </p>
                 )}
 
-                <p className="assistant-body-text">{msg.text}</p>
+                <p className="assistant-body-text whitespace-pre-line leading-relaxed">
+                  {msg.text}
+                </p>
 
                 {msg.reference && <p className="source-label">{msg.reference}</p>}
 
@@ -198,11 +213,11 @@ export function AssistantView() {
           </div>
 
           <div className="topic-chip-row assistant-prompts" aria-label="Example prompts">
-            {STARTER_PROMPTS.map((prompt) => (
+            {suggestions.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
-                className="topic-chip"
+                className="topic-chip disabled:cursor-not-allowed disabled:opacity-55"
                 onClick={() => void sendQuery(prompt)}
                 disabled={loading}
               >
@@ -220,11 +235,14 @@ export function AssistantView() {
               id="assistant-input"
               rows={2}
               dir="auto"
-              placeholder="Ask about an ayah (e.g. 2:255), a theme like mercy, or a dua…"
+              placeholder={ROTATING_CHAT_PLACEHOLDERS[placeholderIndex]}
               value={question}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={handleKeyDown}
               maxLength={500}
+              disabled={loading}
             />
             <button
               type="submit"

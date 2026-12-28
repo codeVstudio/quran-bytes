@@ -9,7 +9,12 @@ import {
 import { useLocation } from 'react-router-dom'
 import type { HelpMessage } from '@/@types/quran'
 import SvgIcon from '@/components/shared/SvgIcon'
-import { sendChatMessage, type ChatHistoryItem } from '@/services/chatApi'
+import {
+  INITIAL_CHAT_SUGGESTIONS,
+  ROTATING_CHAT_PLACEHOLDERS,
+  sendChatMessage,
+  type ChatHistoryItem,
+} from '@/services/chatApi'
 
 const INITIAL_GREETING: HelpMessage = {
   id: 'welcome-0',
@@ -18,12 +23,6 @@ const INITIAL_GREETING: HelpMessage = {
   welcomeNote:
     'Ask about Qur’an verses, translations, Duas, Hadith, or Islamic guidance grounded in verified sources.',
 }
-
-const INITIAL_SUGGESTIONS = [
-  { label: 'Read Qur’an', question: 'How should I start reading the Qur’an consistently?' },
-  { label: 'Translations', question: 'What does Surah Ash-Sharh (94:5-6) teach about hardship and ease?' },
-  { label: 'Ask Assistant', question: 'Share a brief Dua for beneficial knowledge and its meaning.' },
-]
 
 export function SiteHelpWidget() {
   const location = useLocation()
@@ -34,9 +33,20 @@ export function SiteHelpWidget() {
 
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
+  const [inputFocused, setInputFocused] = useState(false)
+  const [placeholderIndex, setPlaceholderIndex] = useState(0)
   const [loading, setLoading] = useState(false)
   const [messages, setMessages] = useState<HelpMessage[]>([INITIAL_GREETING])
+  const [suggestions, setSuggestions] = useState<string[]>(INITIAL_CHAT_SUGGESTIONS)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open || input.length > 0 || inputFocused) return
+    const id = window.setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % ROTATING_CHAT_PLACEHOLDERS.length)
+    }, 3500)
+    return () => window.clearInterval(id)
+  }, [open, input, inputFocused])
 
   const syncHelpViewport = useCallback(() => {
     const widget = widgetRef.current
@@ -131,14 +141,17 @@ export function SiteHelpWidget() {
 
     setLoading(true)
     try {
-      const replyText = await sendChatMessage(text, history)
+      const result = await sendChatMessage(text, history)
       setMessages((prev) => {
         const next: HelpMessage[] = [
           ...prev,
-          { id: `g-${Date.now()}`, fromGuide: true, text: replyText },
+          { id: `g-${Date.now()}`, fromGuide: true, text: result.reply },
         ]
         return next.length > 25 ? next.slice(next.length - 25) : next
       })
+      if (result.suggestions && result.suggestions.length > 0) {
+        setSuggestions(result.suggestions)
+      }
     } catch (err) {
       const errorText =
         err instanceof Error
@@ -223,6 +236,7 @@ export function SiteHelpWidget() {
               title="New conversation"
               onClick={() => {
                 setMessages([INITIAL_GREETING])
+                setSuggestions(INITIAL_CHAT_SUGGESTIONS)
                 setInput('')
               }}
             >
@@ -268,7 +282,9 @@ export function SiteHelpWidget() {
                 <span className="help-speaker">
                   {msg.fromGuide ? 'Quran Bytes AI' : 'You'}
                 </span>
-                <p dir="auto">{msg.text}</p>
+                <p dir="auto" className="whitespace-pre-line leading-relaxed">
+                  {msg.text}
+                </p>
                 {msg.welcomeNote && <p className="help-welcome-note">{msg.welcomeNote}</p>}
                 {msg.fromGuide &&
                   msg.id !== 'welcome-0' &&
@@ -306,15 +322,16 @@ export function SiteHelpWidget() {
         </div>
 
         <div className="help-suggestions" id="help-suggestions" aria-label="Suggested questions">
-          {INITIAL_SUGGESTIONS.map((s) => (
+          {suggestions.map((suggestion) => (
             <button
-              key={s.label}
+              key={suggestion}
               type="button"
-              data-question={s.question}
+              data-question={suggestion}
               disabled={loading}
-              onClick={() => void answer(s.question)}
+              className="disabled:cursor-not-allowed disabled:opacity-55"
+              onClick={() => void answer(suggestion)}
             >
-              {s.label}
+              {suggestion}
             </button>
           ))}
         </div>
@@ -329,13 +346,15 @@ export function SiteHelpWidget() {
             name="question"
             rows={1}
             dir="auto"
-            placeholder="Ask a question…"
+            placeholder={ROTATING_CHAT_PLACEHOLDERS[placeholderIndex]}
             maxLength={500}
             autoComplete="off"
             aria-describedby="help-composer-hint"
             required
             disabled={loading}
             value={input}
+            onFocus={() => setInputFocused(true)}
+            onBlur={() => setInputFocused(false)}
             onChange={(event) => {
               setInput(event.target.value)
               const el = event.currentTarget

@@ -396,6 +396,34 @@
 }
 
 /* Get Started 2x2 Selection Grid */
+.get-started-shell {
+  position: relative;
+  background-color: var(--ivory);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(246, 241, 231, 0.28) 0%,
+      rgba(246, 241, 231, 0.08) 45%,
+      rgba(246, 241, 231, 0.25) 100%
+    ),
+    url('/img/explore-bg.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.get-started-shell .explore-card {
+  background: rgba(251, 248, 241, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(182, 190, 170, 0.75);
+}
+
+.get-started-shell .explore-card:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: var(--green);
+}
+
 .get-started-header {
   margin-bottom: 36px;
 }
