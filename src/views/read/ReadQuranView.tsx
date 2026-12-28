@@ -361,6 +361,25 @@ export function ReadQuranView() {
           <span aria-hidden="true">←</span> Back to Explore
         </Link>
 
+        <nav className="pill-toggle-group" role="tablist" aria-label="Quran section">
+          <Link
+            to="/read"
+            role="tab"
+            aria-selected={true}
+            className="pill-btn is-active"
+          >
+            Quran
+          </Link>
+          <Link
+            to="/yassarnal-quran"
+            role="tab"
+            aria-selected={false}
+            className="pill-btn"
+          >
+            Yassarnal Quran
+          </Link>
+        </nav>
+
         <div className="mushaf-action-pills" role="toolbar" aria-label="Mushaf reading tools">
           <button
             id="mushaf-translation-toggle"
