@@ -9,7 +9,6 @@ const endpointConfig = {
   authResetPassword: '/auth/reset-password',
   authProviders: '/auth/providers',
   authOAuthGoogle: '/auth/oauth/google',
-  authOAuthGithub: '/auth/oauth/github',
   quranSurahs: '/surah',
   quranSearch: '/search',
 }

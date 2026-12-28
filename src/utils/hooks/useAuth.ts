@@ -21,7 +21,6 @@ export interface AuthResult {
 
 export interface OAuthProvidersStatus {
   google: boolean
-  github: boolean
 }
 
 interface AuthTokenResponse {
@@ -33,6 +32,8 @@ interface AuthTokenResponse {
     full_name?: string
     name?: string
     authority?: string[]
+    auth_provider?: string | null
+    created_at?: string | null
   }
 }
 
@@ -102,6 +103,8 @@ export function useAuth() {
               email: data.user?.email ?? normalized,
               full_name: data.user?.full_name ?? data.user?.name,
               authority: data.user?.authority ?? [READER],
+              auth_provider: data.user?.auth_provider ?? 'email',
+              created_at: data.user?.created_at ?? null,
             },
           }),
         )
@@ -153,6 +156,8 @@ export function useAuth() {
                 email: data.user?.email ?? data.email ?? normalized,
                 full_name: data.user?.full_name ?? data.full_name ?? data.user?.name ?? cleanName,
                 authority: data.user?.authority ?? [READER],
+                auth_provider: data.user?.auth_provider ?? 'email',
+                created_at: data.user?.created_at ?? null,
               },
             }),
           )
@@ -219,27 +224,24 @@ export function useAuth() {
 
   const fetchOAuthProviders = useCallback(async (): Promise<OAuthProvidersStatus | null> => {
     try {
-      const { data } = await BaseService.get<{ google?: boolean; github?: boolean }>(
+      const { data } = await BaseService.get<{ google?: boolean }>(
         endpointConfig.authProviders,
         { timeout: 3500 },
       )
-      if (!data || (typeof data.google !== 'boolean' && typeof data.github !== 'boolean')) {
+      if (!data || typeof data.google !== 'boolean') {
         return null
       }
       return {
         google: Boolean(data.google),
-        github: Boolean(data.github),
       }
     } catch {
       return null
     }
   }, [])
 
-  const getOAuthRedirectUrl = useCallback((provider: 'google' | 'github'): string => {
+  const getOAuthRedirectUrl = useCallback((): string => {
     const base = (appConfig.apiUrl || API_BASE_URL).replace(/\/+$/, '')
-    const path =
-      provider === 'google' ? endpointConfig.authOAuthGoogle : endpointConfig.authOAuthGithub
-    return `${base}${path}`
+    return `${base}${endpointConfig.authOAuthGoogle}`
   }, [])
 
   const resetAccountPassword = useCallback(

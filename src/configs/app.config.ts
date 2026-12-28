@@ -17,7 +17,7 @@ const appConfig: AppConfig = {
   authApiBaseUrl: API_BASE_URL,
   quranApiBaseUrl: 'https://api.alquran.cloud/v1',
   authenticatedEntryPath: '/get-started',
-  unAuthenticatedEntryPath: '/',
+  unAuthenticatedEntryPath: '/login',
   locale: 'en',
   enableMock: false,
 }

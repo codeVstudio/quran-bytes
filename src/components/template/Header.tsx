@@ -134,16 +134,23 @@ export function Header() {
         </Link>
         {authenticated ? (
           <div className="nav-account">
-            <Link className="nav-user-pill" to="/get-started" title={`Signed in as ${user.email}`}>
+            <Link
+              className="nav-user-pill"
+              to="/profile"
+              title={`View profile for ${user.email}`}
+              aria-current={location.pathname === '/profile' ? 'page' : undefined}
+            >
               <span className="nav-user-dot" aria-hidden="true" />
-              <span>{(user.full_name || user.name).split(' ')[0] || 'Account'}</span>
+              <span>{(user.full_name || user.name).split(' ')[0] || 'Profile'}</span>
             </Link>
             <button
               type="button"
               className="nav-login-btn"
               onClick={() => {
                 signOut()
-                if (location.pathname === '/login') navigate('/')
+                if (location.pathname === '/login' || location.pathname === '/profile') {
+                  navigate('/login')
+                }
               }}
             >
               Sign out

@@ -14,6 +14,8 @@ export interface SessionUser {
   full_name: string
   name: string
   authority: string[]
+  auth_provider?: string | null
+  created_at?: string | null
 }
 
 export interface SessionState {
@@ -29,6 +31,8 @@ export interface AuthUserPayload {
   full_name?: string
   name?: string
   authority?: string[]
+  auth_provider?: string | null
+  created_at?: string | null
 }
 
 export interface SignInPayload {
@@ -39,6 +43,8 @@ export interface SignInPayload {
   full_name?: string
   name?: string
   authority?: string[]
+  auth_provider?: string | null
+  created_at?: string | null
 }
 
 function buildUser(input?: Partial<AuthUserPayload> | null, prev?: SessionUser): SessionUser {
@@ -55,12 +61,17 @@ function buildUser(input?: Partial<AuthUserPayload> | null, prev?: SessionUser):
       : prev?.authority && prev.authority.length > 0
         ? prev.authority
         : [READER]
+  const auth_provider =
+    input?.auth_provider !== undefined ? input.auth_provider : prev?.auth_provider ?? null
+  const created_at = input?.created_at !== undefined ? input.created_at : prev?.created_at ?? null
 
   return {
     email,
     full_name: fullName,
     name: fullName || (email ? email.split('@')[0] : 'Guest Reader'),
     authority,
+    auth_provider,
+    created_at,
   }
 }
 
@@ -125,6 +136,8 @@ export const fetchCurrentUser = createAsyncThunk<AuthUserPayload | null, string 
       full_name: userPayload.full_name ?? userPayload.name ?? userPayload.email.split('@')[0],
       name: userPayload.full_name ?? userPayload.name ?? userPayload.email.split('@')[0],
       authority: userPayload.authority ?? [READER],
+      auth_provider: userPayload.auth_provider ?? null,
+      created_at: userPayload.created_at ?? null,
     }
   },
 )
@@ -146,6 +159,8 @@ const sessionSlice = createSlice({
           full_name: action.payload.user?.full_name ?? action.payload.full_name,
           name: action.payload.user?.name ?? action.payload.name,
           authority: action.payload.user?.authority ?? action.payload.authority,
+          auth_provider: action.payload.user?.auth_provider ?? action.payload.auth_provider,
+          created_at: action.payload.user?.created_at ?? action.payload.created_at,
         },
         state.user,
       )
@@ -169,6 +184,8 @@ const sessionSlice = createSlice({
         full_name: '',
         name: 'Guest Reader',
         authority: [READER],
+        auth_provider: null,
+        created_at: null,
       }
       writeStoredTokenToStorage(null)
     },
