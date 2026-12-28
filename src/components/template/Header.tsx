@@ -136,7 +136,7 @@ export function Header() {
           <div className="nav-account">
             <Link className="nav-user-pill" to="/get-started" title={`Signed in as ${user.email}`}>
               <span className="nav-user-dot" aria-hidden="true" />
-              <span>{user.name.split(' ')[0] || 'Account'}</span>
+              <span>{(user.full_name || user.name).split(' ')[0] || 'Account'}</span>
             </Link>
             <button
               type="button"

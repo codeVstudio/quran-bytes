@@ -20,7 +20,7 @@ const resetStepSchema = Yup.object({
 })
 
 export function ForgotPasswordView() {
-  const { hasRegisteredEmail, hasBackend, resetAccountPassword } = useAuth()
+  const { resetAccountPassword } = useAuth()
   const [step, setStep] = useState<'email' | 'reset' | 'done'>('email')
   const [verifiedEmail, setVerifiedEmail] = useState('')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -30,10 +30,6 @@ export function ForgotPasswordView() {
     validationSchema: emailStepSchema,
     onSubmit: ({ email }) => {
       setErrorMessage(null)
-      if (!hasBackend && !hasRegisteredEmail(email)) {
-        setErrorMessage('No account is registered under this email yet. Create an account first.')
-        return
-      }
       setVerifiedEmail(email.trim().toLowerCase())
       setStep('reset')
     },

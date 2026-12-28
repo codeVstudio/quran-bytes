@@ -1612,6 +1612,26 @@
   flex-shrink: 0;
 }
 
+.auth-oauth-note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #7a3c2f;
+  text-align: center;
+}
+
+.auth-callback-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #d5d8ca;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 13.5px;
+  color: var(--auth-ink);
+}
+
 .auth-success-box {
   display: flex;
   flex-direction: column;

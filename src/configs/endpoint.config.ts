@@ -5,8 +5,11 @@ const endpointConfig = {
   submitContact: '/contact',
   authLogin: '/auth/login',
   authRegister: '/auth/register',
+  authMe: '/auth/me',
   authResetPassword: '/auth/reset-password',
-  authOAuth: '/auth/oauth',
+  authProviders: '/auth/providers',
+  authOAuthGoogle: '/auth/oauth/google',
+  authOAuthGithub: '/auth/oauth/github',
   quranSurahs: '/surah',
   quranSearch: '/search',
 }

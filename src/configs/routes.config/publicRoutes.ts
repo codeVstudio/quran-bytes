@@ -76,6 +76,12 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
+    key: 'authCallback',
+    path: '/auth/callback',
+    component: lazy(() => import('@/views/auth/OAuthCallback/OAuthCallbackView')),
+    authority: [],
+  },
+  {
     key: 'privacyPolicy',
     path: '/privacy-policy',
     component: lazy(() => import('@/views/legal/PrivacyPolicyView')),
