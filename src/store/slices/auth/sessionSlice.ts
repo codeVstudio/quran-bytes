@@ -16,6 +16,12 @@ export interface SessionUser {
   authority: string[]
   auth_provider?: string | null
   created_at?: string | null
+  city?: string | null
+  country?: string | null
+  language_pref?: string | null
+  learning_goal?: string | null
+  reading_level?: string | null
+  is_2fa_enabled?: boolean
 }
 
 export interface SessionState {
@@ -33,6 +39,12 @@ export interface AuthUserPayload {
   authority?: string[]
   auth_provider?: string | null
   created_at?: string | null
+  city?: string | null
+  country?: string | null
+  language_pref?: string | null
+  learning_goal?: string | null
+  reading_level?: string | null
+  is_2fa_enabled?: boolean
 }
 
 export interface SignInPayload {
@@ -45,6 +57,12 @@ export interface SignInPayload {
   authority?: string[]
   auth_provider?: string | null
   created_at?: string | null
+  city?: string | null
+  country?: string | null
+  language_pref?: string | null
+  learning_goal?: string | null
+  reading_level?: string | null
+  is_2fa_enabled?: boolean
 }
 
 function buildUser(input?: Partial<AuthUserPayload> | null, prev?: SessionUser): SessionUser {
@@ -61,17 +79,25 @@ function buildUser(input?: Partial<AuthUserPayload> | null, prev?: SessionUser):
       : prev?.authority && prev.authority.length > 0
         ? prev.authority
         : [READER]
-  const auth_provider =
-    input?.auth_provider !== undefined ? input.auth_provider : prev?.auth_provider ?? null
-  const created_at = input?.created_at !== undefined ? input.created_at : prev?.created_at ?? null
 
   return {
     email,
     full_name: fullName,
     name: fullName || (email ? email.split('@')[0] : 'Guest Reader'),
     authority,
-    auth_provider,
-    created_at,
+    auth_provider:
+      input?.auth_provider !== undefined ? input.auth_provider : prev?.auth_provider ?? null,
+    created_at: input?.created_at !== undefined ? input.created_at : prev?.created_at ?? null,
+    city: input?.city !== undefined ? input.city : prev?.city ?? null,
+    country: input?.country !== undefined ? input.country : prev?.country ?? null,
+    language_pref:
+      input?.language_pref !== undefined ? input.language_pref : prev?.language_pref ?? null,
+    learning_goal:
+      input?.learning_goal !== undefined ? input.learning_goal : prev?.learning_goal ?? null,
+    reading_level:
+      input?.reading_level !== undefined ? input.reading_level : prev?.reading_level ?? null,
+    is_2fa_enabled:
+      input?.is_2fa_enabled !== undefined ? Boolean(input.is_2fa_enabled) : Boolean(prev?.is_2fa_enabled),
   }
 }
 
@@ -86,7 +112,7 @@ function getInitialState(): SessionState {
       access_token: token,
       token,
       signedIn: true,
-      user: buildUser(persisted.user),
+      user: buildUser(persisted.user as Partial<AuthUserPayload>),
       userStatus: 'idle',
     }
   }
@@ -100,6 +126,7 @@ function getInitialState(): SessionState {
       full_name: persisted?.user?.full_name || persisted?.user?.name || '',
       name: persisted?.user?.full_name || persisted?.user?.name || 'Guest Reader',
       authority: persisted?.user?.authority || [READER],
+      is_2fa_enabled: false,
     },
     userStatus: 'idle',
   }
@@ -138,6 +165,12 @@ export const fetchCurrentUser = createAsyncThunk<AuthUserPayload | null, string 
       authority: userPayload.authority ?? [READER],
       auth_provider: userPayload.auth_provider ?? null,
       created_at: userPayload.created_at ?? null,
+      city: userPayload.city ?? null,
+      country: userPayload.country ?? null,
+      language_pref: userPayload.language_pref ?? null,
+      learning_goal: userPayload.learning_goal ?? null,
+      reading_level: userPayload.reading_level ?? null,
+      is_2fa_enabled: Boolean(userPayload.is_2fa_enabled),
     }
   },
 )
@@ -161,6 +194,12 @@ const sessionSlice = createSlice({
           authority: action.payload.user?.authority ?? action.payload.authority,
           auth_provider: action.payload.user?.auth_provider ?? action.payload.auth_provider,
           created_at: action.payload.user?.created_at ?? action.payload.created_at,
+          city: action.payload.user?.city ?? action.payload.city,
+          country: action.payload.user?.country ?? action.payload.country,
+          language_pref: action.payload.user?.language_pref ?? action.payload.language_pref,
+          learning_goal: action.payload.user?.learning_goal ?? action.payload.learning_goal,
+          reading_level: action.payload.user?.reading_level ?? action.payload.reading_level,
+          is_2fa_enabled: action.payload.user?.is_2fa_enabled ?? action.payload.is_2fa_enabled,
         },
         state.user,
       )
@@ -186,6 +225,12 @@ const sessionSlice = createSlice({
         authority: [READER],
         auth_provider: null,
         created_at: null,
+        city: null,
+        country: null,
+        language_pref: null,
+        learning_goal: null,
+        reading_level: null,
+        is_2fa_enabled: false,
       }
       writeStoredTokenToStorage(null)
     },

@@ -8,6 +8,7 @@ import BaseService from '@/services/BaseService'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
 import {
   fetchCurrentUser as fetchCurrentUserThunk,
+  setSessionUser,
   signInSuccess,
   signOutSuccess,
   type AuthUserPayload,
@@ -17,24 +18,35 @@ import { readStoredTokenFromStorage, writeStoredTokenToStorage } from '@/utils/t
 export interface AuthResult {
   ok: boolean
   error?: string
+  requires2FA?: boolean
 }
 
 export interface OAuthProvidersStatus {
   google: boolean
 }
 
+export interface ProfileUpdatePayload {
+  full_name: string
+  city?: string | null
+  country?: string | null
+  language_pref?: string | null
+  learning_goal?: string | null
+  reading_level?: string | null
+}
+
+export interface TwoFactorSetupResult {
+  ok: boolean
+  otpauth_url?: string
+  secret?: string
+  error?: string
+}
+
 interface AuthTokenResponse {
   access_token?: string
   token?: string
   token_type?: string
-  user?: {
-    email?: string
-    full_name?: string
-    name?: string
-    authority?: string[]
-    auth_provider?: string | null
-    created_at?: string | null
-  }
+  requires_2fa?: boolean
+  user?: Partial<AuthUserPayload>
 }
 
 export function extractApiErrorMessage(err: unknown, fallback: string): string {
@@ -84,13 +96,31 @@ export function useAuth() {
   )
 
   const signIn = useCallback(
-    async ({ email, password }: { email: string; password: string }): Promise<AuthResult> => {
+    async ({
+      email,
+      password,
+      totp_code,
+    }: {
+      email: string
+      password: string
+      totp_code?: string
+    }): Promise<AuthResult> => {
       const normalized = email.trim().toLowerCase()
+      const payload: { email: string; password: string; totp_code?: string } = {
+        email: normalized,
+        password,
+      }
+      if (totp_code && totp_code.trim()) {
+        payload.totp_code = totp_code.trim()
+      }
+
       try {
-        const { data } = await BaseService.post<AuthTokenResponse>(endpointConfig.authLogin, {
-          email: normalized,
-          password,
-        })
+        const { data } = await BaseService.post<AuthTokenResponse>(endpointConfig.authLogin, payload)
+
+        if (data.requires_2fa) {
+          return { ok: false, requires2FA: true }
+        }
+
         const accessToken = data.access_token || data.token
         if (!accessToken) {
           return { ok: false, error: 'Authentication server did not return an access token.' }
@@ -100,6 +130,7 @@ export function useAuth() {
           signInSuccess({
             access_token: accessToken,
             user: {
+              ...data.user,
               email: data.user?.email ?? normalized,
               full_name: data.user?.full_name ?? data.user?.name,
               authority: data.user?.authority ?? [READER],
@@ -138,14 +169,13 @@ export function useAuth() {
       const cleanName = full_name.trim()
 
       try {
-        const { data } = await BaseService.post<AuthTokenResponse & { email?: string; full_name?: string }>(
-          endpointConfig.authRegister,
-          {
-            email: normalized,
-            password,
-            full_name: cleanName,
-          },
-        )
+        const { data } = await BaseService.post<
+          AuthTokenResponse & { email?: string; full_name?: string }
+        >(endpointConfig.authRegister, {
+          email: normalized,
+          password,
+          full_name: cleanName,
+        })
 
         const accessToken = data.access_token || data.token
         if (accessToken) {
@@ -153,6 +183,7 @@ export function useAuth() {
             signInSuccess({
               access_token: accessToken,
               user: {
+                ...data.user,
                 email: data.user?.email ?? data.email ?? normalized,
                 full_name: data.user?.full_name ?? data.full_name ?? data.user?.name ?? cleanName,
                 authority: data.user?.authority ?? [READER],
@@ -169,7 +200,6 @@ export function useAuth() {
           return { ok: true }
         }
 
-        // If FastAPI /auth/register returns the created user without a token, sign in immediately
         return await signIn({ email: normalized, password })
       } catch (err) {
         return {
@@ -179,6 +209,89 @@ export function useAuth() {
       }
     },
     [dispatch, signIn],
+  )
+
+  const updateProfile = useCallback(
+    async (payload: ProfileUpdatePayload): Promise<AuthResult> => {
+      try {
+        const { data } = await BaseService.put<AuthUserPayload | { user: AuthUserPayload }>(
+          endpointConfig.authProfile,
+          payload,
+        )
+        const updated = 'user' in data && data.user ? data.user : (data as AuthUserPayload)
+        dispatch(
+          setSessionUser({
+            ...updated,
+            full_name: updated.full_name ?? payload.full_name,
+            name: updated.full_name ?? updated.name ?? payload.full_name,
+            city: updated.city !== undefined ? updated.city : payload.city,
+            country: updated.country !== undefined ? updated.country : payload.country,
+            language_pref:
+              updated.language_pref !== undefined ? updated.language_pref : payload.language_pref,
+            learning_goal:
+              updated.learning_goal !== undefined ? updated.learning_goal : payload.learning_goal,
+            reading_level:
+              updated.reading_level !== undefined ? updated.reading_level : payload.reading_level,
+          }),
+        )
+        return { ok: true }
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Unable to save profile changes right now.'),
+        }
+      }
+    },
+    [dispatch],
+  )
+
+  const setup2FA = useCallback(async (): Promise<TwoFactorSetupResult> => {
+    try {
+      const { data } = await BaseService.post<{ otpauth_url?: string; secret?: string }>(
+        endpointConfig.auth2FASetup,
+      )
+      if (!data.otpauth_url || !data.secret) {
+        return { ok: false, error: 'Server did not return 2FA setup details.' }
+      }
+      return { ok: true, otpauth_url: data.otpauth_url, secret: data.secret }
+    } catch (err) {
+      return {
+        ok: false,
+        error: extractApiErrorMessage(err, 'Unable to start two-factor setup right now.'),
+      }
+    }
+  }, [])
+
+  const verify2FA = useCallback(
+    async (code: string): Promise<AuthResult> => {
+      try {
+        await BaseService.post(endpointConfig.auth2FAVerify, { code: code.trim() })
+        dispatch(setSessionUser({ is_2fa_enabled: true }))
+        return { ok: true }
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Invalid authenticator code. Please try again.'),
+        }
+      }
+    },
+    [dispatch],
+  )
+
+  const disable2FA = useCallback(
+    async (code: string): Promise<AuthResult> => {
+      try {
+        await BaseService.post(endpointConfig.auth2FADisable, { code: code.trim() })
+        dispatch(setSessionUser({ is_2fa_enabled: false }))
+        return { ok: true }
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Invalid authenticator code. Could not disable 2FA.'),
+        }
+      }
+    },
+    [dispatch],
   )
 
   const completeOAuthCallback = useCallback(
@@ -210,7 +323,10 @@ export function useAuth() {
         if (!stillStored) {
           return {
             ok: false,
-            error: extractApiErrorMessage(err, 'OAuth session expired or invalid. Please sign in again.'),
+            error: extractApiErrorMessage(
+              err,
+              'OAuth session expired or invalid. Please sign in again.',
+            ),
           }
         }
         return {
@@ -224,10 +340,9 @@ export function useAuth() {
 
   const fetchOAuthProviders = useCallback(async (): Promise<OAuthProvidersStatus | null> => {
     try {
-      const { data } = await BaseService.get<{ google?: boolean }>(
-        endpointConfig.authProviders,
-        { timeout: 3500 },
-      )
+      const { data } = await BaseService.get<{ google?: boolean }>(endpointConfig.authProviders, {
+        timeout: 3500,
+      })
       if (!data || typeof data.google !== 'boolean') {
         return null
       }
@@ -277,6 +392,10 @@ export function useAuth() {
     signUp,
     signOut,
     fetchCurrentUser,
+    updateProfile,
+    setup2FA,
+    verify2FA,
+    disable2FA,
     completeOAuthCallback,
     fetchOAuthProviders,
     getOAuthRedirectUrl,

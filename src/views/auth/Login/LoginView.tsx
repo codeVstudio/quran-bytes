@@ -19,6 +19,8 @@ export function LoginView() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { signIn, authenticated, user } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
+  const [requires2FA, setRequires2FA] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
   const [serverError, setServerError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
@@ -43,12 +45,31 @@ export function LoginView() {
     onSubmit: async (values, { setSubmitting }) => {
       setServerError(null)
       setSuccessMessage(null)
-      const result = await signIn(values)
+
+      if (requires2FA && totpCode.trim().length < 6) {
+        setSubmitting(false)
+        setServerError('Enter the 6-digit code from your authenticator app.')
+        return
+      }
+
+      const result = await signIn({
+        email: values.email,
+        password: values.password,
+        totp_code: requires2FA ? totpCode.trim() : undefined,
+      })
       setSubmitting(false)
+
+      if (result.requires2FA) {
+        setRequires2FA(true)
+        setServerError(null)
+        return
+      }
+
       if (!result.ok) {
         setServerError(result.error || 'Could not sign in.')
         return
       }
+
       setSuccessMessage('Welcome back! Redirecting to your learning paths…')
       navigate(nextRoute, { replace: true })
     },
@@ -175,6 +196,29 @@ export function LoginView() {
           )}
         </div>
 
+        {requires2FA && (
+          <div className="auth-field">
+            <label className="label" htmlFor="login-totp">
+              Authenticator Code
+            </label>
+            <input
+              id="login-totp"
+              name="totp_code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="6-digit code"
+              className="tracking-[0.25em] font-semibold"
+              value={totpCode}
+              onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            />
+            <p className="mt-1 text-xs text-[#545e52]">
+              Enter the 6-digit verification code from your authenticator app.
+            </p>
+          </div>
+        )}
+
         {serverError && (
           <p className="auth-alert" role="alert">
             {serverError}
@@ -188,19 +232,27 @@ export function LoginView() {
         )}
 
         <button className="solid-button auth-submit-btn" type="submit" disabled={formik.isSubmitting}>
-          <span>{formik.isSubmitting ? 'Signing in…' : 'Login'}</span>
+          <span>
+            {formik.isSubmitting
+              ? 'Signing in…'
+              : requires2FA
+                ? 'Verify & Login'
+                : 'Login'}
+          </span>
           {!formik.isSubmitting && <SvgIcon name="icon-arrow" />}
         </button>
       </form>
 
-      <OAuthButtons
-        disabled={formik.isSubmitting}
-        onRedirectStart={() => {
-          setServerError(null)
-          setSuccessMessage(null)
-        }}
-        onProviderError={(msg) => setServerError(msg)}
-      />
+      {!requires2FA && (
+        <OAuthButtons
+          disabled={formik.isSubmitting}
+          onRedirectStart={() => {
+            setServerError(null)
+            setSuccessMessage(null)
+          }}
+          onProviderError={(msg) => setServerError(msg)}
+        />
+      )}
 
       <p className="auth-footer-link">
         New to Quran Bytes? <Link to="/signup">Create an account</Link>
