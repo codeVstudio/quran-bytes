@@ -18,9 +18,11 @@ import {
 } from '@/services/chatApi'
 import { cn } from '@/utils/classNames'
 import {
+  AI_BACKDROP_TRANSITION,
+  AI_CONTENT_TRANSITION,
+  AI_MORPH_SPRING,
   APPLE_EASE,
   APPLE_SNAPPY_SPRING,
-  APPLE_SPRING,
   LAYOUT_IDS,
   PILL_HOVER,
   PILL_TAP,
@@ -156,7 +158,7 @@ export function SiteHelpWidget() {
     document.body.style.overflow = 'hidden'
     const timer = window.setTimeout(() => {
       questionRef.current?.focus({ preventScroll: true })
-    }, 180)
+    }, 90)
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -434,7 +436,7 @@ export function SiteHelpWidget() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: APPLE_EASE }}
+            transition={AI_BACKDROP_TRANSITION}
             className="fixed inset-0 z-[210] bg-[#0b1912]/30 backdrop-blur-[4px]"
             aria-hidden="true"
             onClick={() => closePanel(true)}
@@ -447,7 +449,7 @@ export function SiteHelpWidget() {
           key="qb-ai-pill"
           ref={toggleRef}
           layoutId={LAYOUT_IDS.aiMorph}
-          transition={APPLE_SPRING}
+          transition={AI_MORPH_SPRING}
           whileHover={PILL_HOVER}
           whileTap={PILL_TAP}
           onLayoutAnimationStart={() => setMorphing(true)}
@@ -485,7 +487,7 @@ export function SiteHelpWidget() {
         <motion.section
           key="qb-ai-workspace"
           layoutId={LAYOUT_IDS.aiMorph}
-          transition={APPLE_SPRING}
+          transition={AI_MORPH_SPRING}
           onLayoutAnimationStart={() => setMorphing(true)}
           onLayoutAnimationComplete={() => setMorphing(false)}
           style={{
@@ -502,7 +504,7 @@ export function SiteHelpWidget() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: APPLE_EASE, delay: 0.05 }}
+            transition={AI_CONTENT_TRANSITION}
             className="flex min-h-0 flex-1 flex-col md:flex-row"
           >
             {/* Desktop Recent Sessions Sidebar */}

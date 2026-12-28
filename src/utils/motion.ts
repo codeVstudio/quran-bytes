@@ -16,6 +16,23 @@ export const APPLE_SNAPPY_SPRING: Transition = {
   mass: 0.85,
 }
 
+export const AI_MORPH_SPRING: Transition = {
+  type: 'spring',
+  stiffness: 500,
+  damping: 38,
+  mass: 0.7,
+}
+
+export const AI_BACKDROP_TRANSITION: Transition = {
+  duration: 0.16,
+  ease: APPLE_EASE,
+}
+
+export const AI_CONTENT_TRANSITION: Transition = {
+  duration: 0.12,
+  ease: APPLE_EASE,
+}
+
 export const APPLE_PAGE_ENTER: Transition = {
   duration: 0.26,
   ease: APPLE_EASE,

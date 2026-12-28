@@ -26,7 +26,6 @@
 html {
   scroll-behavior: auto;
   scroll-padding-top: 95px;
-  scrollbar-gutter: stable;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
