@@ -52,6 +52,30 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
+    key: 'prophets',
+    path: '/prophets',
+    component: lazy(() => import('@/views/prophets/ProphetsExplorePage')),
+    authority: [],
+  },
+  {
+    key: 'prophetsFeatured',
+    path: '/prophets/featured',
+    component: lazy(() => import('@/views/prophets/ProphetsFeaturedPage')),
+    authority: [],
+  },
+  {
+    key: 'prophetsCategory',
+    path: '/prophets/category/:type',
+    component: lazy(() => import('@/views/prophets/ProphetsCategoryPage')),
+    authority: [],
+  },
+  {
+    key: 'prophetDetail',
+    path: '/prophets/:slug',
+    component: lazy(() => import('@/views/prophets/ProphetDetailPage')),
+    authority: [],
+  },
+  {
     key: 'assistant',
     path: '/assistant',
     component: lazy(() => import('@/views/assistant/AssistantView')),

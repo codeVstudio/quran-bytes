@@ -1,0 +1,1673 @@
+[
+  {
+    "id": 1,
+    "slug": "adam",
+    "name": "Adam",
+    "arabic": "آدم",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "pre-flood",
+    "featured": false,
+    "people": "All humanity",
+    "quranMentions": 25,
+    "summary": "First human being and first prophet, honoured with knowledge and taught the path of sincere repentance.",
+    "lifeStory": "Prophet Adam (AS) was the first human being and the first prophet created by Allah. Shaped from clay and honoured with the breath of life, Allah appointed him as a vicegerent (khalifah) on earth and taught him the names of all things. The angels were commanded to prostrate in respect before him, and all obeyed except Iblis, whose arrogance led to his expulsion.\n\nAdam (AS) and his wife Hawwa lived peacefully in Paradise, cautioned only against approaching a single tree. Through deceit, Iblis tempted them into tasting from it. Immediately aware of their error, they turned back with humility rather than blame, and Allah inspired Adam with words of sincere repentance and forgave them with mercy.\n\nTheir descent to earth began humanity’s earthly test. As the first prophet, Adam (AS) guided his family toward worshipping Allah alone, humility, and stewardship—teaching that human honour rests in returning sincerely to Allah whenever we falter.",
+    "keyEvents": [
+      "Created from clay and gifted knowledge of the names",
+      "Honoured by the angels’ prostration; Iblis refused in arrogance",
+      "Placed in Paradise and tested with the forbidden tree",
+      "Repented sincerely with words taught by Allah and was forgiven"
+    ],
+    "lessons": [
+      "Sincere repentance (tawbah) opens the door to Allah’s mercy.",
+      "Arrogance blinds the heart while humility elevates a servant.",
+      "Taking responsibility for mistakes leads to forgiveness and growth."
+    ],
+    "quranVerses": [
+      {
+        "ref": "2:30",
+        "arabic": "وَإِذْ قَالَ رَبُّكَ لِلْمَلَائِكَةِ إِنِّي جَاعِلٌ فِي الْأَرْضِ خَلِيفَةً",
+        "translation": "And [mention] when your Lord said to the angels, “Indeed, I will make upon the earth a successive authority.”"
+      },
+      {
+        "ref": "7:23",
+        "arabic": "رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",
+        "translation": "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy upon us, we will surely be among the losers."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 2,
+    "slug": "idris",
+    "name": "Idris",
+    "arabic": "إدريس",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "pre-flood",
+    "featured": false,
+    "people": "Early descendants of Adam",
+    "quranMentions": 2,
+    "summary": "A truthful and patient prophet whom Allah raised to a high station of honour.",
+    "lifeStory": "Prophet Idris (AS) lived in the early generations before the Great Flood. The Holy Qur’an praises him as a man of complete truth (siddiq), a prophet, and among the patient.\n\nAs communities drifted toward heedlessness, Idris (AS) remained steadfast in calling people back to pure remembrance of Allah, honesty, and disciplined worship. Classical historians also associate him with early wisdom and learning.\n\nDuring the Night Journey (Isra' wal-Mi'raj), Prophet Muhammad ﷺ greeted Idris (AS) in the fourth heaven, affirming his enduring honour.",
+    "keyEvents": [
+      "Honoured in the Qur’an as siddiq (man of truth) and prophet",
+      "Guided early pre-Flood generations to devotion and patience",
+      "Raised by Allah to an elevated, honourable station"
+    ],
+    "lessons": [
+      "Truthfulness in speech and deed defines prophetic character.",
+      "Consistency in quiet righteous deeds elevates a believer’s rank.",
+      "Patience anchors the heart during times of heedlessness."
+    ],
+    "quranVerses": [
+      {
+        "ref": "19:56–57",
+        "arabic": "وَاذْكُرْ فِي الْكِتَابِ إِدْرِيسَ إِنَّهُ كَانَ صِدِّيقًا نَّبِيًّا ۝ وَرَفَعْنَاهُ مَكَانًا عَلِيًّا",
+        "translation": "And mention in the Book, Idris. Indeed, he was a man of truth and a prophet. And We raised him to a high station."
+      },
+      {
+        "ref": "21:85",
+        "arabic": "وَإِسْمَاعِيلَ وَإِدْرِيسَ وَذَا الْكِفْلِ كُلٌّ مِّنَ الصَّابِرِينَ",
+        "translation": "And [mention] Ishmael and Idris and Dhul-Kifl; all were of the patient."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 3,
+    "slug": "nuh",
+    "name": "Nuh",
+    "arabic": "نوح",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "pre-flood",
+    "featured": true,
+    "featuredOrder": 6,
+    "featuredTagline": "Great Flood",
+    "people": "Ancient Mesopotamia",
+    "quranMentions": 43,
+    "summary": "Called his people patiently for 950 years and built the Ark to survive the Great Flood.",
+    "lifeStory": "Prophet Nuh (AS) was the first messenger sent after idol worship appeared on earth. For 950 years he invited his people day and night—openly and gently in private—reminding them of Allah’s mercy, creation, and forgiveness.\n\nOnly a humble minority believed while the elites ridiculed him. By divine command, Nuh (AS) constructed a massive Ark far from the sea, enduring mockery with serene patience and trust in Allah.\n\nWhen the Great Flood swept the land, Allah carried Nuh (AS), the believers, and pairs of living creatures safely inside the Ark until it rested upon Mount Judi, opening a renewed chapter for humanity.",
+    "keyEvents": [
+      "Called his people to pure monotheism for 950 years",
+      "Built the Ark on dry land under Allah’s direct guidance",
+      "Survived the Great Flood with the believers and pairs of creatures",
+      "The Ark came to rest safely upon Mount Judi"
+    ],
+    "lessons": [
+      "Success in calling others is measured by sincerity and perseverance, not numbers.",
+      "Seeking forgiveness (istighfar) brings rain, relief, and blessing.",
+      "True spiritual kinship is founded upon faith rather than blood alone."
+    ],
+    "quranVerses": [
+      {
+        "ref": "29:14",
+        "arabic": "فَلَبِثَ فِيهِمْ أَلْفَ سَنَةٍ إِلَّا خَمْسِينَ عَامًا",
+        "translation": "And he remained among them a thousand years minus fifty years."
+      },
+      {
+        "ref": "71:10–11",
+        "arabic": "فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا ۝ يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا",
+        "translation": "And said, “Ask forgiveness of your Lord. Indeed, He is ever a Perpetual Forgiver. He will send [rain from] the sky upon you in [continuing] showers.”"
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 4,
+    "slug": "hud",
+    "name": "Hud",
+    "arabic": "هود",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "People of ‘Ad (Al-Ahqaf)",
+    "quranMentions": 7,
+    "summary": "Sent to the powerful nation of ‘Ad to humble their arrogance and call them to Allah alone.",
+    "lifeStory": "After the generation of Nuh (AS), the people of ‘Ad rose to unmatched power in Al-Ahqaf, famed for towering structures and physical strength. Pride blinded them into boasting, “Who is stronger than us?” while slipping into idolatry and injustice.\n\nAllah sent their brother Prophet Hud (AS), who asked for no worldly reward and reminded them that every gift belonged to Allah. Despite patient warning, their leaders dismissed him with scorn.\n\nWhen a dense cloud approached, they mistook it for rain, yet it unleashed a furious wind for seven nights and eight days. By Allah’s mercy, Hud (AS) and the believers were spared.",
+    "keyEvents": [
+      "Confronted the pride and monumental arrogance of ‘Ad",
+      "Called his people to worship Allah alone without asking payment",
+      "Delivered safely when a raging wind swept ‘Ad for seven nights and eight days"
+    ],
+    "lessons": [
+      "Strength and wealth never protect a nation that abandons humility.",
+      "Gratitude safeguards blessings while arrogance destroys them.",
+      "Truth must be delivered clearly regardless of worldly power."
+    ],
+    "quranVerses": [
+      {
+        "ref": "11:50",
+        "arabic": "وَإِلَىٰ عَادٍ أَخَاهُمْ هُودًا قَالَ يَا قَوْمِ اعْبُدُوا اللَّهَ مَا لَكُم مِّنْ إِلَٰهٍ غَيْرُهُ",
+        "translation": "And to ‘Ad [We sent] their brother Hud. He said, “O my people, worship Allah; you have no deity other than Him.”"
+      },
+      {
+        "ref": "69:7",
+        "arabic": "سَخَّرَهَا عَلَيْهِمْ سَبْعَ لَيَالٍ وَثَمَانِيَةَ أَيَّامٍ حُسُومًا",
+        "translation": "Which Allah imposed upon them for seven nights and eight days in succession."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir"]
+  },
+  {
+    "id": 5,
+    "slug": "salih",
+    "name": "Salih",
+    "arabic": "صالح",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "People of Thamud (Al-Hijr)",
+    "quranMentions": 9,
+    "summary": "Sent to Thamud with the miraculous she-camel as a clear sign from Allah.",
+    "lifeStory": "Following ‘Ad, the people of Thamud carved grand homes into the mountain cliffs of Al-Hijr. Prosperous and skilled, they forgot the Creator who blessed them and drifted into idol worship and oppression.\n\nAllah sent Prophet Salih (AS), a respected man from among them, to call them back to tawhid. When they demanded a miracle, Allah brought forth a she-camel as a clear sign with strict instruction to share water fairly and leave her unharmed.\n\nWhen a conspiring faction killed the camel in defiance, Salih (AS) warned them of a three-day respite. A mighty blast then ended their arrogance, while Salih and the faithful were saved.",
+    "keyEvents": [
+      "Called the cliff-dwelling civilization of Thamud to pure monotheism",
+      "Miraculous she-camel sent as a test of fairness and obedience",
+      "Conspirators harmed the camel despite repeated warning",
+      "Believers delivered before the mighty blast struck"
+    ],
+    "lessons": [
+      "Miracles only guide hearts that remain open and humble.",
+      "Fairness in sharing resources and mercy to creatures reflect faith.",
+      "Defying clear boundaries invites lasting loss."
+    ],
+    "quranVerses": [
+      {
+        "ref": "7:73",
+        "arabic": "قَدْ جَاءَتْكُم بَيِّنَةٌ مِّن رَّبِّكُمْ هَٰذِهِ نَاقَةُ اللَّهِ لَكُمْ آيَةً",
+        "translation": "There has come to you clear evidence from your Lord. This is the she-camel of Allah [sent] to you as a sign."
+      },
+      {
+        "ref": "11:61",
+        "arabic": "هُوَ أَنشَأَكُم مِّنَ الْأَرْضِ وَاسْتَعْمَرَكُمْ فِيهَا فَاسْتَغْفِرُوهُ ثُمَّ تُوبُوا إِلَيْهِ",
+        "translation": "He has produced you from the earth and settled you in it, so ask forgiveness of Him and then repent to Him."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 6,
+    "slug": "ibrahim",
+    "name": "Ibrahim",
+    "arabic": "إبراهيم",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": true,
+    "featuredOrder": 1,
+    "featuredTagline": "Friend of Allah, built the Kaaba",
+    "people": "Ur, Canaan, Egypt & Makkah",
+    "quranMentions": 69,
+    "summary": "Friend of Allah who stood alone against idolatry, survived the fire, and rebuilt the Kaaba.",
+    "lifeStory": "Prophet Ibrahim (AS), honoured as Khalilullah (the Friend of Allah), stands as a towering model of pure monotheism. Raised amidst idols carved by his own father, he reasoned through the setting stars, moon, and sun to direct his people to the One Eternal Creator.\n\nWhen his people threw him into a roaring furnace for exposing their lifeless idols, Ibrahim placed absolute trust in Allah, and the fire became “coolness and safety” upon him. Forced to migrate, he continued spreading pure worship across Canaan, Egypt, and Makkah.\n\nTogether with his son Ismail (AS), Ibrahim raised the foundations of the Sacred Kaaba and prayed for righteous generations to come. Passing every test of family, wealth, and devotion, he earned the station of Imam (leader) of humanity.",
+    "keyEvents": [
+      "Used clear reason to call his father and people beyond idol worship",
+      "Cast into a blazing fire transformed by Allah into coolness and safety",
+      "Passed the ultimate test of submission alongside Ismail (AS)",
+      "Rebuilt the foundations of the Sacred Kaaba in Makkah"
+    ],
+    "lessons": [
+      "One sincere believer anchored in truth outweighs a misguided majority.",
+      "Unshakeable trust (tawakkul) turns trials into peace and safety.",
+      "Lasting legacy is built through prayer, humility, and service to future generations."
+    ],
+    "quranVerses": [
+      {
+        "ref": "21:69",
+        "arabic": "قُلْنَا يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ",
+        "translation": "We said, “O fire, be coolness and safety upon Abraham.”"
+      },
+      {
+        "ref": "2:127",
+        "arabic": "وَإِذْ يَرْفَعُ إِبْرَاهِيمُ الْقَوَاعِدَ مِنَ الْبَيْتِ وَإِسْمَاعِيلُ رَبَّنَا تَقَبَّلْ مِنَّا",
+        "translation": "And [mention] when Abraham was raising the foundations of the House and [with him] Ishmael, [saying], “Our Lord, accept [this] from us.”"
+      },
+      {
+        "ref": "4:125",
+        "arabic": "وَاتَّخَذَ اللَّهُ إِبْرَاهِيمَ خَلِيلًا",
+        "translation": "And Allah took Abraham as an intimate friend."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 7,
+    "slug": "lut",
+    "name": "Lut",
+    "arabic": "لوط",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "Cities of Sodom & Gomorrah",
+    "quranMentions": 27,
+    "summary": "Nephew of Ibrahim (AS) who stood resolutely for moral purity, modesty, and justice.",
+    "lifeStory": "Prophet Lut (AS), nephew and early follower of Ibrahim (AS), migrated for the sake of Allah before being sent as a messenger to the cities around the Dead Sea. Their society had normalized shamelessness, highway robbery, and open moral corruption.\n\nLut (AS) appealed patiently to their conscience, calling them back to purity and respect for travellers. They mocked him and threatened to expel him simply for wanting to remain pure.\n\nWhen angels arrived as guests, Allah protected them and commanded Lut (AS) to leave before dawn with the believers. The corrupt towns were overturned, proving Allah defends the righteous even when outnumbered.",
+    "keyEvents": [
+      "Believed in Ibrahim (AS) from the beginning and migrated with him",
+      "Called the cities of Sodom back to moral purity and integrity",
+      "Guided out safely before dawn with the faithful before the cities fell"
+    ],
+    "lessons": [
+      "Never normalize wrongdoing simply because it becomes widespread.",
+      "Allah safeguards the dignity of those who remain steadfast in truth.",
+      "Personal faith and obedience matter above family ties."
+    ],
+    "quranVerses": [
+      {
+        "ref": "21:74",
+        "arabic": "وَلُوطًا آتَيْنَاهُ حُكْمًا وَعِلْمًا وَنَجَّيْنَاهُ مِنَ الْقَرْيَةِ الَّتِي كَانَت تَّعْمَلُ الْخَبَائِثَ",
+        "translation": "And to Lot We gave judgment and knowledge, and We saved him from the city that was committing wicked deeds."
+      },
+      {
+        "ref": "11:81",
+        "arabic": "فَأَسْرِ بِأَهْلِكَ بِقِطْعٍ مِّنَ اللَّيْلِ وَلَا يَلْتَفِتْ مِنكُمْ أَحَدٌ",
+        "translation": "So set out with your family during a portion of the night and let not any among you look back."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir"]
+  },
+  {
+    "id": 8,
+    "slug": "ismail",
+    "name": "Ismail",
+    "arabic": "إسماعيل",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "Arabia & Jurhum in Makkah",
+    "quranMentions": 12,
+    "summary": "Son of Ibrahim (AS), honoured as true to his promise and co-builder of the Sacred Kaaba.",
+    "lifeStory": "Prophet Ismail (AS), eldest son of Ibrahim (AS) and Hajar, spent his infancy in the barren valley of Makkah by divine decree. Allah’s mercy brought forth the spring of Zamzam beneath him, transforming the desert basin into a sanctuary of worship.\n\nAs a youth, he answered his father’s test of sacrifice with remarkable serenity: “O my father, do as you are commanded. You will find me, if Allah wills, of the steadfast.” Allah honoured their devotion and ransomed him with a great sacrifice.\n\nTogether with Ibrahim (AS), he rebuilt the Kaaba and taught his family prayer and charity. The Qur’an singles him out as “true to his promise,” and Prophet Muhammad ﷺ descended from his noble lineage.",
+    "keyEvents": [
+      "Miracle of Zamzam brought forth during his infancy in Makkah",
+      "Submitted patiently to the test of sacrifice alongside Ibrahim (AS)",
+      "Helped raise the foundations of the Sacred Kaaba"
+    ],
+    "lessons": [
+      "True submission is calm patience when tested in what we love.",
+      "Keeping promises builds trust and prophetic honour.",
+      "Guiding one’s family to prayer leaves a timeless legacy."
+    ],
+    "quranVerses": [
+      {
+        "ref": "19:54",
+        "arabic": "وَاذْكُرْ فِي الْكِتَابِ إِسْمَاعِيلَ إِنَّهُ كَانَ صَادِقَ الْوَعْدِ وَكَانَ رَسُولًا نَّبِيًّا",
+        "translation": "And mention in the Book, Ishmael. Indeed, he was true to his promise, and he was a messenger and a prophet."
+      },
+      {
+        "ref": "37:102",
+        "arabic": "قَالَ يَا أَبَتِ افْعَلْ مَا تُؤْمَرُ سَتَجِدُنِي إِن شَاءَ اللَّهُ مِنَ الصَّابِرِينَ",
+        "translation": "He said, “O my father, do as you are commanded. You will find me, if Allah wills, of the steadfast.”"
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 9,
+    "slug": "ishaq",
+    "name": "Ishaq",
+    "arabic": "إسحاق",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "Canaan & the Levant",
+    "quranMentions": 17,
+    "summary": "Blessed son of Ibrahim and Sarah, ancestor of the prophets of Bani Israel.",
+    "lifeStory": "Prophet Ishaq (AS) was born miraculously to Ibrahim (AS) and Sarah in their old age, heralded by angels who also gave glad tidings of his son Yaqub (AS). His birth reminded humanity that Allah’s mercy knows no earthly limitation.\n\nNurtured in the household of Ibrahim (AS), Ishaq (AS) lived a life of pure devotion, wisdom, and generous hospitality, carrying the covenant of monotheism across Canaan and the Levant.\n\nThrough his son Yaqub (AS) arose the luminous chain of prophets of Bani Israel, honouring his household across generations.",
+    "keyEvents": [
+      "Miraculous birth announced by angels to Ibrahim (AS) and Sarah",
+      "Upheld pure monotheism and wisdom across Canaan",
+      "Became father of Prophet Yaqub (AS) and ancestor of Bani Israel’s prophets"
+    ],
+    "lessons": [
+      "Never place limits on Allah’s power to answer sincere prayers.",
+      "Righteous households nurture guidance for generations.",
+      "Knowledge paired with humility defines true nobility."
+    ],
+    "quranVerses": [
+      {
+        "ref": "37:112",
+        "arabic": "وَبَشَّرْنَاهُ بِإِسْحَاقَ نَبِيًّا مِّنَ الصَّالِحِينَ",
+        "translation": "And We gave him good tidings of Isaac, a prophet from among the righteous."
+      },
+      {
+        "ref": "11:71",
+        "arabic": "فَبَشَّرْنَاهَا بِإِسْحَاقَ وَمِن وَرَاءِ إِسْحَاقَ يَعْقُوبَ",
+        "translation": "And We gave her good tidings of Isaac and after Isaac, Jacob."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 10,
+    "slug": "yaqub",
+    "name": "Yaqub",
+    "arabic": "يعقوب",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "House of Israel (Bani Israel)",
+    "quranMentions": 16,
+    "summary": "Known as Israel, remembered for beautiful patience (sabr jamil) and unwavering hope in Allah.",
+    "lifeStory": "Prophet Yaqub (AS), son of Ishaq (AS) and grandson of Ibrahim (AS), also bore the honoured title Israel. He fathered twelve sons, including Yusuf (AS), and the Children of Israel trace their name to him.\n\nSeparated from his beloved Yusuf for decades, Yaqub (AS) embodied sabr jamil—beautiful patience. Even as grief blinded his eyes, he refused despair and directed every tear straight to Allah alone.\n\nReunited joyfully in Egypt, his final concern before passing remained his children’s faith—gathering them to reaffirm pure worship of the One God of their forefathers.",
+    "keyEvents": [
+      "Endured decades of separation from Yusuf (AS) with beautiful patience",
+      "Directed all grief exclusively to Allah while refusing despair",
+      "Reunited with Yusuf (AS) in Egypt with restored sight",
+      "Confirmed his sons’ commitment to monotheism in his final testament"
+    ],
+    "lessons": [
+      "Beautiful patience allows natural sorrow without losing hope in Allah.",
+      "Complaining to Allah brings serenity that no human can offer.",
+      "Sound faith is the greatest inheritance parents can leave their children."
+    ],
+    "quranVerses": [
+      {
+        "ref": "12:86",
+        "arabic": "قَالَ إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ وَأَعْلَمُ مِنَ اللَّهِ مَا لَا تَعْلَمُونَ",
+        "translation": "He said, “I only complain of my suffering and my grief to Allah, and I know from Allah that which you do not know.”"
+      },
+      {
+        "ref": "2:133",
+        "arabic": "قَالُوا نَعْبُدُ إِلَٰهَكَ وَإِلَٰهَ آبَائِكَ إِبْرَاهِيمَ وَإِسْمَاعِيلَ وَإِسْحَاقَ إِلَٰهًا وَاحِدًا",
+        "translation": "They said, “We will worship your God and the God of your fathers, Abraham and Ishmael and Isaac—one God.”"
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 11,
+    "slug": "yusuf",
+    "name": "Yusuf",
+    "arabic": "يوسف",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": true,
+    "featuredOrder": 3,
+    "featuredTagline": "Complete story in Surah Yusuf",
+    "people": "Egypt & Family of Yaqub",
+    "quranMentions": 27,
+    "summary": "From betrayal and prison to honoured stewardship in Egypt—honoured as the best of stories.",
+    "lifeStory": "Honoured as “the best of stories” (ahsan al-qasas), the entire life of Prophet Yusuf (AS) unfolds across a single chapter of the Qur’an. Gifted with beauty, integrity, and dream interpretation, he was thrown into a well by jealous brothers and sold into slavery in Egypt.\n\nFacing fierce temptation in the palace, he chose chastity and imprisonment over disobedience. Inside prison, his mercy and wisdom guided fellow inmates and eventually interpreted the king’s dream to save Egypt from devastating famine.\n\nElevated to steward of the treasuries, Yusuf (AS) later met the very brothers who betrayed him. Holding full power for revenge, he chose breathtaking forgiveness: “No blame will there be upon you today.”",
+    "keyEvents": [
+      "Dreamed of eleven stars, the sun, and moon prostrating in youth",
+      "Betrayed by his brothers, cast into a well, and sold in Egypt",
+      "Chose prison over compromising his chastity and faith",
+      "Interpreted the king’s dream, saved Egypt from famine, and forgave his brothers"
+    ],
+    "lessons": [
+      "Staying pure in private trials opens doors to public honour.",
+      "Allah works subtly behind apparent setbacks to fulfill His wise plan.",
+      "Forgiving from a position of power reflects prophetic nobility."
+    ],
+    "quranVerses": [
+      {
+        "ref": "12:3",
+        "arabic": "نَحْنُ نَقُصُّ عَلَيْكَ أَحْسَنَ الْقَصَصِ",
+        "translation": "We relate to you, [O Muhammad], the best of stories."
+      },
+      {
+        "ref": "12:92",
+        "arabic": "قَالَ لَا تَثْرِيبَ عَلَيْكُمُ الْيَوْمَ يَغْفِرُ اللَّهُ لَكُمْ وَهُوَ أَرْحَمُ الرَّاحِمِينَ",
+        "translation": "He said, “No blame will there be upon you today. May Allah forgive you; and He is the most merciful of the merciful.”"
+      },
+      {
+        "ref": "12:90",
+        "arabic": "إِنَّهُ مَن يَتَّقِ وَيَصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ",
+        "translation": "Indeed, he who fears Allah and is patient, then indeed, Allah does not allow to be lost the reward of those who do good."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 12,
+    "slug": "ayyub",
+    "name": "Ayyub",
+    "arabic": "أيوب",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "Levant / Hauran region",
+    "quranMentions": 4,
+    "summary": "Tested with profound loss and prolonged illness, yet remained deeply grateful and serene.",
+    "lifeStory": "Prophet Ayyub (AS) was blessed with abundant wealth, family, and health, using them gratefully in Allah’s service. Then came a prolonged, severe trial: he lost his possessions, his children, and finally his physical strength to illness.\n\nThrough years of hardship, Ayyub (AS) refused bitterness and never complained against his Lord. Supported loyally by his faithful wife, his final plea radiated humility: “Indeed, adversity has touched me, and You are the Most Merciful of the merciful.”\n\nAllah immediately answered, providing a cool healing spring that restored his health and doubling his family and blessings as a lasting sign of mercy.",
+    "keyEvents": [
+      "Lived in gratitude during years of abundance and comfort",
+      "Endured loss of wealth, children, and severe prolonged illness",
+      "Called upon Allah with exemplary humility and etiquette",
+      "Healed by a miraculous spring with blessings restored twofold"
+    ],
+    "lessons": [
+      "True patience endures quietly even when hardship lasts for years.",
+      "Humility in du’a honours Allah’s mercy over complaints.",
+      "Relief always follows steadfast trust in Allah."
+    ],
+    "quranVerses": [
+      {
+        "ref": "21:83–84",
+        "arabic": "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ ۝ فَاسْتَجَبْنَا لَهُ",
+        "translation": "“Indeed, adversity has touched me, and You are the Most Merciful of the merciful.” So We responded to him and removed what afflicted him."
+      },
+      {
+        "ref": "38:44",
+        "arabic": "إِنَّا وَجَدْنَاهُ صَابِرًا نِّعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ",
+        "translation": "Indeed, We found him patient, an excellent servant. Indeed, he was one repeatedly turning back [to Allah]."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 13,
+    "slug": "shuayb",
+    "name": "Shuayb",
+    "arabic": "شعيب",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "after-flood",
+    "featured": false,
+    "people": "Madyan & Companions of the Wood",
+    "quranMentions": 11,
+    "summary": "The eloquent prophet of Madyan who united pure worship with honest trade and social justice.",
+    "lifeStory": "Prophet Shuayb (AS), famed for his eloquence, was sent to the commercial towns of Madyan and Al-Aykah. Alongside idolatry, their society practiced routine deceit in weights, measures, and trade.\n\nShuayb (AS) taught that worship cannot be divorced from ethics in the marketplace. He urged fairness, honest scales, and mercy, stating humbly that he desired only reform as far as he was able and placed all success in Allah.\n\nWhen the arrogant majority refused his warning, a tremor and punishment overtook them while Allah saved Shuayb (AS) and those who believed.",
+    "keyEvents": [
+      "Called Madyan and Al-Aykah away from idolatry",
+      "Challenged fraudulent weights, cheating, and economic exploitation",
+      "Saved alongside the believers when the defiant towns fell"
+    ],
+    "lessons": [
+      "Honesty in business and daily dealings is central to faith.",
+      "True reform relies on Allah’s guidance rather than personal gain.",
+      "Clear, gentle speech reaches hearts deeply."
+    ],
+    "quranVerses": [
+      {
+        "ref": "11:85",
+        "arabic": "وَيَا قَوْمِ أَوْفُوا الْمِكْيَالَ وَالْمِيزَانَ بِالْقِسْطِ وَلَا تَبْخَسُوا النَّاسَ أَشْيَاءَهُمْ",
+        "translation": "And O my people, give full measure and weight in justice and do not deprive the people of their due."
+      },
+      {
+        "ref": "11:88",
+        "arabic": "إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ",
+        "translation": "I only intend reform as much as I am able. And my success is not but through Allah."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir"]
+  },
+  {
+    "id": 14,
+    "slug": "musa",
+    "name": "Musa",
+    "arabic": "موسى",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": true,
+    "featuredOrder": 2,
+    "featuredTagline": "Most mentioned prophet in Quran",
+    "people": "Pharaoh & Bani Israel",
+    "quranMentions": 136,
+    "summary": "Most mentioned prophet in the Qur’an; spoke directly with Allah, freed Bani Israel, and received the Torah.",
+    "lifeStory": "Prophet Musa (AS) is mentioned by name more often than any other prophet in the Holy Qur’an. Saved as an infant inside a basket floating on the Nile, he was remarkably raised inside the palace of Pharaoh—the very tyrant he would later confront.\n\nIn the sacred valley of Tuwa, Allah spoke directly to him (Kalimullah), granting him miracles and appointing his brother Harun (AS) to support him. Together they called Pharaoh gently toward truth and justice.\n\nBy Allah’s command, Musa parted the Red Sea to rescue Bani Israel from tyranny and later received the Torah on Mount Sinai, guiding his people through immense trials with unwavering reliance on his Lord.",
+    "keyEvents": [
+      "Protected as an infant on the Nile and raised in Pharaoh’s palace",
+      "Received direct speech from Allah in the sacred valley of Tuwa",
+      "Parted the Red Sea by Allah’s leave to liberate Bani Israel",
+      "Received the Torah (Tawrah) on Mount Sinai"
+    ],
+    "lessons": [
+      "No tyrant can defeat the protection and decree of Allah.",
+      "Begin confronting injustice with composure, du’a, and gentle words.",
+      "In impossible moments remember: “Indeed, with me is my Lord; He will guide me.”"
+    ],
+    "quranVerses": [
+      {
+        "ref": "20:25–26",
+        "arabic": "قَالَ رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي",
+        "translation": "[Moses] said, “My Lord, expand for me my breast [with assurance] and ease for me my task.”"
+      },
+      {
+        "ref": "26:62",
+        "arabic": "قَالَ كَلَّا إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ",
+        "translation": "[Moses] said, “No! Indeed, with me is my Lord; He will guide me.”"
+      },
+      {
+        "ref": "4:164",
+        "arabic": "وَكَلَّمَ اللَّهُ مُوسَىٰ تَكْلِيمًا",
+        "translation": "And Allah spoke to Moses with [direct] speech."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 15,
+    "slug": "harun",
+    "name": "Harun",
+    "arabic": "هارون",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Pharaoh & Bani Israel",
+    "quranMentions": 20,
+    "summary": "Eloquent elder brother of Musa (AS), appointed prophet through Musa’s loving supplication.",
+    "lifeStory": "Prophet Harun (AS) was the calm, eloquent elder brother of Musa (AS). In an enduring display of brotherhood, Musa prayed that Allah grant Harun prophethood to stand beside him and strengthen his call before Pharaoh.\n\nAllah granted that mercy, making Harun (AS) a partner in delivering divine truth and leading Bani Israel out of Egypt. During Musa’s retreat on Mount Sinai, Harun worked earnestly to protect unity and warn against the golden calf with wisdom and restraint.",
+    "keyEvents": [
+      "Appointed prophet as a mercy answering Musa’s supplication",
+      "Stood loyally beside Musa (AS) before Pharaoh in Egypt",
+      "Urged Bani Israel to stay faithful during the test of the golden calf"
+    ],
+    "lessons": [
+      "A faithful companion who strengthens your faith is a tremendous blessing.",
+      "Celebrating others’ strengths reflects a pure, humble heart.",
+      "Wisdom and gentleness preserve unity during crises."
+    ],
+    "quranVerses": [
+      {
+        "ref": "20:29–31",
+        "arabic": "وَاجْعَل لِّي وَزِيرًا مِّنْ أَهْلِي ۝ هَارُونَ أَخِي ۝ اشْدُدْ بِهِ أَزْرِي",
+        "translation": "And appoint for me a minister from my family—Aaron, my brother. Increase through him my strength."
+      },
+      {
+        "ref": "19:53",
+        "arabic": "وَوَهَبْنَا لَهُ مِن رَّحْمَتِنَا أَخَاهُ هَارُونَ نَبِيًّا",
+        "translation": "And We gave him out of Our mercy his brother Aaron as a prophet."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 16,
+    "slug": "dhul-kifl",
+    "name": "Dhul-Kifl",
+    "arabic": "ذو الكفل",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel",
+    "quranMentions": 2,
+    "summary": "Praised alongside Ismail and Idris for steadfast patience and fulfilling every trust.",
+    "lifeStory": "Prophet Dhul-Kifl (AS) is mentioned twice in the Holy Qur’an—grouped among the patient and the outstanding servants of Allah. His noble title reflects classical reports that he fulfilled a solemn pledge to fast, pray, and judge disputes with complete calm.\n\nWhether leading a community or worshipping quietly, his life demonstrates that honour with Allah rests upon patience, anger-control, and fidelity to one’s promises.",
+    "keyEvents": [
+      "Praised in the Qur’an beside Ismail (AS) and Idris (AS) for patience",
+      "Remembered in classical Tafsir for fulfilling every pledge without anger"
+    ],
+    "lessons": [
+      "Restraining anger under responsibility defines true strength.",
+      "Fulfilling everyday promises earns lasting mercy from Allah."
+    ],
+    "quranVerses": [
+      {
+        "ref": "21:85–86",
+        "arabic": "وَإِسْمَاعِيلَ وَإِدْرِيسَ وَذَا الْكِفْلِ كُلٌّ مِّنَ الصَّابِرِينَ ۝ وَأَدْخَلْنَاهُمْ فِي رَحْمَتِنَا",
+        "translation": "And [mention] Ishmael and Idris and Dhul-Kifl; all were of the patient. And We admitted them into Our mercy."
+      },
+      {
+        "ref": "38:48",
+        "arabic": "وَاذْكُرْ إِسْمَاعِيلَ وَالْيَسَعَ وَذَا الْكِفْلِ وَكُلٌّ مِّنَ الْأَخْيَارِ",
+        "translation": "And remember Ishmael, Elisha and Dhul-Kifl, and all are among the outstanding."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir"]
+  },
+  {
+    "id": 17,
+    "slug": "dawud",
+    "name": "Dawud",
+    "arabic": "داود",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel (Jerusalem)",
+    "quranMentions": 16,
+    "summary": "Prophet-king who defeated Jalut, received the Zabur (Psalms), and praised Allah with the mountains.",
+    "lifeStory": "Prophet Dawud (AS) rose from a humble young soldier in Talut’s army to become a revered prophet and just king after overcoming Jalut (Goliath) by Allah’s leave. He was gifted the sacred Zabur (Psalms) and a resonant voice with which mountains and birds joined in glorifying Allah.\n\nAllah softened iron in his hands so he could craft armor and earn his own livelihood despite his royal station. Praised for balanced devotion—fasting alternate days and praying by night—he always turned swiftly back to Allah in humble repentance.",
+    "keyEvents": [
+      "Defeated the giant challenger Jalut by Allah’s permission",
+      "Received the Zabur (Psalms) with mountains and birds echoing his praise",
+      "Softened iron to work with his own hands while ruling with justice"
+    ],
+    "lessons": [
+      "Humility and royal leadership can coexist inside a God-conscious heart.",
+      "Balanced, consistent worship is dearest to Allah.",
+      "Turning swiftly back in repentance elevates a servant."
+    ],
+    "quranVerses": [
+      {
+        "ref": "38:17–19",
+        "arabic": "إِنَّا سَخَّرْنَا الْجِبَالَ مَعَهُ يُسَبِّحْنَ بِالْعَشِيِّ وَالْإِشْرَاقِ",
+        "translation": "Indeed, We subjected the mountains [to praise] with him, exalting [Allah] in the evening and [after] sunrise."
+      },
+      {
+        "ref": "17:55",
+        "arabic": "وَآتَيْنَا دَاوُودَ زَبُورًا",
+        "translation": "And to David We gave the book [of Psalms]."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 18,
+    "slug": "sulaiman",
+    "name": "Sulaiman",
+    "arabic": "سليمان",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel & Sheba",
+    "quranMentions": 17,
+    "summary": "Prophet-king blessed with unmatched authority over winds, birds, and jinn, yet humbly grateful.",
+    "lifeStory": "Prophet Sulaiman (AS), son of Dawud (AS), inherited wisdom and prophethood and was granted an extraordinary kingdom—command over the winds, understanding the speech of birds and ants, and service from jinn by Allah’s leave.\n\nWhen marching with his army, he overheard a tiny ant warning its colony and paused with a warm smile, praying for continuous gratitude. Through wisdom and kindness rather than force, he invited Queen Bilqis of Sheba away from sun worship toward the Lord of the worlds.",
+    "keyEvents": [
+      "Granted unique authority over winds, jinn, and the language of birds",
+      "Smiled warmly at the ant’s warning and thanked Allah humbly",
+      "Guided Queen Bilqis of Sheba to pure monotheism through wisdom"
+    ],
+    "lessons": [
+      "Every blessing is a test—respond by saying “This is from the favour of my Lord.”",
+      "Great leadership protects even the smallest and most vulnerable.",
+      "Wisdom opens hearts more peacefully than force."
+    ],
+    "quranVerses": [
+      {
+        "ref": "27:19",
+        "arabic": "فَتَبَسَّمَ ضَاحِكًا مِّن قَوْلِهَا وَقَالَ رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ",
+        "translation": "So [Solomon] smiled, amused at her speech, and said, “My Lord, enable me to be grateful for Your favor.”"
+      },
+      {
+        "ref": "27:40",
+        "arabic": "هَٰذَا مِن فَضْلِ رَبِّي لِيَبْلُوَنِي أَأَشْكُرُ أَمْ أَكْفُرُ",
+        "translation": "This is from the favor of my Lord to test me whether I will be grateful or ungrateful."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 19,
+    "slug": "ilyas",
+    "name": "Ilyas",
+    "arabic": "إلياس",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Kingdom of Israel (Baalbek)",
+    "quranMentions": 2,
+    "summary": "Fearlessly called his people back from worshipping Ba‘l to the Creator of all worlds.",
+    "lifeStory": "Prophet Ilyas (AS) was sent when sections of Bani Israel drifted away from pure monotheism toward the idol Ba‘l. Standing courageously against hostility, he challenged his people clearly: “Will you call upon Ba‘l and leave the best of creators?”\n\nAllah honoured his steadfastness across all future generations, sending eternal peace upon him in Surah As-Saffat.",
+    "keyEvents": [
+      "Confronted idol worship of Ba‘l fearlessly",
+      "Honoured with eternal salutation (“Peace be upon Ilyasin”) in the Qur’an"
+    ],
+    "lessons": [
+      "Restoring forgotten truth requires calm courage.",
+      "True devotion refuses to divide loyalty between Allah and worldly idols."
+    ],
+    "quranVerses": [
+      {
+        "ref": "37:125–126",
+        "arabic": "أَتَدْعُونَ بَعْلًا وَتَذَرُونَ أَحْسَنَ الْخَالِقِينَ ۝ اللَّهَ رَبَّكُمْ وَرَبَّ آبَائِكُمُ الْأَوَّلِينَ",
+        "translation": "Do you call upon Ba‘l and leave the best of creators—Allah, your Lord and the Lord of your first forefathers?"
+      },
+      {
+        "ref": "37:130",
+        "arabic": "سَلَامٌ عَلَىٰ إِلْ يَاسِينَ",
+        "translation": "Peace upon Elias."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir"]
+  },
+  {
+    "id": 20,
+    "slug": "al-yasa",
+    "name": "Al-Yasa",
+    "arabic": "اليسع",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Kingdom of Israel",
+    "quranMentions": 2,
+    "summary": "Successor of Ilyas (AS), honoured twice among Allah’s finest and chosen servants.",
+    "lifeStory": "Prophet Al-Yasa (AS) faithfully carried forward the mission of Prophet Ilyas (AS), preserving monotheism and guidance among Bani Israel. Though mentioned briefly in the Qur’an, he is honoured both as preferred over the worlds and among al-akhyar—the outstanding servants of Allah.",
+    "keyEvents": [
+      "Succeeded Prophet Ilyas (AS) in guiding Bani Israel",
+      "Praised twice in the Qur’an among Allah’s chosen and outstanding servants"
+    ],
+    "lessons": [
+      "Sustaining good work across generations requires quiet faithfulness.",
+      "Learning humbly from righteous mentors builds lasting strength."
+    ],
+    "quranVerses": [
+      {
+        "ref": "6:86",
+        "arabic": "وَإِسْمَاعِيلَ وَالْيَسَعَ وَيُونُسَ وَلُوطًا وَكُلًّا فَضَّلْنَا عَلَى الْعَالَمِينَ",
+        "translation": "And Ishmael and Elisha and Jonah and Lot—and all [of them] We preferred over the worlds."
+      },
+      {
+        "ref": "38:48",
+        "arabic": "وَاذْكُرْ إِسْمَاعِيلَ وَالْيَسَعَ وَذَا الْكِفْلِ وَكُلٌّ مِّنَ الْأَخْيَارِ",
+        "translation": "And remember Ishmael, Elisha and Dhul-Kifl, and all are among the outstanding."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir"]
+  },
+  {
+    "id": 21,
+    "slug": "yunus",
+    "name": "Yunus",
+    "arabic": "يونس",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "People of Nineveh (over 100,000)",
+    "quranMentions": 4,
+    "summary": "Rescued from the whale’s belly through his heartfelt tasbih; his entire nation repented.",
+    "lifeStory": "Prophet Yunus (AS), known as Dhu al-Nun, was sent to the vast city of Nineveh. When frustration led him to depart before receiving divine permission, a fierce storm arose at sea and he was swallowed by a great whale.\n\nInside triple darkness, he glorified Allah humbly: “There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.” Allah rescued him gently to shore, and over one hundred thousand residents of Nineveh repented sincerely and were spared.",
+    "keyEvents": [
+      "Preached to the vast population of Nineveh",
+      "Swallowed by a great whale after departing prematurely",
+      "Called upon Allah from triple darkness and was rescued",
+      "The entire nation of Nineveh repented and had punishment lifted"
+    ],
+    "lessons": [
+      "No darkness is too deep for a sincere du’a to reach Allah.",
+      "Admitting weakness humbly opens the path to immediate relief.",
+      "Never despair of people turning back to truth."
+    ],
+    "quranVerses": [
+      {
+        "ref": "21:87",
+        "arabic": "لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
+        "translation": "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers."
+      },
+      {
+        "ref": "10:98",
+        "arabic": "فَلَمَّا آمَنُوا كَشَفْنَا عَنْهُمْ عَذَابَ الْخِزْيِ فِي الْحَيَاةِ الدُّنْيَا",
+        "translation": "When they believed, We removed from them the punishment of disgrace in worldly life."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 22,
+    "slug": "zakariya",
+    "name": "Zakariya",
+    "arabic": "زكريا",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel (Jerusalem)",
+    "quranMentions": 7,
+    "summary": "Guardian of Maryam (AS) who was blessed with Prophet Yahya in old age after whispered du’a.",
+    "lifeStory": "Prophet Zakariya (AS) served devoutly at Bayt al-Maqdis and was entrusted with the care of young Maryam (AS). Witnessing miraculous provision beside her inspired him to call softly upon Allah in advanced old age, asking for a righteous heir.\n\nAllah answered immediately, granting glad tidings of a noble prophet named Yahya—teaching every generation never to give up hope in heartfelt supplication.",
+    "keyEvents": [
+      "Entrusted with guarding Maryam (AS) in the sanctuary",
+      "Offered a whispered du’a in old age without despair",
+      "Received glad tidings of Prophet Yahya (AS)"
+    ],
+    "lessons": [
+      "It is never too late to raise sincere du’a to Allah.",
+      "Company of the righteous inspires hope and deeper faith."
+    ],
+    "quranVerses": [
+      {
+        "ref": "19:3–4",
+        "arabic": "إِذْ نَادَىٰ رَبَّهُ نِدَاءً خَفِيًّا ۝ قَالَ رَبِّ إِنِّي وَهَنَ الْعَظْمُ مِنِّي وَاشْتَعَلَ الرَّأْسُ شَيْبًا وَلَمْ أَكُن بِدُعَائِكَ رَبِّ شَقِيًّا",
+        "translation": "When he called to his Lord a private supplication. He said, “My Lord, indeed my bones have weakened, and my head has filled with white, and never have I been in my supplication to You, my Lord, unhappy.”"
+      },
+      {
+        "ref": "3:38",
+        "arabic": "قَالَ رَبِّ هَبْ لِي مِن لَّدُنكَ ذُرِّيَّةً طَيِّبَةً إِنَّكَ سَمِيعُ الدُّعَاءِ",
+        "translation": "He said, “My Lord, grant me from Yourself a good offspring. Indeed, You are the Hearer of supplication.”"
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 23,
+    "slug": "yahya",
+    "name": "Yahya",
+    "arabic": "يحيى",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel (Judea)",
+    "quranMentions": 5,
+    "summary": "Granted wisdom in youth; celebrated for tenderness, purity, and dutifulness to parents.",
+    "lifeStory": "Prophet Yahya (AS), the miraculous son of Zakariya (AS), received wisdom and judgment while still a boy. The Qur’an highlights his affection, purity, God-consciousness, and deep kindness toward his parents.\n\nConfirming the coming of his cousin Prophet Isa (AS), Yahya held firmly to divine scripture and lived with courage, earning eternal peace in Surah Maryam.",
+    "keyEvents": [
+      "Commanded to hold fast to scripture and granted judgment in youth",
+      "Confirmed the glad tidings of Prophet Isa (AS)",
+      "Blessed with peace on the day of his birth, death, and resurrection"
+    ],
+    "lessons": [
+      "Spiritual wisdom can flourish from a young age.",
+      "Kindness to parents and purity of heart are signs of honour."
+    ],
+    "quranVerses": [
+      {
+        "ref": "19:12–13",
+        "arabic": "يَا يَحْيَىٰ خُذِ الْكِتَابَ بِقُوَّةٍ وَآتَيْنَاهُ الْحُكْمَ صَبِيًّا ۝ وَحَنَانًا مِّن لَّدُنَّا وَزَكَاةً",
+        "translation": "O John, take the Scripture with determination. And We gave him judgment [while yet] a boy and affection from Us and purity."
+      },
+      {
+        "ref": "19:15",
+        "arabic": "وَسَلَامٌ عَلَيْهِ يَوْمَ وُلِدَ وَيَوْمَ يَمُوتُ وَيَوْمَ يُبْعَثُ حَيًّا",
+        "translation": "And peace be upon him the day he was born and the day he dies and the day he is raised alive."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"]
+  },
+  {
+    "id": 24,
+    "slug": "isa",
+    "name": "Isa",
+    "arabic": "عيسى",
+    "honorific": "عليه السلام",
+    "category": "quran",
+    "era": "bani-israel",
+    "featured": true,
+    "featuredOrder": 4,
+    "featuredTagline": "Miracles and return",
+    "people": "Bani Israel (Palestine)",
+    "quranMentions": 25,
+    "summary": "Born miraculously to Maryam, received the Injil, performed healing miracles by Allah’s leave.",
+    "lifeStory": "Prophet Isa ibn Maryam (AS), Al-Masih, was born miraculously without a father to the pure Maryam. Speaking from the cradle by Allah’s leave, he defended his mother’s honour and declared himself a humble servant and prophet of Allah.\n\nGranted the Injil (Gospel), Isa (AS) healed the blind, cured leprosy, and revived the dead solely by Allah’s permission. He foretold the arrival of the final messenger named Ahmad (Muhammad ﷺ).\n\nWhen enemies plotted against him, Allah protected and raised him alive to Himself, and authentic Hadith teach his noble return before the Final Hour to restore justice and peace.",
+    "keyEvents": [
+      "Born miraculously without a father and spoke from the cradle",
+      "Received the Injil (Gospel) filled with guidance and light",
+      "Performed healing miracles strictly by Allah’s permission",
+      "Protected and raised alive to Allah; foretold his return in authentic Hadith"
+    ],
+    "lessons": [
+      "Every miracle belongs purely to Allah, never to created beings.",
+      "Humility and compassion soften even hardened hearts.",
+      "Honour all prophets respectfully without exaggeration or rejection."
+    ],
+    "quranVerses": [
+      {
+        "ref": "19:30",
+        "arabic": "قَالَ إِنِّي عَبْدُ اللَّهِ آتَانِيَ الْكِتَابَ وَجَعَلَنِي نَبِيًّا",
+        "translation": "[Jesus] said, “Indeed, I am the servant of Allah. He has given me the Scripture and made me a prophet.”"
+      },
+      {
+        "ref": "3:45",
+        "arabic": "إِنَّ اللَّهَ يُبَشِّرُكِ بِكَلِمَةٍ مِّنْهُ اسْمُهُ الْمَسِيحُ عِيسَى ابْنُ مَرْيَمَ",
+        "translation": "Indeed, Allah gives you good tidings of a word from Him, whose name will be the Messiah, Jesus, the son of Mary."
+      },
+      {
+        "ref": "61:6",
+        "arabic": "وَمُبَشِّرًا بِرَسُولٍ يَأْتِي مِن بَعْدِي اسْمُهُ أَحْمَدُ",
+        "translation": "And bringing good tidings of a messenger to come after me, whose name is Ahmad."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 25,
+    "slug": "muhammad",
+    "name": "Muhammad",
+    "arabic": "محمد",
+    "honorific": "ﷺ",
+    "category": "quran",
+    "era": "final",
+    "featured": true,
+    "featuredOrder": 5,
+    "featuredTagline": "Final Prophet ﷺ",
+    "people": "All humanity until the Last Day",
+    "quranMentions": 4,
+    "summary": "Seal of the Prophets sent as a mercy to all worlds, to whom the Holy Qur’an was revealed.",
+    "lifeStory": "Prophet Muhammad ﷺ was born in Makkah in 570 CE and earned universal respect as Al-Amin (the Trustworthy). At age forty, inside the Cave of Hira, Angel Jibril delivered the first revelation of the Holy Qur’an.\n\nOver twenty-three years—through persecution in Makkah, the Night Journey (Isra' wal-Mi'raj), and the Hijrah to Madinah—he nurtured a compassionate, just society rooted in prayer, brotherhood, and mercy toward the weak.\n\nReturning peacefully to Makkah, he pardoned former enemies unconditionally. Completing the final, preserved revelation for all humanity (named “Muhammad” 4 times and “Ahmad” once in the Qur’an), he remains our timeless exemplar of mercy and character.",
+    "keyEvents": [
+      "First revelation of the Holy Qur’an inside Cave Hira (96:1–5)",
+      "Night Journey & Ascension (Isra' wal-Mi'raj) gifting five daily prayers",
+      "Hijrah to Madinah and establishing a community of justice and mercy",
+      "Peaceful conquest of Makkah with universal forgiveness and Farewell Sermon"
+    ],
+    "lessons": [
+      "Honesty and mercy are the strongest invitations to faith.",
+      "Forgiveness heals divisions deeper than retaliation ever can.",
+      "The Qur’an and Sunnah provide timeless guidance for every generation."
+    ],
+    "quranVerses": [
+      {
+        "ref": "21:107",
+        "arabic": "وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ",
+        "translation": "And We have not sent you, [O Muhammad], except as a mercy to the worlds."
+      },
+      {
+        "ref": "33:40",
+        "arabic": "مَّا كَانَ مُحَمَّدٌ أَبَا أَحَدٍ مِّن رِّجَالِكُمْ وَلَٰكِن رَّسُولَ اللَّهِ وَخَاتَمَ النَّبِيِّينَ",
+        "translation": "Muhammad is not the father of [any] one of your men, but [he is] the Messenger of Allah and last of the prophets."
+      },
+      {
+        "ref": "68:4",
+        "arabic": "وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍ",
+        "translation": "And indeed, you are of a great moral character."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim"]
+  },
+  {
+    "id": 26,
+    "slug": "shith",
+    "name": "Shith (Seth)",
+    "arabic": "شيث",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "pre-flood",
+    "featured": false,
+    "people": "Early humanity after Adam (AS)",
+    "summary": "Son of Adam (AS) remembered in classical Tafsir for carrying forward monotheism and wisdom.",
+    "lifeStory": "Shith (Seth) (AS) is remembered in classical Islamic histories as the righteous son born to Prophet Adam (AS) after the tragedy of Habil’s passing, his name signifying “Gift of Allah.” He guided the earliest human community in pure worship.\n\nAlthough not mentioned by name in the Holy Qur’an, classical Tafsir and historical works (such as Ibn Kathir and al-Tabari) record reports that he received fifty scrolls (suhuf) of guidance.\n\nScholars treat him respectfully as one of the early prophets recalled outside the twenty-five explicitly named in the Qur’an.",
+    "keyEvents": [
+      "Born to Adam (AS) after the loss of Habil",
+      "Guided early humanity in pure worship after Adam (AS)",
+      "Reported in classical Tafsir works as receiving fifty suhuf (scrolls)"
+    ],
+    "lessons": [
+      "Righteous children continue a noble legacy of faith.",
+      "Distinguish clearly between explicit Qur’anic naming and historical reports."
+    ],
+    "quranVerses": [
+      {
+        "ref": "4:164",
+        "arabic": "وَرُسُلًا قَدْ قَصَصْنَاهُمْ عَلَيْكَ مِن قَبْلُ وَرُسُلًا لَّمْ نَقْصُصْهُمْ عَلَيْكَ",
+        "translation": "And [We sent] messengers about whom We have related [their stories] to you before and messengers about whom We have not related to you."
+      },
+      {
+        "ref": "40:78",
+        "arabic": "وَلَقَدْ أَرْسَلْنَا رُسُلًا مِّن قَبْلِكَ مِنْهُم مَّن قَصَصْنَا عَلَيْكَ وَمِنْهُم مَّن لَّمْ نَقْصُصْ عَلَيْكَ",
+        "translation": "And We have already sent messengers before you. Among them are those [whose stories] We have related to you, and among them are those [whose stories] We have not related to you."
+      }
+    ],
+    "sources": ["Ibn Kathir", "Al-Tabari", "Ibn Hibban (graded varyingly)"],
+    "note": "Not mentioned in Quran"
+  },
+  {
+    "id": 27,
+    "slug": "yusha",
+    "name": "Yusha ibn Nun",
+    "arabic": "يوشع بن نون",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel",
+    "summary": "Companion of Musa (AS) explicitly confirmed as a prophet in Sahih Bukhari and Sahih Muslim.",
+    "lifeStory": "Yusha ibn Nun (Joshua) (AS) served as the loyal young companion of Prophet Musa (AS), accompanying him even on the journey in search of Al-Khidr described in Surah Al-Kahf (18:60). After the passing of Musa and Harun (AS), Allah appointed Yusha to lead Bani Israel.\n\nAlthough not named explicitly in the Qur’an, his prophethood is unambiguously confirmed in Sahih al-Bukhari and Sahih Muslim, where Prophet Muhammad ﷺ narrates how the sun was momentarily held back for him.\n\nHis life models humble discipleship maturing into courageous, God-conscious leadership.",
+    "keyEvents": [
+      "Accompanied Musa (AS) on the journey mentioned in Surah Al-Kahf (18:60)",
+      "Succeeded Musa (AS) in leading Bani Israel across the Jordan",
+      "Confirmed as a prophet in Sahih al-Bukhari and Sahih Muslim"
+    ],
+    "lessons": [
+      "Humble service beside a teacher prepares a believer to lead.",
+      "Trusting Allah’s promise conquers collective fear and hesitation."
+    ],
+    "quranVerses": [
+      {
+        "ref": "18:60",
+        "arabic": "وَإِذْ قَالَ مُوسَىٰ لِفَتَاهُ لَا أَبْرَحُ حَتَّىٰ أَبْلُغَ مَجْمَعَ الْبَحْرَيْنِ",
+        "translation": "And [mention] when Moses said to his attendant, “I will not cease [traveling] until I reach the junction of the two seas.”"
+      },
+      {
+        "ref": "5:23",
+        "arabic": "وَعَلَى اللَّهِ فَتَوَكَّلُوا إِن كُنتُم مُّؤْمِنِينَ",
+        "translation": "And upon Allah rely, if you should be believers."
+      }
+    ],
+    "sources": ["Sahih Bukhari 3124", "Sahih Muslim 1747", "Ibn Kathir"],
+    "note": "Not mentioned in Quran (confirmed in Sahih Hadith)"
+  },
+  {
+    "id": 28,
+    "slug": "shamwil",
+    "name": "Shamwil",
+    "arabic": "شمويل",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel",
+    "summary": "Identified in classical Tafsir as the prophet in Surah 2:246 who appointed Talut as king.",
+    "lifeStory": "In Surah Al-Baqarah (2:246–248), the Qur’an describes leaders of Bani Israel approaching “a prophet of theirs” asking for a king. Classical Tafsir scholars such as Ibn Kathir and al-Tabari identify this prophet as Shamwil (Samuel) (AS).\n\nUnder divine guidance, Shamwil appointed Talut (Saul) as king—clarifying that Allah evaluates leaders by abundant knowledge and capability, not wealth or lineage—setting the stage for the era of Prophet Dawud (AS).",
+    "keyEvents": [
+      "Approached by elders of Bani Israel asking for a king (2:246)",
+      "Announced Talut’s divinely chosen kingship based on merit",
+      "Confirmed the sign of the return of the Tabut (Ark)"
+    ],
+    "lessons": [
+      "Leadership rests on knowledge and integrity rather than status.",
+      "Honour pledges made sincerely when tested."
+    ],
+    "quranVerses": [
+      {
+        "ref": "2:246",
+        "arabic": "إِذْ قَالُوا لِنَبِيٍّ لَّهُمُ ابْعَثْ لَنَا مَلِكًا نُّقَاتِلْ فِي سَبِيلِ اللَّهِ",
+        "translation": "When they said to a prophet of theirs, “Send to us a king, and we will fight in the way of Allah.”"
+      },
+      {
+        "ref": "2:247",
+        "arabic": "إِنَّ اللَّهَ اصْطَفَاهُ عَلَيْكُمْ وَزَادَهُ بَسْطَةً فِي الْعِلْمِ وَالْجِسْمِ",
+        "translation": "Indeed, Allah has chosen him over you and has increased him abundantly in knowledge and stature."
+      }
+    ],
+    "sources": ["Quran (unnamed allusion)", "Ibn Kathir", "Al-Tabari"],
+    "note": "Not mentioned in Quran by name (identified in Tafsir)"
+  },
+  {
+    "id": 29,
+    "slug": "kalib",
+    "name": "Kalib ibn Yufanna",
+    "arabic": "كالب",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel",
+    "summary": "Paired with Yusha in classical Tafsir as one of the two courageous believers in Surah 5:23.",
+    "lifeStory": "When Bani Israel hesitated in fear outside the promised land, Surah Al-Ma'idah (5:23) records two God-fearing men encouraging the community to step forward relying upon Allah. Classical Tafsir identifies them as Yusha ibn Nun and Kalib ibn Yufanna (Caleb).\n\nWhile Sahih Hadith clearly confirms Yusha’s prophethood, historical reports vary on whether Kalib held prophethood or was a righteous leader—making honest sourcing essential.",
+    "keyEvents": [
+      "Stood beside Yusha ibn Nun urging trust in Allah (5:23)",
+      "Remained steadfast during the generation of the wilderness"
+    ],
+    "lessons": [
+      "Calm courage in a believer steadies an anxious crowd.",
+      "True reliance pairs decisive action with trust in Allah."
+    ],
+    "quranVerses": [
+      {
+        "ref": "5:23",
+        "arabic": "قَالَ رَجُلَانِ مِنَ الَّذِينَ يَخَافُونَ أَنْعَمَ اللَّهُ عَلَيْهِمَا ادْخُلُوا عَلَيْهِمُ الْبَابَ",
+        "translation": "Said two men from those who feared [to disobey] upon whom Allah had bestowed favor, “Enter upon them through the gate.”"
+      },
+      {
+        "ref": "4:164",
+        "arabic": "وَرُسُلًا لَّمْ نَقْصُصْهُمْ عَلَيْكَ",
+        "translation": "And messengers about whom We have not related to you."
+      }
+    ],
+    "sources": ["Ibn Kathir", "Al-Tabari"],
+    "note": "Not mentioned in Quran by name (Tafsir report)"
+  },
+  {
+    "id": 30,
+    "slug": "hizqil",
+    "name": "Hizqil",
+    "arabic": "حزقيل",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel",
+    "summary": "Associated in classical Tafsir with the community brought back to life in Surah 2:243.",
+    "lifeStory": "Hizqil (Ezekiel) (AS) is mentioned in classical Islamic commentaries (al-Tabari, Ibn Kathir) in connection with Surah Al-Baqarah 2:243, which recounts thousands who fled their town fearing death.\n\nAllah caused them to die and subsequently restored them to life—teaching that escape from divine decree is impossible and that life and death remain strictly within Allah’s sovereign mercy.",
+    "keyEvents": [
+      "Linked in classical Tafsir to the miracle of Surah 2:243",
+      "Remembered among the prophets of Bani Israel after Musa (AS)"
+    ],
+    "lessons": [
+      "Fearing adversity should lead to trust in Allah, not abandoning responsibility.",
+      "Life and death rest entirely in Allah’s hands."
+    ],
+    "quranVerses": [
+      {
+        "ref": "2:243",
+        "arabic": "فَقَالَ لَهُمُ اللَّهُ مُوتُوا ثُمَّ أَحْيَاهُمْ إِنَّ اللَّهَ لَذُو فَضْلٍ عَلَى النَّاسِ",
+        "translation": "Then Allah said to them, “Die”; then He restored them to life. And Allah is full of bounty to the people."
+      },
+      {
+        "ref": "40:78",
+        "arabic": "وَمِنْهُم مَّن لَّمْ نَقْصُصْ عَلَيْكَ",
+        "translation": "And among them are those [whose stories] We have not related to you."
+      }
+    ],
+    "sources": ["Ibn Kathir", "Al-Tabari"],
+    "note": "Not mentioned in Quran by name (Tafsir report)"
+  },
+  {
+    "id": 31,
+    "slug": "daniyal",
+    "name": "Daniyal",
+    "arabic": "دانيال",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel (Babylon exile)",
+    "summary": "Honoured in classical Islamic chronicles for steadfast devotion during Babylonian exile.",
+    "lifeStory": "Daniyal (Daniel) (AS) is remembered in classical Islamic histories as a righteous prophet of Bani Israel living during exile in Babylon, holding firmly to prayer and monotheism far from Jerusalem.\n\nIbn Kathir cites well-known accounts of his grave being discovered in Tustar during the caliphate of Umar ibn al-Khattab (RA), who ordered him reburied discreetly to protect pure monotheism from exaggerated veneration.",
+    "keyEvents": [
+      "Preserved monotheism during exile in Babylon",
+      "Reburied respectfully under Umar ibn al-Khattab (RA) per historical reports"
+    ],
+    "lessons": [
+      "Hold fast to pure faith even when living far from home.",
+      "Honouring the righteous must never lead to shrine veneration."
+    ],
+    "quranVerses": [
+      {
+        "ref": "4:164",
+        "arabic": "وَرُسُلًا قَدْ قَصَصْنَاهُمْ عَلَيْكَ مِن قَبْلُ وَرُسُلًا لَّمْ نَقْصُصْهُمْ عَلَيْكَ",
+        "translation": "And [We sent] messengers about whom We have related [their stories] to you before and messengers about whom We have not related to you."
+      },
+      {
+        "ref": "2:136",
+        "arabic": "لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّنْهُمْ وَنَحْنُ لَهُ مُسْلِمُونَ",
+        "translation": "We make no distinction between any of them, and we are Muslims [in submission] to Him."
+      }
+    ],
+    "sources": ["Ibn Kathir", "Al-Bayhaqi (historical reports)"],
+    "note": "Not mentioned in Quran"
+  },
+  {
+    "id": 32,
+    "slug": "ishaya",
+    "name": "Isha'ya",
+    "arabic": "إشعياء",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel (Jerusalem)",
+    "summary": "Remembered in classical histories as a prophet counseling Jerusalem toward repentance.",
+    "lifeStory": "Isha'ya (Isaiah) (AS) is cited in classical works like Ibn Kathir’s Qisas al-Anbiya and al-Tabari’s history as a prophet sent to Bani Israel in Jerusalem.\n\nHe advised rulers and citizens during moments of siege and turmoil to turn sincerely back to Allah in humility and justice. Scholars note his accounts stem from historical chronicles rather than explicit Qur’anic naming.",
+    "keyEvents": [
+      "Counseled leaders of Jerusalem during times of crisis",
+      "Called Bani Israel back to repentance and moral justice"
+    ],
+    "lessons": [
+      "Lasting security comes through sincere repentance and justice.",
+      "Speaking honest counsel to leaders is a noble trust."
+    ],
+    "quranVerses": [
+      {
+        "ref": "40:78",
+        "arabic": "وَلَقَدْ أَرْسَلْنَا رُسُلًا مِّن قَبْلِكَ مِنْهُم مَّن قَصَصْنَا عَلَيْكَ وَمِنْهُم مَّن لَّمْ نَقْصُصْ عَلَيْكَ",
+        "translation": "And We have already sent messengers before you. Among them are those [whose stories] We have related to you, and among them are those [whose stories] We have not related to you."
+      },
+      {
+        "ref": "16:36",
+        "arabic": "وَلَقَدْ بَعَثْنَا فِي كُلِّ أُمَّةٍ رَّسُولًا أَنِ اعْبُدُوا اللَّهَ",
+        "translation": "And We certainly sent into every nation a messenger, [saying], “Worship Allah.”"
+      }
+    ],
+    "sources": ["Ibn Kathir", "Al-Tabari"],
+    "note": "Not mentioned in Quran"
+  },
+  {
+    "id": 33,
+    "slug": "armaya",
+    "name": "Armaya",
+    "arabic": "أرميا",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel (Jerusalem)",
+    "summary": "Mentioned in classical Tafsir as one scholarly opinion for the traveler revived in Surah 2:259.",
+    "lifeStory": "Armaya (Jeremiah) (AS) appears in classical Islamic histories as a compassionate prophet warning Jerusalem prior to its destruction and exile.\n\nWhen explaining Surah Al-Baqarah (2:259)—about the man who passed a ruined town and was revived after a hundred years—some classical commentators mention Armaya as a possibility (while others suggest Uzair), keeping focus on Allah’s power to revive the dead.",
+    "keyEvents": [
+      "Warned Jerusalem sincerely prior to calamity and exile",
+      "Mentioned in Tafsir as one possible identity for the traveler in Surah 2:259"
+    ],
+    "lessons": [
+      "No ruined city or heart is beyond Allah’s power to revive.",
+      "True concern for people expresses itself through compassionate warning."
+    ],
+    "quranVerses": [
+      {
+        "ref": "2:259",
+        "arabic": "فَأَمَاتَهُ اللَّهُ مِائَةَ عَامٍ ثُمَّ بَعَثَهُ",
+        "translation": "So Allah caused him to die for a hundred years; then He revived him."
+      },
+      {
+        "ref": "4:164",
+        "arabic": "وَرُسُلًا لَّمْ نَقْصُصْهُمْ عَلَيْكَ",
+        "translation": "And messengers about whom We have not related to you."
+      }
+    ],
+    "sources": ["Ibn Kathir", "Al-Tabari"],
+    "note": "Not mentioned in Quran"
+  },
+  {
+    "id": 34,
+    "slug": "shamun",
+    "name": "Sham'un",
+    "arabic": "شمعون",
+    "honorific": "عليه السلام",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel",
+    "summary": "Cited in classical Tafsir reports regarding righteous figures of Bani Israel.",
+    "lifeStory": "Sham'un (as recorded in classical Islamic chronicles and Tafsir works) is remembered as a devout worshipper and prophet/judge of Bani Israel who dedicated himself completely to Allah’s service.\n\nMainstream scholars emphasize that while his name appears in secondary historical reports rather than explicit Qur’an or Sahih Hadith, stories of his endurance serve as moral reminders—never displacing authenticated revelation.",
+    "keyEvents": [
+      "Mentioned in classical Tafsir works among earlier devout figures of Bani Israel",
+      "Remembered for devotion and steadfastness under hardship"
+    ],
+    "lessons": [
+      "Always prioritize Qur’an and Sahih Hadith over unverified historical details.",
+      "Devotion sustained over years defines a blessed life."
+    ],
+    "quranVerses": [
+      {
+        "ref": "40:78",
+        "arabic": "وَلَقَدْ أَرْسَلْنَا رُسُلًا مِّن قَبْلِكَ مِنْهُم مَّن قَصَصْنَا عَلَيْكَ وَمِنْهُم مَّن لَّمْ نَقْصُصْ عَلَيْكَ",
+        "translation": "And We have already sent messengers before you. Among them are those [whose stories] We have related to you, and among them are those [whose stories] We have not related to you."
+      },
+      {
+        "ref": "2:285",
+        "arabic": "لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ",
+        "translation": "We make no distinction between any of His messengers."
+      }
+    ],
+    "sources": ["Al-Tabari", "Ibn Kathir (historical mention)"],
+    "note": "Not mentioned in Quran (secondary Tafsir report)"
+  },
+  {
+    "id": 35,
+    "slug": "jirjis",
+    "name": "Jirjis",
+    "arabic": "جرجيس",
+    "honorific": "رحمه الله",
+    "category": "hadith",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Ancient Levant / Mosul chronicles",
+    "summary": "Remembered in classical histories as a steadfast monotheist martyr under persecution.",
+    "lifeStory": "Jirjis is narrated in classical chronicles such as Tarikh al-Tabari as a devout monotheist who refused idol worship despite intense persecution.\n\nMajor Hadith scholars—including Ibn Kathir—remind learners of the authentic Hadith affirming there was no prophet between Isa (AS) and Muhammad ﷺ, so Jirjis is most accurately understood as a righteous martyr/servant rather than an authenticated prophet.",
+    "keyEvents": [
+      "Remembered in Tarikh al-Tabari for unwavering faith under tyranny",
+      "Clarified by classical critics: no prophet between Isa (AS) and Muhammad ﷺ"
+    ],
+    "lessons": [
+      "Cross-check historical accounts against authentic Hadith principles.",
+      "Steadfastness in faith remains honourable across centuries."
+    ],
+    "quranVerses": [
+      {
+        "ref": "85:8",
+        "arabic": "وَمَا نَقَمُوا مِنْهُمْ إِلَّا أَن يُؤْمِنُوا بِاللَّهِ الْعَزِيزِ الْحَمِيدِ",
+        "translation": "And they resented them not except because they believed in Allah, the Exalted in Might, the Praiseworthy."
+      },
+      {
+        "ref": "5:19",
+        "arabic": "قَدْ جَاءَكُم رَسُولُنَا يُبَيِّنُ لَكُمْ عَلَىٰ فَتْرَةٍ مِّنَ الرُّسُلِ",
+        "translation": "There has come to you Our Messenger making clear to you [the religion] after a period [of suspension] of messengers."
+      }
+    ],
+    "sources": ["Al-Tabari", "Ibn Kathir"],
+    "note": "Not mentioned in Quran"
+  },
+  {
+    "id": 36,
+    "slug": "khidr",
+    "name": "Al-Khidr",
+    "arabic": "الخضر",
+    "honorific": "عليه السلام",
+    "category": "debated",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Encountered by Prophet Musa (AS)",
+    "summary": "Blessed servant of hidden wisdom in Surah Al-Kahf; majority consider him a prophet, others a wali.",
+    "lifeStory": "Al-Khidr (AS) appears in Surah Al-Kahf (18:65–82) as a servant to whom Allah granted special mercy and hidden knowledge. Prophet Musa (AS) journeyed to learn patience and humility from him through three extraordinary events: the boat, the boy, and the orphans’ wall.\n\nBecause Al-Khidr declared “I did not do it of my own accord” (18:82), the majority of classical scholars (including Ibn Kathir, al-Nawawi, and al-Qurtubi) view him as a prophet. A minority regard him as a righteous wali (friend of Allah).",
+    "keyEvents": [
+      "Met Prophet Musa (AS) at the junction of the two seas",
+      "Guided Musa through three lessons revealing hidden divine mercy",
+      "Majority of scholars hold he was a prophet; minority hold a wali"
+    ],
+    "lessons": [
+      "Surface appearances often conceal deeper mercy from Allah.",
+      "Seeking knowledge demands patience and humble silence.",
+      "Scholarly difference on unnamed details is handled with respect."
+    ],
+    "quranVerses": [
+      {
+        "ref": "18:65",
+        "arabic": "فَوَجَدَا عَبْدًا مِّنْ عِبَادِنَا آتَيْنَاهُ رَحْمَةً مِّنْ عِندِنَا وَعَلَّمْنَاهُ مِن لَّدُنَّا عِلْمًا",
+        "translation": "And they found a servant from among Our servants to whom We had given mercy from Us and had taught him from Us a [certain] knowledge."
+      },
+      {
+        "ref": "18:82",
+        "arabic": "وَمَا فَعَلْتُهُ عَنْ أَمْرِي ذَٰلِكَ تَأْوِيلُ مَا لَمْ تَسْطِع عَّلَيْهِ صَبْرًا",
+        "translation": "And I did not do it of my own accord. That is the interpretation of that about which you could not have patience."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim", "Ibn Kathir"],
+    "note": "Prophethood debated"
+  },
+  {
+    "id": 37,
+    "slug": "luqman",
+    "name": "Luqman",
+    "arabic": "لقمان",
+    "honorific": "رحمه الله",
+    "category": "debated",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Ancient wise sage & father",
+    "quranMentions": 2,
+    "summary": "Honoured with Surah Luqman for timeless wisdom; vast majority hold him a wise servant, a minority a prophet.",
+    "lifeStory": "Surah Luqman celebrates this noble figure gifted with wisdom (hikmah) grounded in gratitude to Allah. His gentle counsel to his son—rejecting shirk, honouring parents, praying, and walking humbly—is preserved forever in the Qur’an.\n\nAlthough a very small minority in early reports wondered if he was a prophet, the overwhelming majority of classical scholars (including Ibn Kathir, al-Tabari, and al-Qurtubi) confirm he was a wise, righteous servant rather than a prophet.",
+    "keyEvents": [
+      "Blessed by Allah with wisdom rooted in gratitude (31:12)",
+      "Delivered timeless advice on faith and character to his son",
+      "Overwhelming majority regard him as a wise sage, not a prophet"
+    ],
+    "lessons": [
+      "True wisdom starts with gratitude to Allah and gentle humility.",
+      "Ordinary sincere believers can leave immortal spiritual legacies."
+    ],
+    "quranVerses": [
+      {
+        "ref": "31:12",
+        "arabic": "وَلَقَدْ آتَيْنَا لُقْمَانَ الْحِكْمَةَ أَنِ اشْكُرْ لِلَّهِ",
+        "translation": "And We had certainly given Luqman wisdom [and said], “Be grateful to Allah.”"
+      },
+      {
+        "ref": "31:13",
+        "arabic": "يَا بُنَيَّ لَا تُشْرِكْ بِاللَّهِ إِنَّ الشِّرْكَ لَظُلْمٌ عَظِيمٌ",
+        "translation": "O my son, do not associate [anything] with Allah. Indeed, association [with him] is great injustice."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir", "Al-Tabari"],
+    "note": "Prophethood debated (overwhelming majority: wise servant, not a prophet)"
+  },
+  {
+    "id": 38,
+    "slug": "dhul-qarnayn",
+    "name": "Dhul-Qarnayn",
+    "arabic": "ذو القرنين",
+    "honorific": "رحمه الله",
+    "category": "debated",
+    "era": "after-flood",
+    "featured": false,
+    "people": "Nations across East & West",
+    "quranMentions": 3,
+    "summary": "Just and empowered ruler in Surah Al-Kahf; most scholars view him as a righteous king, some a prophet.",
+    "lifeStory": "Dhul-Qarnayn is praised in Surah Al-Kahf (18:83–98) as a visionary ruler empowered across the earth who governed with fairness and built the protective iron barrier against Ya’juj and Ma’juj without demanding tribute.\n\nFinishing the monumental barrier, he gave all credit to Allah: “This is a mercy from my Lord.” Most scholars view him as a righteous, believing monarch, while a minority argued he may have been a prophet.",
+    "keyEvents": [
+      "Ruled with justice across distant horizons",
+      "Refused payment and united communities to build the protective barrier",
+      "Humbly attributed his achievement strictly to Allah’s mercy"
+    ],
+    "lessons": [
+      "Use power and resources to protect the vulnerable.",
+      "Always attribute major accomplishments to Allah’s mercy."
+    ],
+    "quranVerses": [
+      {
+        "ref": "18:98",
+        "arabic": "قَالَ هَٰذَا رَحْمَةٌ مِّن رَّبِّي",
+        "translation": "[Dhul-Qarnayn] said, “This is a mercy from my Lord.”"
+      },
+      {
+        "ref": "18:84",
+        "arabic": "إِنَّا مَكَّنَّا لَهُ فِي الْأَرْضِ وَآتَيْنَاهُ مِن كُلِّ شَيْءٍ سَبَبًا",
+        "translation": "Indeed, We established him upon the earth, and We gave him to everything a way."
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir", "Al-Tabari"],
+    "note": "Prophethood debated"
+  },
+  {
+    "id": 39,
+    "slug": "uzair",
+    "name": "Uzair",
+    "arabic": "عزير",
+    "honorific": "عليه السلام",
+    "category": "debated",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Bani Israel",
+    "quranMentions": 1,
+    "summary": "Named in Surah 9:30; scholars differed whether he was a prophet or a righteous scholar.",
+    "lifeStory": "Uzair (Ezra) is named once in the Holy Qur’an in Surah At-Tawbah (9:30) when correcting exaggerated veneration. Classical histories praise his devotion to restoring and teaching the Torah after exile.\n\nSome scholars consider him a prophet of Bani Israel (and link him to Surah 2:259), while others refrain from certainty based on a narration stating the Prophet ﷺ said he did not know whether Uzair was a prophet or not.",
+    "keyEvents": [
+      "Named in Surah At-Tawbah (9:30) defending pure monotheism",
+      "Honoured in historical accounts for preserving sacred scripture",
+      "Classical scholars respectfully withheld definitive judgment"
+    ],
+    "lessons": [
+      "Saying “Allah knows best” reflects humble scholarship.",
+      "Love for righteous servants must never turn into divine exaggeration."
+    ],
+    "quranVerses": [
+      {
+        "ref": "9:30",
+        "arabic": "وَقَالَتِ الْيَهُودُ عُزَيْرٌ ابْنُ اللَّهِ",
+        "translation": "The Jews say, “Ezra is the son of Allah.” ... How are they deluded!"
+      },
+      {
+        "ref": "2:259",
+        "arabic": "قَالَ أَنَّىٰ يُحْيِي هَٰذِهِ اللَّهُ بَعْدَ مَوْتِهَا",
+        "translation": "He said, “How will Allah bring this to life after its death?”"
+      }
+    ],
+    "sources": ["Quran", "Sunan Abi Dawud", "Ibn Kathir"],
+    "note": "Prophethood debated"
+  },
+  {
+    "id": 40,
+    "slug": "tubba",
+    "name": "Tubba'",
+    "arabic": "تبع",
+    "honorific": "رحمه الله",
+    "category": "debated",
+    "era": "after-flood",
+    "featured": false,
+    "people": "People of Tubba' (Himyar, Yemen)",
+    "quranMentions": 2,
+    "summary": "Believing king of Yemen cited in Surah 44:37; Prophet ﷺ cautioned not to speak ill of him.",
+    "lifeStory": "The People of Tubba' are mentioned twice in the Qur’an (44:37, 50:14) as a cautionary reminder against rejecting truth. Classical historians identify Tubba' as a royal title among Himyarite rulers of ancient Yemen, one of whom embraced monotheism.\n\nIn authentic Hadith narrations, Prophet Muhammad ﷺ forbade cursing Tubba', noting he had submitted—while humbly refraining from declaring definitively whether he was a prophet.",
+    "keyEvents": [
+      "Referenced in Surah Ad-Dukhan (44:37) and Surah Qaf (50:14)",
+      "Prophet Muhammad ﷺ forbade speaking ill of him"
+    ],
+    "lessons": [
+      "Show restraint when revelation does not specify every detail.",
+      "True royalty rests in humble submission to Allah."
+    ],
+    "quranVerses": [
+      {
+        "ref": "44:37",
+        "arabic": "أَهُمْ خَيْرٌ أَمْ قَوْمُ تُبَّعٍ وَالَّذِينَ مِن قَبْلِهِمْ",
+        "translation": "Are they better or the people of Tubba‘ and those before them?"
+      },
+      {
+        "ref": "50:14",
+        "arabic": "وَأَصْحَابُ الْأَيْكَةِ وَقَوْمُ تُبَّعٍ كُلٌّ كَذَّبَ الرُّسُلَ",
+        "translation": "And the companions of the thicket and the people of Tubba‘—all denied the messengers."
+      }
+    ],
+    "sources": ["Quran", "Musnad Ahmad", "Ibn Kathir"],
+    "note": "Prophethood debated"
+  },
+  {
+    "id": 41,
+    "slug": "maryam",
+    "name": "Maryam",
+    "arabic": "مريم",
+    "honorific": "عليها السلام",
+    "category": "not-prophet",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Mother of Prophet Isa (AS)",
+    "quranMentions": 34,
+    "summary": "Only woman named in the Qur’an, chosen above all women—mainstream consensus honours her as a Siddiqah, not a prophet.",
+    "lifeStory": "Maryam bint Imran (AS) is the only woman named explicitly in the Holy Qur’an—mentioned 34 times with an entire chapter (Surah Maryam) named after her. Raised in purity under Prophet Zakariya (AS), she endured miraculous motherhood with breathtaking courage and trust.\n\nMainstream Sunni scholarship holds that prophets were exclusively men and celebrates Maryam specifically with the Qur’anic title Siddiqah (deeply truthful righteous woman, 5:75)—not a prophetess (though a notable minority like Ibn Hazm held otherwise).",
+    "keyEvents": [
+      "Raised in devotion inside the sanctuary of Bayt al-Maqdis",
+      "Miraculously bore Prophet Isa (AS) with absolute chastity and courage",
+      "Honoured as Siddiqah (truthful believer) in Surah Al-Ma'idah 5:75"
+    ],
+    "lessons": [
+      "Private sincerity prepares the heart for unmatched honour.",
+      "Allah defends the pure even against harsh slander."
+    ],
+    "quranVerses": [
+      {
+        "ref": "3:42",
+        "arabic": "يَا مَرْيَمُ إِنَّ اللَّهَ اصْطَفَاكِ وَطَهَّرَكِ وَاصْطَفَاكِ عَلَىٰ نِسَاءِ الْعَالَمِينَ",
+        "translation": "O Mary, indeed Allah has chosen you and purified you and chosen you above the women of the worlds."
+      },
+      {
+        "ref": "5:75",
+        "arabic": "وَأُمُّهُ صِدِّيقَةٌ",
+        "translation": "And his mother was a supporter of truth."
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Sahih Muslim", "Ibn Kathir"],
+    "note": "Not a prophet (Siddiqah — minority debated)"
+  },
+  {
+    "id": 42,
+    "slug": "asif",
+    "name": "Asif ibn Barkhiya",
+    "arabic": "آصف بن برخيا",
+    "honorific": "رحمه الله",
+    "category": "not-prophet",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Court of Prophet Sulaiman (AS)",
+    "summary": "Righteous scholar in Sulaiman’s court associated with bringing Queen Bilqis’s throne—not a prophet.",
+    "lifeStory": "In Surah An-Naml (27:40), “one who had knowledge from the Scripture” offered to bring the throne of Sheba before Prophet Sulaiman (AS) in the blink of an eye. Classical Tafsir identifies him as Asif ibn Barkhiya, a deeply pious scholar and minister of Sulaiman’s court.\n\nHe is clearly NOT a prophet—rather an inspiring example of sincere scholarship, humility, and Allah granting extraordinary aid (karamah) to righteous servants.",
+    "keyEvents": [
+      "Served faithfully in the court of Prophet Sulaiman (AS)",
+      "Associated in Tafsir with bringing Sheba’s throne in an instant (27:40)"
+    ],
+    "lessons": [
+      "Sincere knowledge dedicated to Allah unlocks extraordinary blessings.",
+      "Always clarify between prophets and righteous scholars."
+    ],
+    "quranVerses": [
+      {
+        "ref": "27:40",
+        "arabic": "قَالَ الَّذِي عِندَهُ عِلْمٌ مِّنَ الْكِتَابِ أَنَا آتِيكَ بِهِ قَبْلَ أَن يَرْتَدَّ إِلَيْكَ طَرْفُكَ",
+        "translation": "Said one who had knowledge from the Scripture, “I will bring it to you before your glance returns to you.”"
+      }
+    ],
+    "sources": ["Quran (unnamed allusion)", "Ibn Kathir", "Al-Tabari"],
+    "note": "Not a prophet"
+  },
+  {
+    "id": 43,
+    "slug": "habib",
+    "name": "Habib al-Najjar",
+    "arabic": "حبيب النجار",
+    "honorific": "رحمه الله",
+    "category": "not-prophet",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "City in Surah Ya-Sin (36:20)",
+    "summary": "Heroic ordinary believer from Surah Ya-Sin who defended the messengers—not a prophet.",
+    "lifeStory": "Surah Ya-Sin (36:20–27) honours a humble man who ran from the far end of the city urging his neighbours to follow the messengers who sought no reward. Classical Tafsir identifies him as Habib al-Najjar.\n\nWhen slain by the crowd, Allah welcomed him into Paradise—and his first loving thought was wishing his mistaken people knew of Allah’s forgiveness. He is clearly NOT a prophet, but an unforgettable martyr and lay believer.",
+    "keyEvents": [
+      "Ran forward to defend the messengers publicly (36:20)",
+      "Entered Paradise wishing mercy even for his killers (36:26–27)"
+    ],
+    "lessons": [
+      "One ordinary believer speaking truth leaves an immortal legacy.",
+      "Wish guidance and mercy even for those who harm you."
+    ],
+    "quranVerses": [
+      {
+        "ref": "36:20–21",
+        "arabic": "وَجَاءَ مِنْ أَقْصَى الْمَدِينَةِ رَجُلٌ يَسْعَىٰ قَالَ يَا قَوْمِ اتَّبِعُوا الْمُرْسَلِينَ",
+        "translation": "And there came from the farthest end of the city a man, running. He said, “O my people, follow the messengers.”"
+      },
+      {
+        "ref": "36:26–27",
+        "arabic": "قَالَ يَا لَيْتَ قَوْمِي يَعْلَمُونَ ۝ بِمَا غَفَرَ لِي رَبِّي وَجَعَلَنِي مِنَ الْمُكْرَمِينَ",
+        "translation": "He said, “I wish my people could know of how my Lord has forgiven me and placed me among the honored.”"
+      }
+    ],
+    "sources": ["Quran (unnamed allusion)", "Ibn Kathir", "Al-Tabari"],
+    "note": "Not a prophet"
+  },
+  {
+    "id": 44,
+    "slug": "bilqis",
+    "name": "Bilqis",
+    "arabic": "بلقيس",
+    "honorific": "رحمها الله",
+    "category": "not-prophet",
+    "era": "bani-israel",
+    "featured": false,
+    "people": "Queen of Sheba (Saba')",
+    "summary": "Wise Queen of Sheba who embraced pure monotheism through Prophet Sulaiman (AS)—not a prophet.",
+    "lifeStory": "Known in classical Tafsir as Bilqis, the Queen of Sheba appears prominently in Surah An-Naml (27:23–44). Unlike arrogant tyrants, she ruled wisely through consultation (shura) and refused impulsive conflict.\n\nWhen invited by Prophet Sulaiman (AS) away from sun worship, she examined the truth with openness and humility—declaring: “My Lord, indeed I have wronged myself, and I submit with Solomon to Allah, Lord of the worlds.” She is clearly NOT a prophet, but an inspiring believing monarch.",
+    "keyEvents": [
+      "Consulted her council thoughtfully rather than rushing to war",
+      "Recognized truth inside Prophet Sulaiman’s court",
+      "Embraced pure monotheism sincerely (27:44)"
+    ],
+    "lessons": [
+      "Wise leadership values consultation and humility over ego.",
+      "Honest inquiry leads straight to truth."
+    ],
+    "quranVerses": [
+      {
+        "ref": "27:44",
+        "arabic": "قَالَتْ رَبِّ إِنِّي ظَلَمْتُ نَفْسِي وَأَسْلَمْتُ مَعَ سُلَيْمَانَ لِلَّهِ رَبِّ الْعَالَمِينَ",
+        "translation": "She said, “My Lord, indeed I have wronged myself, and I submit with Solomon to Allah, Lord of the worlds.”"
+      }
+    ],
+    "sources": ["Quran", "Ibn Kathir", "Al-Tabari"],
+    "note": "Not a prophet"
+  },
+  {
+    "id": 45,
+    "slug": "azar",
+    "name": "Azar",
+    "arabic": "آزر",
+    "honorific": "",
+    "category": "not-prophet",
+    "era": "after-flood",
+    "featured": false,
+    "people": "Father/guardian of Ibrahim (AS)",
+    "quranMentions": 1,
+    "summary": "Father/guardian of Prophet Ibrahim (AS) mentioned in Surah 6:74—clearly not a prophet or believer.",
+    "lifeStory": "Azar is named once in the Holy Qur’an in Surah Al-An'am (6:74) in the tender yet firm conversation where young Prophet Ibrahim (AS) urged him: “Do you take idols as deities? Indeed, I see you and your people to be in manifest error.”\n\nClarifying Azar here is important because his name appears directly beside Ibrahim’s—yet he was neither a prophet nor a believer, demonstrating that salvation in Islam rests solely on personal faith, never lineage.",
+    "keyEvents": [
+      "Addressed tenderly yet firmly by Prophet Ibrahim (AS) in Surah 6:74",
+      "Refused Ibrahim’s call and threatened expulsion from home"
+    ],
+    "lessons": [
+      "Respect toward elders remains paired with loyalty to pure monotheism.",
+      "Family ties never replace personal faith and sincerity."
+    ],
+    "quranVerses": [
+      {
+        "ref": "6:74",
+        "arabic": "وَإِذْ قَالَ إِبْرَاهِيمُ لِأَبِيهِ آزَرَ أَتَتَّخِذُ أَصْنَامًا آلِهَةً",
+        "translation": "And [mention] when Abraham said to his father Azar, “Do you take idols as deities?”"
+      },
+      {
+        "ref": "19:42",
+        "arabic": "يَا أَبَتِ لِمَ تَعْبُدُ مَا لَا يَسْمَعُ وَلَا يُبْصِرُ",
+        "translation": "O my father, why do you worship that which does not hear and does not see?"
+      }
+    ],
+    "sources": ["Quran", "Sahih Bukhari", "Ibn Kathir"],
+    "note": "Not a prophet"
+  }
+]
