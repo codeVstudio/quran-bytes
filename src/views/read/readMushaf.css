@@ -2,69 +2,8 @@
    Quran Bytes — Digital Multi-Riwayah Mushaf Reader (Strictly Scoped to /read)
    ========================================================================== */
 
-@font-face {
-  font-family: 'QuranBytesIndoPak';
-  src: url('https://cdn.jsdelivr.net/gh/quran8vs/IndoPak@main/fonts/1.woff2') format('woff2'),
-    url('https://cdn.jsdelivr.net/gh/quran8vs/IndoPak@main/fonts/1.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'QuranBytesWarsh';
-  src: url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/warsh/font/warsh.10.woff2')
-    format('woff2'),
-    url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/warsh/font/warsh.10.ttf')
-      format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'QuranBytesQalun';
-  src: url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/qaloon/font/qaloon.10.woff2')
-    format('woff2'),
-    url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/qaloon/font/qaloon.10.ttf')
-      format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'QuranBytesDoori';
-  src: url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/doori/font/doori.9.woff2')
-    format('woff2'),
-    url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/doori/font/doori.9.ttf')
-      format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'QuranBytesShouba';
-  src: url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/shouba/font/shouba.8.woff2')
-    format('woff2'),
-    url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/shouba/font/shouba.8.ttf')
-      format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'QuranBytesSusi';
-  src: url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/soosi/font/soosi.9.woff2')
-    format('woff2'),
-    url('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/soosi/font/soosi.9.ttf')
-      format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* Riwayah @font-face declarations are loaded dynamically via loadTypesetFont()
+   using VITE_MEDIA_BASE_URL (default `/media`) with automatic CDN fallback. */
 
 .mushaf-reader-shell.subpage-shell {
   padding-top: clamp(94px, 11vh, 106px);
@@ -1798,34 +1737,42 @@
   box-shadow: 0 0 0 2px rgba(166, 126, 45, 0.28);
 }
 
-/* Zero-reflow optical bolding for the currently recited word inside typeset Mushafs */
+/* Zero-reflow gentle pop-up for the currently recited word inside typeset Mushafs */
 .mushaf-typeset-word {
+  display: inline-block;
+  position: relative;
   border-radius: 4px;
-  transition: background-color 0.1s ease, color 0.1s ease, text-shadow 0.1s ease;
+  transform-origin: center bottom;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.14s ease;
 }
 
 .mushaf-typeset-word.is-active-word {
-  color: #0b2f23;
-  background: rgba(196, 154, 58, 0.36);
-  box-shadow: 0 0 0 1px rgba(166, 126, 45, 0.44);
-  text-shadow:
-    0.55px 0 0 rgba(11, 47, 35, 0.92),
-    -0.55px 0 0 rgba(11, 47, 35, 0.92),
-    0 0.25px 0 rgba(11, 47, 35, 0.55);
+  z-index: 3;
+  transform: translateY(-2px) scale(1.1);
+  text-shadow: 0 2px 4px rgba(13, 20, 17, 0.2);
 }
 
-/* Companion translation panel word-by-word bolding */
+/* Companion translation panel active word pop-up */
 .mushaf-ayah-word {
+  display: inline-block;
+  position: relative;
   border-radius: 4px;
-  transition: background-color 0.1s ease, color 0.1s ease, text-shadow 0.1s ease;
+  transform-origin: center bottom;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.14s ease;
 }
 
 .mushaf-ayah-word.is-active-word {
-  font-weight: 700;
-  color: var(--green);
-  background: rgba(196, 154, 58, 0.28);
-  padding-inline: 2px;
-  text-shadow: 0.3px 0 0 rgba(15, 61, 46, 0.65), -0.3px 0 0 rgba(15, 61, 46, 0.65);
+  z-index: 3;
+  transform: translateY(-2px) scale(1.09);
+  text-shadow: 0 2px 4px rgba(13, 20, 17, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mushaf-typeset-word,
+  .mushaf-ayah-word,
+  .mushaf-qcf-word {
+    transition: none;
+  }
 }
 
 /* King Fahd Complex QCF v2 15-line Madinah Mushaf with inline word-by-word bolding */
@@ -1882,11 +1829,16 @@
 
 .mushaf-qcf-word {
   display: inline-block;
+  position: relative;
   border-radius: 4px;
   padding: 0 0.02em;
   line-height: 1.38;
   color: #0b0a08;
-  transition: background-color 0.09s ease, color 0.09s ease, text-shadow 0.09s ease;
+  transform-origin: center bottom;
+  transition:
+    background-color 0.09s ease,
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.14s ease;
 }
 
 .mushaf-qcf-word.is-clickable {
@@ -1904,18 +1856,13 @@
 
 .mushaf-qcf-word.is-active-word,
 .mushaf-qcf-word.is-clickable.is-active-word:hover {
-  color: #0b2f23;
-  background: rgba(196, 154, 58, 0.36);
-  box-shadow: 0 0 0 1px rgba(166, 126, 45, 0.44);
-  text-shadow:
-    0.6px 0 0 rgba(11, 47, 35, 0.94),
-    -0.6px 0 0 rgba(11, 47, 35, 0.94),
-    0 0.28px 0 rgba(11, 47, 35, 0.6);
+  z-index: 3;
+  transform: translateY(-2px) scale(1.1);
+  text-shadow: 0 2px 4px rgba(13, 20, 17, 0.2);
 }
 
 .mushaf-qcf-word.is-ayah-end.is-active-word {
-  background: rgba(196, 154, 58, 0.2);
-  box-shadow: none;
+  transform: none;
   text-shadow: none;
 }
 

@@ -1,3 +1,4 @@
+import { VERSE_AUDIO_BASE_URL } from '@/configs/media.config'
 import type { MushafEditionId } from '@/views/read/mushafEditions'
 
 export type AudioReciterSource = 'quran-com' | 'mp3quran'
@@ -86,7 +87,7 @@ export interface AudioReciter {
 }
 
 const QURAN_COM_BASE = 'https://api.quran.com/api/v4'
-const VERSE_AUDIO_BASE = 'https://verses.quran.foundation/'
+const VERSE_AUDIO_BASE = VERSE_AUDIO_BASE_URL
 const MP3QURAN_BASE = 'https://www.mp3quran.net/api/v3'
 const DEFAULT_TIMEOUT_MS = 12000
 const STORAGE_PREFIX = 'qb_audio_api_v1:'
@@ -653,6 +654,61 @@ export interface MergedRecitersResult {
   primaryAvailable: boolean
   fallbackAvailable: boolean
   usedFallbackOnly: boolean
+}
+
+/**
+ * Fast primary-only reciter list (Quran.com v4 only — avoids waiting on the
+ * 247-reciter MP3Quran directory before starting first playback).
+ */
+export async function fetchPrimaryReciters(): Promise<AudioReciter[]> {
+  const [chapterRes, ayahRes] = await Promise.allSettled([
+    fetchChapterReciters(),
+    fetchAyahRecitations(),
+  ])
+  const chapterReciters = chapterRes.status === 'fulfilled' ? chapterRes.value : []
+  const ayahRecitations = ayahRes.status === 'fulfilled' ? ayahRes.value : []
+  if (chapterReciters.length === 0) return []
+
+  const list: AudioReciter[] = []
+  const seenKeys = new Set<string>()
+  for (const raw of chapterReciters) {
+    if (/streaming/i.test(raw.name)) continue
+    const displayName = raw.translated_name?.name?.trim() || raw.name.trim()
+    const style = extractStyleLabel(raw.style)
+    const riwayahRaw = raw.qirat?.name || 'Hafs'
+    const { key: riwayahKey, label: riwayahLabel } = detectRiwayah(riwayahRaw)
+    const dedupeKey = `${getCoreIdentityTokens(raw.name)}|${style.toLowerCase()}|${riwayahKey ?? 'hafs'}`
+    if (seenKeys.has(dedupeKey)) continue
+    seenKeys.add(dedupeKey)
+
+    const ayahRecitationId = matchAyahRecitationId(raw.name, style, ayahRecitations)
+    list.push({
+      uid: `qc:${raw.id}`,
+      source: 'quran-com',
+      id: raw.id,
+      ayahRecitationId,
+      name: displayName,
+      arabicName: raw.arabic_name ?? undefined,
+      style,
+      riwayahLabel,
+      riwayahKey: riwayahKey ?? 'hafs',
+      category: categorizeImam(displayName, raw.arabic_name ?? undefined),
+      supportsAyahByAyah: ayahRecitationId !== null,
+    })
+  }
+
+  const categoryRank: Record<Exclude<ReciterCategory, 'all'>, number> = {
+    haram: 0,
+    nabawi: 1,
+    other: 2,
+  }
+  list.sort((a, b) => {
+    if (categoryRank[a.category] !== categoryRank[b.category]) {
+      return categoryRank[a.category] - categoryRank[b.category]
+    }
+    return a.name.localeCompare(b.name)
+  })
+  return list
 }
 
 /**

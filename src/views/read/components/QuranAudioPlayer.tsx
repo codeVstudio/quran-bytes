@@ -5,6 +5,7 @@ import {
   fetchChapterAudioFiles,
   fetchChapterVersePages,
   fetchMergedReciters,
+  fetchPrimaryReciters,
   findMp3QuranFallbackUrl,
   type AudioReciter,
   type AyahAudioFile,
@@ -87,6 +88,7 @@ export function QuranAudioPlayer({
   const bismillahUrlRef = useRef<string | null>(null)
   const lastWordKeyRef = useRef<string>('')
 
+  const mergedLoadedRef = useRef(false)
   const [reciters, setReciters] = useState<AudioReciter[]>([])
   const [recitersLoading, setRecitersLoading] = useState(false)
   const [recitersError, setRecitersError] = useState<string | null>(null)
@@ -119,21 +121,24 @@ export function QuranAudioPlayer({
   const surahMeta = useMemo(() => getSurahByNumber(surahNumber), [surahNumber])
   const currentAyah = mode === 'ayah' ? ayahFiles[currentAyahIndex] ?? null : null
 
-  const loadReciters = useCallback(async () => {
+  const pickDefaultReciter = (list: AudioReciter[], prev: AudioReciter | null): AudioReciter | null => {
+    if (prev && list.some((r) => r.uid === prev.uid)) {
+      return list.find((r) => r.uid === prev.uid) ?? prev
+    }
+    const alafasy = list.find((r) => r.source === 'quran-com' && /afasy/i.test(r.name))
+    const firstPrimary = list.find((r) => r.source === 'quran-com')
+    return alafasy ?? firstPrimary ?? list[0] ?? null
+  }
+
+  const loadFullReciters = useCallback(async () => {
+    if (mergedLoadedRef.current) return
     setRecitersLoading(true)
     setRecitersError(null)
     try {
       const result = await fetchMergedReciters()
+      mergedLoadedRef.current = true
       setReciters(result.reciters)
-      setSelectedReciter((prev) => {
-        if (prev && result.reciters.some((r) => r.uid === prev.uid)) return prev
-        // Default to Mishari Alafasy (primary) if present, else first primary reciter, else first available
-        const alafasy = result.reciters.find(
-          (r) => r.source === 'quran-com' && /afasy/i.test(r.name),
-        )
-        const firstPrimary = result.reciters.find((r) => r.source === 'quran-com')
-        return alafasy ?? firstPrimary ?? result.reciters[0] ?? null
-      })
+      setSelectedReciter((prev) => pickDefaultReciter(result.reciters, prev))
     } catch (err) {
       setRecitersError(
         err instanceof Error ? err.message : 'Unable to load reciters right now.',
@@ -142,6 +147,31 @@ export function QuranAudioPlayer({
       setRecitersLoading(false)
     }
   }, [])
+
+  const loadReciters = useCallback(async () => {
+    setRecitersLoading(true)
+    setRecitersError(null)
+    try {
+      // Load lightweight primary directory first for instant playback; fall back immediately if empty
+      const primary = await fetchPrimaryReciters()
+      if (primary.length > 0) {
+        setReciters(primary)
+        setSelectedReciter((prev) => pickDefaultReciter(primary, prev))
+        setRecitersLoading(false)
+        return
+      }
+      await loadFullReciters()
+    } catch {
+      await loadFullReciters()
+    }
+  }, [loadFullReciters])
+
+  // Lazily fetch full merged directory (incl. MP3Quran) only when user opens the reciter picker
+  useEffect(() => {
+    if (pickerOpen && !mergedLoadedRef.current) {
+      void loadFullReciters()
+    }
+  }, [loadFullReciters, pickerOpen])
 
   // Fetch merged reciter directory when player opens for the first time
   useEffect(() => {
@@ -949,7 +979,7 @@ export function QuranAudioPlayer({
             }
             pendingAutoPlayRef.current = true
           }}
-          onRetry={() => void loadReciters()}
+          onRetry={() => void loadFullReciters()}
           onClose={() => setPickerOpen(false)}
         />
       )}

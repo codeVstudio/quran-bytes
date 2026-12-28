@@ -18,6 +18,18 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-redux': ['@reduxjs/toolkit', 'react-redux', 'redux-persist'],
+            'vendor-motion': ['gsap', 'framer-motion'],
+            'vendor-i18n': ['i18next', 'react-i18next'],
+            'vendor-http': ['axios', 'dayjs'],
+            'vendor-forms': ['formik', 'yup'],
+          },
+        },
+      },
     },
     server: {
       host: '0.0.0.0',

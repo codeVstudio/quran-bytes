@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import { TRANSLATION_EDITIONS } from '@/data/quranFallback'
@@ -815,19 +815,20 @@ export function ReadQuranView() {
                               <p className="arabic ayah-arabic-text" lang="ar" dir="rtl">
                                 {isPlaying && activeWordHighlight?.verseKey === verse.verseKey
                                   ? tokenizeArabicWords(verse.arabic).map((tok, i) => (
-                                      <span
-                                        key={`${verse.verseKey}-tw-${i}`}
-                                        className={cn(
-                                          'mushaf-ayah-word',
-                                          isWordInHighlight(
-                                            tok.wordIdx,
-                                            activeWordHighlight,
-                                            verse.verseKey,
-                                          ) && 'is-active-word',
-                                        )}
-                                      >
-                                        {tok.text}{' '}
-                                      </span>
+                                      <Fragment key={`${verse.verseKey}-tw-${i}`}>
+                                        <span
+                                          className={cn(
+                                            'mushaf-ayah-word',
+                                            isWordInHighlight(
+                                              tok.wordIdx,
+                                              activeWordHighlight,
+                                              verse.verseKey,
+                                            ) && 'is-active-word',
+                                          )}
+                                        >
+                                          {tok.text}
+                                        </span>{' '}
+                                      </Fragment>
                                     ))
                                   : verse.arabic}
                               </p>

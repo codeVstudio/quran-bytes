@@ -1,3 +1,4 @@
+import { mediaUrl } from '@/configs/media.config'
 import { clampMushafPage } from './mushafCatalog'
 
 export type MushafEditionId =
@@ -66,6 +67,8 @@ export interface MushafEdition {
   svgLineMeta?: MushafSvgLineMeta
 }
 
+const LOCAL_SVG_BASE = mediaUrl('legacy-pages/svg')
+const LOCAL_PNG_BASE = mediaUrl('legacy-pages/png/width_1260')
 const QURAN_WS_SVG_BASE = 'https://cdn.quran.ws/svg/pages/v1.1.1'
 const QURAN_WS_RAW_BASE = 'https://raw.githubusercontent.com/quran-ws/quran-svg/main/mushafs'
 
@@ -76,6 +79,7 @@ function padPage(page: number): string {
 function getQuranWsSvgUrls(cdnFolder: string, repoFolder: string, page: number): string[] {
   const pad = padPage(page)
   return [
+    `${LOCAL_SVG_BASE}/${cdnFolder}/${pad}.svg`,
     `${QURAN_WS_SVG_BASE}/${cdnFolder}/${pad}.svg`,
     `${QURAN_WS_RAW_BASE}/${repoFolder}/svg/${pad}.svg`,
   ]
@@ -120,6 +124,7 @@ export const MUSHAF_EDITIONS: readonly MushafEdition[] = [
       const pad = padPage(page)
       return [
         ...getQuranWsSvgUrls('hafs-kfqc', 'hafs/kfqc', page),
+        `${LOCAL_PNG_BASE}/page${pad}.png`,
         `https://files.quran.app/hafs/madani/width_1260/page${pad}.png`,
       ]
     },

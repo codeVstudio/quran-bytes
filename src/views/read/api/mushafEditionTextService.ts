@@ -1,3 +1,4 @@
+import { mediaUrl } from '@/configs/media.config'
 import { clampMushafPage, getSurahByNumber } from '../mushafCatalog'
 import type { MushafTypesetVariant } from '../mushafEditions'
 
@@ -42,47 +43,108 @@ interface HafsMapRow {
   page: number
 }
 
+interface EditionFontSource {
+  url: string
+  format: 'woff2' | 'truetype'
+}
+
 interface EditionDatasetConfig {
+  localUrl: string
   dataUrl: string
   fontFamily: string
+  fontSources: readonly EditionFontSource[]
   showBismillahForSurah1: boolean
 }
 
+const LOCAL_DATA_BASE = mediaUrl('data')
 const KFGQPC_BASE = 'https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main'
 const INDOPAK_TEXT_URL = 'https://cdn.jsdelivr.net/gh/quran8vs/IndoPak@main/data/db_font1.json'
 const HAFS_PAGE_MAP_URL = `${KFGQPC_BASE}/hafs/data/hafsData_v18.json`
 
+function buildFontSources(
+  localBase: string,
+  cdnBase: string,
+): readonly EditionFontSource[] {
+  return [
+    { url: mediaUrl(`fonts/${localBase}.woff2`), format: 'woff2' },
+    { url: mediaUrl(`fonts/${localBase}.ttf`), format: 'truetype' },
+    { url: `${cdnBase}.woff2`, format: 'woff2' },
+    { url: `${cdnBase}.ttf`, format: 'truetype' },
+  ]
+}
+
 export const TYPESET_EDITION_CONFIG: Record<MushafTypesetVariant, EditionDatasetConfig> = {
   indopak: {
+    localUrl: `${LOCAL_DATA_BASE}/indopak/db_font1.json`,
     dataUrl: INDOPAK_TEXT_URL,
     fontFamily: 'QuranBytesIndoPak',
+    fontSources: buildFontSources('indopak/1', 'https://cdn.jsdelivr.net/gh/quran8vs/IndoPak@main/fonts/1'),
     showBismillahForSurah1: false,
   },
   warsh: {
+    localUrl: `${LOCAL_DATA_BASE}/warsh/warshData_v10.json`,
     dataUrl: `${KFGQPC_BASE}/warsh/data/warshData_v10.json`,
     fontFamily: 'QuranBytesWarsh',
+    fontSources: buildFontSources('warsh/warsh.10', `${KFGQPC_BASE}/warsh/font/warsh.10`),
     showBismillahForSurah1: true,
   },
   qaloon: {
+    localUrl: `${LOCAL_DATA_BASE}/qaloon/QaloonData_v10.json`,
     dataUrl: `${KFGQPC_BASE}/qaloon/data/QaloonData_v10.json`,
     fontFamily: 'QuranBytesQalun',
+    fontSources: buildFontSources('qaloon/qaloon.10', `${KFGQPC_BASE}/qaloon/font/qaloon.10`),
     showBismillahForSurah1: true,
   },
   doori: {
+    localUrl: `${LOCAL_DATA_BASE}/doori/DooriData_v09.json`,
     dataUrl: `${KFGQPC_BASE}/doori/data/DooriData_v09.json`,
     fontFamily: 'QuranBytesDoori',
+    fontSources: buildFontSources('doori/doori.9', `${KFGQPC_BASE}/doori/font/doori.9`),
     showBismillahForSurah1: true,
   },
   shouba: {
+    localUrl: `${LOCAL_DATA_BASE}/shouba/ShoubaData08.json`,
     dataUrl: `${KFGQPC_BASE}/shouba/data/ShoubaData08.json`,
     fontFamily: 'QuranBytesShouba',
+    fontSources: buildFontSources('shouba/shouba.8', `${KFGQPC_BASE}/shouba/font/shouba.8`),
     showBismillahForSurah1: false,
   },
   soosi: {
+    localUrl: `${LOCAL_DATA_BASE}/soosi/SoosiData09.json`,
     dataUrl: `${KFGQPC_BASE}/soosi/data/SoosiData09.json`,
     fontFamily: 'QuranBytesSusi',
+    fontSources: buildFontSources('soosi/soosi.9', `${KFGQPC_BASE}/soosi/font/soosi.9`),
     showBismillahForSurah1: true,
   },
+}
+
+const fontLoadPromises = new Map<MushafTypesetVariant, Promise<void>>()
+
+export function loadTypesetFont(variant: MushafTypesetVariant): Promise<void> {
+  const existing = fontLoadPromises.get(variant)
+  if (existing) return existing
+
+  const cfg = TYPESET_EDITION_CONFIG[variant]
+  const promise = (async () => {
+    if (typeof document === 'undefined' || typeof FontFace === 'undefined') return
+    for (const src of cfg.fontSources) {
+      try {
+        const face = new FontFace(cfg.fontFamily, `url("${src.url}") format("${src.format}")`, {
+          display: 'swap',
+        })
+        const loaded = await face.load()
+        document.fonts.add(loaded)
+        return
+      } catch {
+        // Try next source (woff2 -> ttf -> CDN fallback)
+      }
+    }
+  })().catch(() => {
+    fontLoadPromises.delete(variant)
+  })
+
+  fontLoadPromises.set(variant, promise)
+  return promise
 }
 
 const indexedPagesPromise = new Map<MushafTypesetVariant, Promise<Map<number, TypesetPageData>>>()
@@ -131,9 +193,26 @@ async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 22000): Promise<
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`)
     }
+    // Guard against SPA HTML fallback returning 200 text/html for missing local files
+    const contentType = res.headers.get('content-type') || ''
+    if (contentType.includes('text/html')) {
+      throw new Error('Unexpected HTML response')
+    }
     return (await res.json()) as T
   } finally {
     window.clearTimeout(timer)
+  }
+}
+
+async function fetchJsonWithFallback<T>(
+  localUrl: string,
+  cdnUrl: string,
+  timeoutMs = 22000,
+): Promise<T> {
+  try {
+    return await fetchJsonWithTimeout<T>(localUrl, 10000)
+  } catch {
+    return fetchJsonWithTimeout<T>(cdnUrl, timeoutMs)
   }
 }
 
@@ -158,8 +237,14 @@ function loadIndopakIndex(): Promise<Map<number, TypesetPageData>> {
   if (existing) return existing
 
   const promise = Promise.all([
-    fetchJsonWithTimeout<Record<string, string>>(INDOPAK_TEXT_URL),
-    fetchJsonWithTimeout<HafsMapRow[]>(HAFS_PAGE_MAP_URL),
+    fetchJsonWithFallback<Record<string, string>>(
+      TYPESET_EDITION_CONFIG.indopak.localUrl,
+      INDOPAK_TEXT_URL,
+    ),
+    fetchJsonWithFallback<HafsMapRow[]>(
+      `${LOCAL_DATA_BASE}/hafs/hafsData_v18.json`,
+      HAFS_PAGE_MAP_URL,
+    ),
   ])
     .then(([textMap, hafsRows]) => {
       const byPage = new Map<number, TypesetAyah[]>()
@@ -196,7 +281,7 @@ function loadKfgqpcIndex(variant: Exclude<MushafTypesetVariant, 'indopak'>): Pro
   if (existing) return existing
 
   const config = TYPESET_EDITION_CONFIG[variant]
-  const promise = fetchJsonWithTimeout<KfgqpcRawRow[]>(config.dataUrl)
+  const promise = fetchJsonWithFallback<KfgqpcRawRow[]>(config.localUrl, config.dataUrl)
     .then((rows) => {
       const byPage = new Map<number, TypesetAyah[]>()
       for (const row of rows) {

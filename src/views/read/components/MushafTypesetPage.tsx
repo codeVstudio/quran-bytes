@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/utils/classNames'
 import { getPrimarySurahForPage } from '../mushafCatalog'
 import type { MushafTypesetVariant } from '../mushafEditions'
 import {
   fetchTypesetMushafPage,
-  TYPESET_EDITION_CONFIG,
+  loadTypesetFont,
   type TypesetPageData,
 } from '../api/mushafEditionTextService'
 import {
@@ -444,11 +444,10 @@ export function MushafTypesetPage({
     setFailed(false)
     setSeparators({ vbH: 0, ys: [] })
 
-    // Load the matched Mushaf font (plus Amiri for banners/Bismillah) alongside the dataset
-    const cfg = TYPESET_EDITION_CONFIG[variant]
+    // Load the matched Mushaf font (from VITE_MEDIA_BASE_URL with CDN fallback) plus Amiri
     if (typeof document !== 'undefined' && 'fonts' in document) {
       Promise.allSettled([
-        document.fonts.load(`24px "${cfg.fontFamily}"`),
+        loadTypesetFont(variant),
         document.fonts.load('24px "Amiri"'),
       ]).then(() => {
         if (active) setFontTick((t) => t + 1)
@@ -718,15 +717,16 @@ export function MushafTypesetPage({
                             ? tok.wordIdx !== null && Boolean(mappedActiveWords?.has(`${ayah.key}:${tok.wordIdx}`))
                             : isWordInHighlight(tok.wordIdx, activeWordHighlight, ayah.key)
                           return (
-                            <span
-                              key={`${ayah.key}-w-${i}`}
-                              className={cn(
-                                'mushaf-typeset-word',
-                                isActiveWord && 'is-active-word',
-                              )}
-                            >
-                              {tok.text}{' '}
-                            </span>
+                            <Fragment key={`${ayah.key}-w-${i}`}>
+                              <span
+                                className={cn(
+                                  'mushaf-typeset-word',
+                                  isActiveWord && 'is-active-word',
+                                )}
+                              >
+                                {tok.text}
+                              </span>{' '}
+                            </Fragment>
                           )
                         })
                       : `${ayah.text} `}

@@ -16,7 +16,6 @@ import {
 } from '../mushafEditions'
 import { warmTypesetEdition } from '../api/mushafEditionTextService'
 import { warmQcfPage } from '../api/mushafQcfService'
-import { MUSHAF_LINE_SEPARATORS } from '../mushafLineSeparators'
 import type { ActiveWordHighlight } from '../utils/arabicWordTokens'
 import MushafQcfPage from './MushafQcfPage'
 import MushafTypesetPage from './MushafTypesetPage'
@@ -752,7 +751,7 @@ function MushafPageSheet({
     isSvgAsset && (pageNumber === 1 || pageNumber === 2)
       ? edition.svgLineMeta?.openingPages[pageNumber]
       : undefined
-  const overlayYs = isSvgAsset ? svgSepYs : (MUSHAF_LINE_SEPARATORS[pageNumber - 1] ?? [])
+  const overlayYs = isSvgAsset ? svgSepYs : []
   const overlayVbH = isSvgAsset ? SVG_OVERLAY_VBH : 2038
   const ayahViewBox = edition.svgLineMeta
     ? pageNumber <= 2
