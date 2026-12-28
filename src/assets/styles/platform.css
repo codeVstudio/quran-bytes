@@ -27,17 +27,21 @@
 }
 
 .site-header.is-scrolled {
-  background: rgba(250, 246, 238, 0.72);
+  background: rgba(250, 246, 238, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(27, 67, 50, 0.1);
+  border-bottom: 1px solid rgba(16, 55, 39, 0.1);
+}
+
+.site-header.is-scrolled .brand {
+  color: #103727;
 }
 
 .site-header.is-subpage-header {
-  background: rgba(250, 246, 238, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(27, 67, 50, 0.1);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid transparent;
   height: var(--header-scrolled-h);
 }
 
@@ -46,19 +50,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 16px;
-  border: 1px solid var(--green);
-  border-radius: 999px;
-  background: var(--green);
-  color: #ffffff;
-  font-size: 13.5px;
+  height: 36px;
+  padding: 0 20px;
+  border: 1px solid #103727;
+  border-radius: 9999px;
+  background: #103727;
+  color: #faf6ee;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1;
   transition:
     background 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    border-color 0.2s ease;
 }
 
 .main-nav .nav-explore-btn:hover,
@@ -69,9 +73,9 @@
 }
 
 .main-nav a.nav-explore-btn.is-active {
-  background: var(--green);
-  border-color: var(--green);
-  color: #ffffff;
+  background: #103727;
+  border-color: #103727;
+  color: #faf6ee;
 }
 
 .nav-account {
@@ -84,15 +88,16 @@
 .main-nav a.nav-user-pill {
   display: inline-flex;
   align-items: center;
+  height: 36px;
   gap: 7px;
-  padding: 6px 14px;
+  padding: 0 14px;
   border: 1px solid rgba(27, 67, 50, 0.15);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  color: #1b4332;
-  font-size: 13.5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  color: #103727;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1;
   box-shadow: 0 1px 2px rgba(27, 67, 50, 0.06);
   transition:
     background 0.2s ease,
@@ -118,23 +123,26 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 18px;
-  border: 1px solid #9aa28c;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
+  height: 36px;
+  padding: 0 20px;
+  border: 1px solid rgba(27, 67, 50, 0.25);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: #103727;
   transition:
-    background 0.25s,
-    color 0.25s,
-    border-color 0.25s;
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .main-nav .nav-login-btn:hover,
 .main-nav a.nav-login-btn:hover {
-  background: var(--green);
-  border-color: var(--green);
-  color: #ffffff;
+  background: #ffffff;
+  border-color: rgba(27, 67, 50, 0.45);
+  color: #103727;
 }
 
 @media (max-width: 520px) {

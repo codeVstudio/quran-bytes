@@ -12,7 +12,6 @@ export function Header() {
   const navigate = useNavigate()
   const { authenticated, user, signOut } = useAuth()
   const [scrolled, setScrolled] = useState(false)
-  const [dark, setDark] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false)
 
@@ -52,43 +51,16 @@ export function Header() {
 
   useEffect(() => {
     if (isWorkspaceRoute) return
-    const header = headerRef.current
-    if (!header) return
+    if (!isHome) {
+      setScrolled(false)
+      return
+    }
 
-    let missionStart = 0
-    let missionEnd = 0
-    let headerHeight = 83
     let scheduled = false
 
     const update = () => {
-      const y = window.scrollY
-      setScrolled(!isHome || y > 25)
-      setDark(
-        isHome &&
-          missionEnd > missionStart &&
-          y + headerHeight >= missionStart &&
-          y + headerHeight < missionEnd,
-      )
+      setScrolled(window.scrollY > 25)
       scheduled = false
-    }
-
-    const measure = () => {
-      const mission = isHome ? document.getElementById('vision') : null
-      const scrolledCss = parseFloat(
-        getComputedStyle(header).getPropertyValue('--header-scrolled-h'),
-      )
-      headerHeight =
-        Number.isFinite(scrolledCss) && scrolledCss > 0 ? scrolledCss : header.offsetHeight || 68
-
-      if (mission) {
-        const rect = mission.getBoundingClientRect()
-        missionStart = rect.top + window.scrollY
-        missionEnd = rect.bottom + window.scrollY
-      } else {
-        missionStart = 0
-        missionEnd = 0
-      }
-      update()
     }
 
     const onScroll = () => {
@@ -99,23 +71,10 @@ export function Header() {
     }
 
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', measure, { passive: true })
-
-    let ro: ResizeObserver | null = null
-    if ('ResizeObserver' in window) {
-      ro = new ResizeObserver(measure)
-      ro.observe(document.body)
-    }
-
-    document.fonts?.ready.then(measure)
-    window.addEventListener('load', measure, { once: true })
-    measure()
+    update()
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', measure)
-      window.removeEventListener('load', measure)
-      ro?.disconnect()
     }
   }, [isHome, isWorkspaceRoute])
 
@@ -137,9 +96,8 @@ export function Header() {
       <header
         ref={headerRef}
         className={cn(
-          'site-header transition-all',
-          (scrolled || !isHome) && 'is-scrolled bg-[#FAF6EE]/70 backdrop-blur-md border-b border-[#1B4332]/10',
-          dark && 'is-dark',
+          'site-header transition-colors duration-200',
+          isHome && scrolled && 'is-scrolled',
           !isHome && 'is-subpage-header',
         )}
         id="site-header"
@@ -168,17 +126,17 @@ export function Header() {
           <Link
             to="/"
             id="header-back-home-link"
-            className="inline-flex items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/60 px-3.5 py-1.5 text-sm font-medium text-[#1B4332] shadow-sm transition-all hover:bg-white hover:border-[#1B4332]/30"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-all hover:border-[#1B4332]/35 hover:bg-white"
           >
             <span aria-hidden="true">←</span>
             <span>Back to Home</span>
           </Link>
         )}
 
-        <nav className="main-nav" aria-label="Main navigation">
+        <nav className="main-nav flex items-center gap-2.5" aria-label="Main navigation">
           {!isExploreRoute && (
             <Link
-              className="nav-explore-btn inline-flex items-center justify-center rounded-full px-4 py-1.5 text-sm font-medium transition-all"
+              className="nav-explore-btn inline-flex h-9 items-center justify-center rounded-full bg-[#103727] px-5 text-sm font-medium text-[#FAF6EE] transition-all hover:bg-[#17523e]"
               to="/get-started"
             >
               Explore
@@ -190,7 +148,7 @@ export function Header() {
               <button
                 type="button"
                 id="header-user-menu-btn"
-                className="nav-user-pill inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-[#1B4332] shadow-sm transition-all hover:bg-white"
+                className="nav-user-pill inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((prev) => !prev)}
@@ -274,7 +232,10 @@ export function Header() {
               )}
             </div>
           ) : (
-            <Link className="nav-login-btn" to="/login">
+            <Link
+              className="nav-login-btn inline-flex h-9 items-center justify-center rounded-full border border-[#1B4332]/25 bg-white/75 px-5 text-sm font-medium text-[#103727] transition-all hover:border-[#1B4332]/45 hover:bg-white"
+              to="/login"
+            >
               Login
             </Link>
           )}
