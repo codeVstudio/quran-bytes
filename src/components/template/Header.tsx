@@ -123,7 +123,7 @@ export function Header() {
     return null
   }
 
-  const firstName = (user.full_name || user.name).trim().split(/\s+/)[0] || 'Account'
+  const displayName = (user.full_name || user.name).trim() || 'Account'
 
   const handleConfirmLogout = () => {
     setConfirmLogoutOpen(false)
@@ -168,7 +168,10 @@ export function Header() {
 
         <nav className="main-nav" aria-label="Main navigation">
           {!isExploreRoute && (
-            <Link className="nav-explore-btn" to="/get-started">
+            <Link
+              className="nav-explore-btn inline-flex items-center justify-center rounded-full px-4 py-1.5 text-sm font-medium transition-all"
+              to="/get-started"
+            >
               Explore
             </Link>
           )}
@@ -178,16 +181,19 @@ export function Header() {
               <button
                 type="button"
                 id="header-user-menu-btn"
-                className="nav-user-pill cursor-pointer border border-[#0f3d2e]/15 transition hover:border-[#0f3d2e]/35 hover:bg-[#0f3d2e]/12"
+                className="nav-user-pill inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-[#1B4332] shadow-sm transition-all hover:bg-white"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((prev) => !prev)}
               >
-                <span className="nav-user-dot" aria-hidden="true" />
-                <span>{firstName}</span>
+                <span
+                  className="nav-user-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#1B4332]"
+                  aria-hidden="true"
+                />
+                <span className="max-w-[140px] truncate">{displayName}</span>
                 <svg
                   className={cn(
-                    'h-3.5 w-3.5 shrink-0 transition-transform duration-150',
+                    'h-3.5 w-3.5 shrink-0 text-[#1B4332]/70 transition-transform duration-150',
                     menuOpen && 'rotate-180',
                   )}
                   viewBox="0 0 20 20"

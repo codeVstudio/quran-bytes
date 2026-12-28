@@ -38,17 +38,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 18px;
+  padding: 6px 16px;
   border: 1px solid var(--green);
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--green);
   color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
   transition:
-    background 0.25s,
-    color 0.25s,
-    border-color 0.25s;
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .main-nav .nav-explore-btn:hover,
@@ -75,19 +77,32 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 13px;
+  padding: 6px 14px;
+  border: 1px solid rgba(27, 67, 50, 0.15);
   border-radius: 999px;
-  background: rgba(15, 61, 46, 0.08);
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 600;
+  background: rgba(255, 255, 255, 0.72);
+  color: #1b4332;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  box-shadow: 0 1px 2px rgba(27, 67, 50, 0.06);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.main-nav .nav-user-pill:hover,
+.main-nav a.nav-user-pill:hover {
+  background: #ffffff;
+  border-color: rgba(27, 67, 50, 0.28);
 }
 
 .nav-user-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--green);
+  background: #1b4332;
 }
 
 .main-nav .nav-login-btn,
@@ -176,6 +191,16 @@
 
 .site-header.is-dark .nav-user-pill {
   background: rgba(246, 241, 231, 0.14);
+  border-color: rgba(246, 241, 231, 0.34);
+  color: var(--ivory);
+}
+
+.site-header.is-dark .nav-user-pill:hover {
+  background: rgba(246, 241, 231, 0.22);
+  border-color: rgba(246, 241, 231, 0.48);
+}
+
+.site-header.is-dark .nav-user-pill svg {
   color: var(--ivory);
 }
 

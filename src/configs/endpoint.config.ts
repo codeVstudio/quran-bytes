@@ -15,6 +15,7 @@ const endpointConfig = {
   authOAuthGoogle: '/auth/oauth/google',
   quranSurahs: '/surah',
   quranSearch: '/search',
+  chat: '/chat',
 }
 
 export default endpointConfig

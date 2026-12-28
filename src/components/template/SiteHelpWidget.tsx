@@ -6,92 +6,27 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import type { HelpAnswerRule, HelpMessage } from '@/@types/quran'
+import { useLocation } from 'react-router-dom'
+import type { HelpMessage } from '@/@types/quran'
 import SvgIcon from '@/components/shared/SvgIcon'
-import { normalizeQuery } from '@/utils/normalizeQuery'
-
-const ANSWERS: HelpAnswerRule[] = [
-  {
-    id: 'rulings',
-    match: /fatwa|halal|haram|ruling|permissib|divorce|حلال|حرام|فتوى/,
-    text: 'I’m a guide to this website, not a scholar or a source of religious rulings. Please take personal religious questions to a qualified scholar. You can look up verses and authentic citations in our library.',
-    link: ['Open Assistant', '/assistant'],
-  },
-  {
-    id: 'guide',
-    match:
-      /\bai\b|chatgpt|\bgpt\b|\bllm\b|artificial intelligence|what.*model|who.*you|real.*bot|are.*human/,
-    text: 'I’m the on-device Quran Bytes site guide. For searching Qur’an verses, translations, and cited Dua & Hadith topics, open the full-page AI Islamic Assistant.',
-    link: ['Open AI Assistant', '/assistant'],
-  },
-  {
-    id: 'reading',
-    match: /\bread(?:ing)?\b|\bquran\b|qur an|قرآن|قراءة/,
-    text: 'You can now read all 114 Surahs in Arabic with audio recitation controls and bookmarking in our distraction-free Qur’an Reader.',
-    link: ['Start Reading', '/read'],
-  },
-  {
-    id: 'sources',
-    match: /source|reference|translat|tafsir|meaning|verse|ayah|muzzammil|73.?4|urdu|مصدر|ترجمة/,
-    text: 'Explore Saheeh International, Yusuf Ali, Muhammad Asad, Pickthall, and Urdu translations across all 114 Surahs, including full-Qur’an keyword search.',
-    link: ['Explore Translations', '/translation'],
-  },
-  {
-    id: 'practice',
-    match: /dua|duas|hadith|daily|sunnah|دعاء|حديث/,
-    text: 'Browse authentic source-cited Duas and Sahih Hadith (Bukhari, Muslim, Ibn Majah, Tirmidhi) filterable by theme.',
-    link: ['Open Dua & Hadith', '/dua-hadith'],
-  },
-  {
-    id: 'memorize',
-    match: /hifz|memori|repeat|revis|hidden|covered|mask|حفظ|مراجعة/,
-    text: 'Try the hidden-word Hifz loop on the home page, or open the Qur’an Reader for distraction-free repetition and audio playback.',
-    link: ['Open Get Started Paths', '/get-started'],
-  },
-  {
-    id: 'login',
-    match: /login|sign.?in|sign.?up|account|password|register/,
-    text: 'Create an account, login, or reset your password cleanly using the Login flow.',
-    link: ['Go to Login', '/login'],
-  },
-  {
-    id: 'free',
-    match: /free|cost|price|\bpay\b|advertis|open code|مجاني/,
-    text: 'Quran Bytes is free, open-source, and ad-free by intention.',
-    link: ['Get Started', '/get-started'],
-  },
-  {
-    id: 'overview',
-    match: /learn|feature|platform|about|offer|what.*can|what.*bytes/,
-    text: 'Click Get Started to explore four paths: Read Quran, Quran Translation, Dua & Hadith, and AI Islamic Assistant.',
-    link: ['Get Started', '/get-started'],
-  },
-  {
-    id: 'greeting',
-    match: /salaam|salam|assalamu|\bhello\b|\bhi\b|السلام/,
-    text: 'Wa alaikum assalam, and welcome. What would you like to explore on Quran Bytes?',
-    link: ['Choose a Path', '/get-started'],
-  },
-]
+import { sendChatMessage, type ChatHistoryItem } from '@/services/chatApi'
 
 const INITIAL_GREETING: HelpMessage = {
   id: 'welcome-0',
   fromGuide: true,
   text: 'Assalamu alaikum. What would you like to explore?',
   welcomeNote:
-    'Ask about reading Qur’an, translations, Dua & Hadith, your account, or open our dedicated AI Islamic Assistant.',
+    'Ask about Qur’an verses, translations, Duas, Hadith, or Islamic guidance grounded in verified sources.',
 }
 
 const INITIAL_SUGGESTIONS = [
-  { label: 'Read Qur’an', question: 'How do I read Quran?' },
-  { label: 'Translations', question: 'Where are the translations?' },
-  { label: 'Ask Assistant', question: 'Open AI assistant' },
+  { label: 'Read Qur’an', question: 'How should I start reading the Qur’an consistently?' },
+  { label: 'Translations', question: 'What does Surah Ash-Sharh (94:5-6) teach about hardship and ease?' },
+  { label: 'Ask Assistant', question: 'Share a brief Dua for beneficial knowledge and its meaning.' },
 ]
 
 export function SiteHelpWidget() {
   const location = useLocation()
-  const navigate = useNavigate()
   const widgetRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const questionRef = useRef<HTMLTextAreaElement>(null)
@@ -99,6 +34,7 @@ export function SiteHelpWidget() {
 
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
   const [messages, setMessages] = useState<HelpMessage[]>([INITIAL_GREETING])
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
@@ -149,7 +85,7 @@ export function SiteHelpWidget() {
     if (messagesRef.current) {
       messagesRef.current.scrollTop = messagesRef.current.scrollHeight
     }
-  }, [messages])
+  }, [messages, loading])
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
@@ -165,23 +101,6 @@ export function SiteHelpWidget() {
     return null
   }
 
-  const resolve = (text: string): { id: string; text: string; link?: [string, string] } => {
-    const normalized = normalizeQuery(text)
-    const ranked = ANSWERS.map((item) => {
-      const match = normalized.match(item.match)
-      return { item, score: match ? match[0].length : 0 }
-    })
-      .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score)
-
-    if (ranked.length) return ranked[0].item
-    return {
-      id: 'unknown',
-      text: 'You can explore all learning paths from Get Started or ask deeper questions inside the AI Islamic Assistant.',
-      link: ['Open Get Started', '/get-started'],
-    }
-  }
-
   const closePanel = (restoreFocus = true) => {
     setOpen(false)
     if (restoreFocus) {
@@ -189,37 +108,65 @@ export function SiteHelpWidget() {
     }
   }
 
-  const answer = (value: string) => {
+  const answer = async (value: string) => {
     const text = value.trim().slice(0, 500)
-    if (!text) return
-    const response = resolve(text)
+    if (!text || loading) return
+
+    const history: ChatHistoryItem[] = messages
+      .filter((msg) => msg.id !== 'welcome-0')
+      .map((msg) => ({
+        role: msg.fromGuide ? 'assistant' : 'user',
+        content: msg.text,
+      }))
+
     const now = Date.now()
     setMessages((prev) => {
-      const next: HelpMessage[] = [
-        ...prev,
-        { id: `u-${now}`, fromGuide: false, text },
-        { id: `g-${now + 1}`, fromGuide: true, text: response.text, link: response.link },
-      ]
+      const next: HelpMessage[] = [...prev, { id: `u-${now}`, fromGuide: false, text }]
       return next.length > 25 ? next.slice(next.length - 25) : next
     })
     setInput('')
     if (questionRef.current) {
       questionRef.current.style.height = 'auto'
     }
+
+    setLoading(true)
+    try {
+      const replyText = await sendChatMessage(text, history)
+      setMessages((prev) => {
+        const next: HelpMessage[] = [
+          ...prev,
+          { id: `g-${Date.now()}`, fromGuide: true, text: replyText },
+        ]
+        return next.length > 25 ? next.slice(next.length - 25) : next
+      })
+    } catch (err) {
+      const errorText =
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach Quran Bytes AI right now. Please try again.'
+      setMessages((prev) => {
+        const next: HelpMessage[] = [
+          ...prev,
+          { id: `e-${Date.now()}`, fromGuide: true, text: errorText },
+        ]
+        return next.length > 25 ? next.slice(next.length - 25) : next
+      })
+    } finally {
+      setLoading(false)
+      requestAnimationFrame(() => questionRef.current?.focus({ preventScroll: true }))
+    }
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    answer(input)
-    questionRef.current?.focus({ preventScroll: true })
+    void answer(input)
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
-      if (input.trim()) {
-        answer(input)
-        questionRef.current?.focus({ preventScroll: true })
+      if (input.trim() && !loading) {
+        void answer(input)
       }
     }
   }
@@ -239,7 +186,7 @@ export function SiteHelpWidget() {
       ref={widgetRef}
       className="site-help"
       id="site-help"
-      aria-label="Quran Bytes site help"
+      aria-label="Quran Bytes AI assistant"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           event.preventDefault()
@@ -264,7 +211,7 @@ export function SiteHelpWidget() {
             </span>
             <div>
               <h2 id="help-title">Quran Bytes</h2>
-              <p>Quick navigation guide</p>
+              <p>AI Islamic Assistant</p>
             </div>
           </div>
           <div className="help-header-actions">
@@ -304,7 +251,7 @@ export function SiteHelpWidget() {
           role="log"
           aria-live="polite"
           aria-relevant="additions"
-          aria-label="Help conversation"
+          aria-label="AI conversation"
           tabIndex={0}
         >
           {messages.map((msg) => (
@@ -319,22 +266,10 @@ export function SiteHelpWidget() {
               )}
               <div className="help-bubble">
                 <span className="help-speaker">
-                  {msg.fromGuide ? 'Quran Bytes guide' : 'You'}
+                  {msg.fromGuide ? 'Quran Bytes AI' : 'You'}
                 </span>
                 <p dir="auto">{msg.text}</p>
                 {msg.welcomeNote && <p className="help-welcome-note">{msg.welcomeNote}</p>}
-                {msg.link && (
-                  <a
-                    href={msg.link[1]}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      closePanel(false)
-                      navigate(msg.link![1])
-                    }}
-                  >
-                    {msg.link[0]} ↗
-                  </a>
-                )}
                 {msg.fromGuide &&
                   msg.id !== 'welcome-0' &&
                   typeof navigator !== 'undefined' &&
@@ -351,6 +286,23 @@ export function SiteHelpWidget() {
               </div>
             </div>
           ))}
+
+          {loading && (
+            <div className="help-message help-message-guide" role="status" aria-live="polite">
+              <span className="help-message-avatar" aria-hidden="true">
+                QB
+              </span>
+              <div className="help-bubble">
+                <span className="help-speaker">Quran Bytes AI</span>
+                <p className="flex items-center gap-1.5 py-0.5 text-xs text-[#4e594d]">
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[#1B4332] [animation-delay:-0.3s]" />
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[#1B4332] [animation-delay:-0.15s]" />
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[#1B4332]" />
+                  <span className="sr-only">Thinking…</span>
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="help-suggestions" id="help-suggestions" aria-label="Suggested questions">
@@ -359,7 +311,8 @@ export function SiteHelpWidget() {
               key={s.label}
               type="button"
               data-question={s.question}
-              onClick={() => answer(s.question)}
+              disabled={loading}
+              onClick={() => void answer(s.question)}
             >
               {s.label}
             </button>
@@ -368,7 +321,7 @@ export function SiteHelpWidget() {
 
         <form className="help-form" id="help-form" onSubmit={handleSubmit}>
           <label className="sr-only" htmlFor="help-question">
-            Ask a question about Quran Bytes
+            Ask a question about the Qur’an or Islam
           </label>
           <textarea
             ref={questionRef}
@@ -381,6 +334,7 @@ export function SiteHelpWidget() {
             autoComplete="off"
             aria-describedby="help-composer-hint"
             required
+            disabled={loading}
             value={input}
             onChange={(event) => {
               setInput(event.target.value)
@@ -390,7 +344,7 @@ export function SiteHelpWidget() {
             }}
             onKeyDown={handleKeyDown}
           />
-          <button type="submit" aria-label="Send question" disabled={!input.trim()}>
+          <button type="submit" aria-label="Send question" disabled={loading || !input.trim()}>
             <SvgIcon name="icon-arrow" />
           </button>
         </form>
@@ -400,7 +354,7 @@ export function SiteHelpWidget() {
             Enter sends your question. Shift and Enter adds a new line.
           </span>
           <p className="help-privacy">
-            On-device guide. Messages are never shared.
+            Powered by Quran Bytes AI · Qur’an &amp; Islamic guidance only.
           </p>
         </div>
       </section>
@@ -410,7 +364,7 @@ export function SiteHelpWidget() {
         className="help-launcher"
         id="help-toggle"
         type="button"
-        aria-label="Ask the Quran Bytes site guide"
+        aria-label="Ask Quran Bytes AI"
         aria-controls="help-panel"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}

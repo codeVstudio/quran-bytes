@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { AssistantMessage } from '@/@types/quran'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import SvgIcon from '@/components/shared/SvgIcon'
-import { resolveAssistantQuery } from './services/assistantEngine'
+import { sendChatMessage, type ChatHistoryItem } from '@/services/chatApi'
 
 const STARTER_PROMPTS = [
   'Show Ayat al-Kursi (2:255)',
@@ -42,6 +42,13 @@ export function AssistantView() {
     const text = raw.trim().slice(0, 500)
     if (!text || loading) return
 
+    const history: ChatHistoryItem[] = messages
+      .filter((msg) => msg.id !== 'init-0')
+      .map((msg) => ({
+        role: msg.role,
+        content: msg.text,
+      }))
+
     const userMsg: AssistantMessage = {
       id: `u-${Date.now()}`,
       role: 'user',
@@ -52,16 +59,26 @@ export function AssistantView() {
     setLoading(true)
 
     try {
-      const reply = await resolveAssistantQuery(text)
+      const replyText = await sendChatMessage(text, history)
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: reply.text,
-          arabic: reply.arabic,
-          reference: reply.reference,
-          links: reply.links,
+          text: replyText,
+        },
+      ])
+    } catch (err) {
+      const errorText =
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach Quran Bytes AI right now. Please try again.'
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `e-${Date.now()}`,
+          role: 'assistant',
+          text: errorText,
         },
       ])
     } finally {
@@ -168,8 +185,14 @@ export function AssistantView() {
             ))}
 
             {loading && (
-              <div className="assistant-bubble assistant-bubble-assistant" role="status">
-                <span className="label">Searching verified sources…</span>
+              <div className="assistant-bubble assistant-bubble-assistant" role="status" aria-live="polite">
+                <span className="label">Quran Bytes Assistant</span>
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-[#4e594d]">
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[#1B4332] [animation-delay:-0.3s]" />
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[#1B4332] [animation-delay:-0.15s]" />
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-[#1B4332]" />
+                  <span className="ml-1 text-xs">Consulting Quran Bytes AI…</span>
+                </p>
               </div>
             )}
           </div>

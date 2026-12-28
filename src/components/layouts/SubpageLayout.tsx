@@ -21,6 +21,7 @@ export function SubpageLayout({
 }: SubpageLayoutProps) {
   const { pathname } = useLocation()
   const isImmersive = hideFooter ?? isExploreWorkspacePath(pathname)
+  const showFooter = pathname === '/' && !isImmersive
 
   return (
     <div className="subpage-page">
@@ -33,7 +34,7 @@ export function SubpageLayout({
           {children}
         </div>
       </main>
-      {!isImmersive && (
+      {showFooter && (
         <div className="subpage-footer-band">
           <div className="subpage-container">
             <Footer />

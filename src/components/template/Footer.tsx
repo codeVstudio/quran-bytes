@@ -49,6 +49,10 @@ export function Footer() {
   const { pathname, hash } = useLocation()
   const isHomeTop = pathname === '/' && !hash
 
+  if (pathname !== '/') {
+    return null
+  }
+
   return (
     <footer className="site-footer" aria-label="Footer">
       <div className="footer-grid">
