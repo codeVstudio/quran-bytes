@@ -94,6 +94,10 @@ function YassarnalPageSheet({
       )}
 
       <div className="mushaf-frame-outer">
+        <span className="mushaf-corner-ornament is-tl" aria-hidden="true" />
+        <span className="mushaf-corner-ornament is-tr" aria-hidden="true" />
+        <span className="mushaf-corner-ornament is-bl" aria-hidden="true" />
+        <span className="mushaf-corner-ornament is-br" aria-hidden="true" />
         <div className="mushaf-frame-inner">
           <header className="mushaf-running-header" aria-hidden="true">
             <span className="mushaf-header-juz" dir="rtl" lang="ar">
@@ -125,7 +129,6 @@ function YassarnalPageSheet({
                 src={imgSrc}
                 alt={`Yassarnal Qur'an Page ${pageNumber} — ${lesson.title}`}
                 className={cn('mushaf-page-img', imgLoaded && 'is-loaded')}
-                style={{ mixBlendMode: 'multiply' }}
                 loading="eager"
                 decoding="async"
                 draggable={false}

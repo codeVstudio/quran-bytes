@@ -147,6 +147,7 @@ export function YassarnalQuranView() {
   }, [visiblePages])
   const [isPlayingAudio, setIsPlayingAudio] = useState(false)
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
+  const [audioStatus, setAudioStatus] = useState<string | null>(null)
 
   useEffect(() => {
     return () => {
@@ -155,25 +156,46 @@ export function YassarnalQuranView() {
   }, [audioEl])
 
   const handleToggleListen = () => {
-    if (!activeAudioUrl) return
+    if (!activeAudioUrl) {
+      setAudioStatus('No audio track attached for this page yet.')
+      window.setTimeout(() => setAudioStatus(null), 2600)
+      return
+    }
     if (isPlayingAudio && audioEl) {
       audioEl.pause()
       setIsPlayingAudio(false)
+      setAudioStatus(null)
       return
     }
     audioEl?.pause()
     const nextAudio = new Audio(activeAudioUrl)
-    nextAudio.onended = () => setIsPlayingAudio(false)
-    nextAudio.onerror = () => setIsPlayingAudio(false)
+    nextAudio.onended = () => {
+      setIsPlayingAudio(false)
+      setAudioStatus(null)
+    }
+    nextAudio.onerror = () => {
+      setIsPlayingAudio(false)
+      setAudioStatus('Unable to play audio for this page.')
+    }
     setAudioEl(nextAudio)
     setIsPlayingAudio(true)
-    void nextAudio.play().catch(() => setIsPlayingAudio(false))
+    setAudioStatus(`Playing audio for ${currentLesson.title}`)
+    void nextAudio.play().catch(() => {
+      setIsPlayingAudio(false)
+      setAudioStatus('Audio playback was blocked by the browser.')
+    })
   }
 
   const currentLesson = useMemo(
     () => getLessonForYassarnalPage(currentPage),
     [currentPage],
   )
+
+  const [titleMain, titleSub] = useMemo(() => {
+    const parts = currentLesson.title.split(' — ')
+    if (parts.length >= 2) return [parts[0], `— ${parts.slice(1).join(' — ')}`]
+    return [currentLesson.title, '']
+  }, [currentLesson.title])
 
   const goToPage = useCallback(
     (page: number) => {
@@ -244,154 +266,8 @@ export function YassarnalQuranView() {
         <Link to="/get-started" className="back-link">
           <span aria-hidden="true">←</span> Back to Explore
         </Link>
-        <Link to="/read" className="topbar-secondary-link">
-          Open Holy Qur’an Mushaf ↗
-        </Link>
-      </div>
 
-      <header className="mushaf-header">
-        <div className="mushaf-title-block">
-          <p className="label subpage-kicker">Qa‘idah Yassarnal-Qur’ān</p>
-          <h1 className="subpage-title">
-            {currentLesson.title}
-          </h1>
-          <p className="mushaf-meta-line">
-            <span className="mushaf-meta-ar" dir="rtl" lang="ar">
-              {currentLesson.arabicTitle}
-            </span>
-            · {isSpread
-              ? `Pages ${rightPage}–${leftPage} of ${TOTAL_YASSARNAL_PAGES}`
-              : `Page ${currentPage} of ${TOTAL_YASSARNAL_PAGES}`}
-          </p>
-        </div>
-
-        <div className="mushaf-primary-controls">
-          <div className="control-group">
-            <label className="sr-only" htmlFor="yassarnal-lesson-select">
-              Choose Lesson
-            </label>
-            <select
-              id="yassarnal-lesson-select"
-              className="editorial-select mushaf-select"
-              value={currentLesson.number}
-              onChange={(e) => {
-                const target = YASSARNAL_LESSONS.find(
-                  (l) => l.number === Number(e.target.value),
-                )
-                if (target) goToPage(target.startPage)
-              }}
-            >
-              {YASSARNAL_LESSONS.map((item) => (
-                <option key={item.number} value={item.number}>
-                  {item.title} (p.{item.startPage})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <form
-            className="mushaf-page-jump"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const parsed = Number(pageInput)
-              if (Number.isFinite(parsed)) {
-                goToPage(parsed)
-              }
-            }}
-          >
-            <label htmlFor="yassarnal-page-input">Page</label>
-            <input
-              id="yassarnal-page-input"
-              type="number"
-              min={1}
-              max={TOTAL_YASSARNAL_PAGES}
-              className="mushaf-page-input"
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value)}
-              onBlur={() => {
-                const parsed = Number(pageInput)
-                if (Number.isFinite(parsed) && parsed >= 1 && parsed <= TOTAL_YASSARNAL_PAGES) {
-                  if (parsed !== currentPage) goToPage(parsed)
-                } else {
-                  setPageInput(String(currentPage))
-                }
-              }}
-              aria-label="Yassarnal Qur'an page number (1 to 112)"
-            />
-            <span>/ {TOTAL_YASSARNAL_PAGES}</span>
-          </form>
-        </div>
-      </header>
-
-      <div className="mushaf-subtoolbar">
-        <form
-          className="mushaf-search-wrap"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (searchQuery.trim()) setSearchOpen(true)
-          }}
-        >
-          <input
-            id="yassarnal-search-input"
-            type="search"
-            className="editorial-search mushaf-search-input"
-            placeholder="Search lesson, English text, or page #"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value)
-              setSearchOpen(Boolean(e.target.value.trim()))
-            }}
-            onFocus={() => {
-              if (searchQuery.trim()) setSearchOpen(true)
-            }}
-            aria-label="Search Yassarnal Qur'an lessons or page numbers"
-          />
-          <button type="submit" className="pill-btn" aria-label="Search">
-            Search
-          </button>
-
-          {searchOpen && (
-            <div className="mushaf-search-panel" role="region" aria-label="Search results">
-              <div className="mushaf-audio-actions" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-                <span className="mushaf-popover-title" style={{ marginBottom: 0 }}>
-                  Results ({searchResults.length})
-                </span>
-                <button
-                  type="button"
-                  className="mini-action-btn"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  Close
-                </button>
-              </div>
-              {searchResults.length === 0 ? (
-                <p className="mushaf-empty-note">
-                  No matches found. Try a lesson topic, keyword, or page number 1–{TOTAL_YASSARNAL_PAGES}.
-                </p>
-              ) : (
-                searchResults.map((hit) => (
-                  <button
-                    key={hit.pageNumber}
-                    type="button"
-                    className="mushaf-search-item"
-                    onClick={() => {
-                      goToPage(hit.pageNumber)
-                      setSearchOpen(false)
-                    }}
-                  >
-                    <span className="mushaf-search-item-head">
-                      <span>{hit.title}</span>
-                      <span>Page {hit.pageNumber} →</span>
-                    </span>
-                    <span className="mushaf-search-item-snippet">{hit.snippet}</span>
-                  </button>
-                ))
-              )}
-            </div>
-          )}
-        </form>
-
-        <div className="mushaf-action-pills">
+        <div className="mushaf-action-pills" role="toolbar" aria-label="Yassarnal reading tools">
           <button
             id="yassarnal-translation-toggle"
             type="button"
@@ -402,16 +278,14 @@ export function YassarnalQuranView() {
             Translation
           </button>
 
-          {activeAudioUrl && (
-            <button
-              id="yassarnal-listen-btn"
-              type="button"
-              className={cn('pill-btn pill-btn-primary', isPlayingAudio && 'is-active')}
-              onClick={handleToggleListen}
-            >
-              {isPlayingAudio ? 'Pause Audio' : 'Listen'}
-            </button>
-          )}
+          <button
+            id="yassarnal-listen-btn"
+            type="button"
+            className={cn('pill-btn pill-btn-primary', isPlayingAudio && 'is-active')}
+            onClick={handleToggleListen}
+          >
+            {isPlayingAudio ? 'Pause Audio' : 'Listen'}
+          </button>
 
           <button
             id="yassarnal-bookmark-btn"
@@ -476,7 +350,183 @@ export function YassarnalQuranView() {
             Focus
           </button>
         </div>
+
+        <Link to="/read" className="topbar-secondary-link">
+          Open Holy Qur’an ↗
+        </Link>
       </div>
+
+      <header className="mushaf-header">
+        <div className="mushaf-title-block">
+          <p className="label subpage-kicker">Qa‘idah Yassarnal-Qur’ān</p>
+          <h1 className="subpage-title">
+            {titleMain}
+            {titleSub && <> <em>{titleSub}</em></>}
+          </h1>
+          <p className="mushaf-meta-line">
+            <span className="mushaf-meta-ar" dir="rtl" lang="ar">
+              {currentLesson.arabicTitle}
+            </span>
+            · Lesson {currentLesson.number === 0 ? 'Intro' : currentLesson.number} ·{' '}
+            {isSpread
+              ? `Pages ${rightPage}–${leftPage} of ${TOTAL_YASSARNAL_PAGES}`
+              : `Page ${currentPage} of ${TOTAL_YASSARNAL_PAGES}`}
+          </p>
+        </div>
+
+        <div className="mushaf-header-tools">
+          <form
+            className="mushaf-search-wrap"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (searchQuery.trim()) setSearchOpen(true)
+            }}
+          >
+            <input
+              id="yassarnal-search-input"
+              type="search"
+              className="editorial-search mushaf-search-input"
+              placeholder="Search lesson, English text, or page #"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value)
+                setSearchOpen(Boolean(e.target.value.trim()))
+              }}
+              onFocus={() => {
+                if (searchQuery.trim()) setSearchOpen(true)
+              }}
+              aria-label="Search Yassarnal Qur'an lessons or page numbers"
+            />
+            <button type="submit" className="pill-btn" aria-label="Search">
+              Search
+            </button>
+
+            {searchOpen && (
+              <div className="mushaf-search-panel" role="region" aria-label="Search results">
+                <div className="mushaf-audio-actions" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
+                  <span className="mushaf-popover-title" style={{ marginBottom: 0 }}>
+                    Results ({searchResults.length})
+                  </span>
+                  <button
+                    type="button"
+                    className="mini-action-btn"
+                    onClick={() => setSearchOpen(false)}
+                  >
+                    Close
+                  </button>
+                </div>
+                {searchResults.length === 0 ? (
+                  <p className="mushaf-empty-note">
+                    No matches found. Try a lesson topic, keyword, or page number 1–{TOTAL_YASSARNAL_PAGES}.
+                  </p>
+                ) : (
+                  searchResults.map((hit) => (
+                    <button
+                      key={hit.pageNumber}
+                      type="button"
+                      className="mushaf-search-item"
+                      onClick={() => {
+                        goToPage(hit.pageNumber)
+                        setSearchOpen(false)
+                      }}
+                    >
+                      <span className="mushaf-search-item-head">
+                        <span>{hit.title}</span>
+                        <span>Page {hit.pageNumber} →</span>
+                      </span>
+                      <span className="mushaf-search-item-snippet">{hit.snippet}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </form>
+
+          <div className="mushaf-primary-controls">
+            <div className="control-group">
+              <label className="sr-only" htmlFor="yassarnal-lesson-select">
+                Choose Lesson
+              </label>
+              <select
+                id="yassarnal-lesson-select"
+                className="editorial-select mushaf-select"
+                value={currentLesson.number}
+                onChange={(e) => {
+                  const target = YASSARNAL_LESSONS.find(
+                    (l) => l.number === Number(e.target.value),
+                  )
+                  if (target) goToPage(target.startPage)
+                }}
+              >
+                {YASSARNAL_LESSONS.map((item) => (
+                  <option key={item.number} value={item.number}>
+                    {item.title} (p.{item.startPage})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="control-group">
+              <label className="sr-only" htmlFor="yassarnal-part-select">
+                Choose Lesson Page
+              </label>
+              <select
+                id="yassarnal-part-select"
+                className="editorial-select mushaf-select mushaf-select-juz"
+                value={currentPage}
+                onChange={(e) => goToPage(Number(e.target.value))}
+              >
+                {Array.from({ length: TOTAL_YASSARNAL_PAGES }, (_, idx) => {
+                  const p = idx + 1
+                  return (
+                    <option key={p} value={p}>
+                      Page {p} (p.{p})
+                    </option>
+                  )
+                })}
+              </select>
+            </div>
+
+            <form
+              className="mushaf-page-jump"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const parsed = Number(pageInput)
+                if (Number.isFinite(parsed)) {
+                  goToPage(parsed)
+                }
+              }}
+            >
+              <label htmlFor="yassarnal-page-input">Page</label>
+              <input
+                id="yassarnal-page-input"
+                type="number"
+                min={1}
+                max={TOTAL_YASSARNAL_PAGES}
+                className="mushaf-page-input"
+                value={pageInput}
+                onChange={(e) => setPageInput(e.target.value)}
+                onBlur={() => {
+                  const parsed = Number(pageInput)
+                  if (Number.isFinite(parsed) && parsed >= 1 && parsed <= TOTAL_YASSARNAL_PAGES) {
+                    if (parsed !== currentPage) goToPage(parsed)
+                  } else {
+                    setPageInput(String(currentPage))
+                  }
+                }}
+                aria-label="Yassarnal Qur'an page number (1 to 89)"
+              />
+              <span>/ {TOTAL_YASSARNAL_PAGES}</span>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      {audioStatus && (
+        <div className="mushaf-audio-bar" role="status">
+          <span>{audioStatus}</span>
+        </div>
+      )}
 
       <YassarnalBook
         currentPage={currentPage}

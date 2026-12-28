@@ -90,7 +90,7 @@ export function getLessonForYassarnalPage(page: number): YassarnalLessonEntry {
 
 export function getYassarnalImageUrl(page: number): string {
   const pad = String(clampYassarnalPage(page)).padStart(3, '0')
-  return `/yassarnal/pages/page-${pad}.jpg`
+  return `/yassarnal/pages/page-${pad}.png`
 }
 
 export function toArabicDigits(num: number): string {
