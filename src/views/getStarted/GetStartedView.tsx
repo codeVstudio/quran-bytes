@@ -19,10 +19,10 @@ const EXPLORE_PATHS: ExplorePath[] = [
   {
     id: 'read',
     to: '/read',
-    kicker: '01 · Holy Qur’an & Primer',
+    kicker: '01 · Holy Qur’an',
     title: 'Read Quran',
     description:
-      'Read the Holy Quran and Qa‘idah Yassarnal-Qur’ān with a beautiful, distraction-free open book experience.',
+      'Read the Holy Quran with a beautiful, distraction-free reading experience.',
     cta: 'Start Reading',
     icon: (
       <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
@@ -45,28 +45,29 @@ const EXPLORE_PATHS: ExplorePath[] = [
     ),
   },
   {
-    id: 'hadith',
-    to: '/hadith',
-    kicker: '01B · Sunnah.com',
-    title: 'Hadith',
+    id: 'yassarnal-quran',
+    to: '/yassarnal-quran',
+    kicker: '01B · Qur’anic Primer',
+    title: 'Read Yassarnal Quran',
     description:
-      'Browse authentic Hadith categories verified against Sunnah.com collections.',
-    cta: 'Browse Categories',
+      'Read Qa‘idah Yassarnal-Qur’ān with Arabic verses, exercises, and English translation.',
+    cta: 'Open Primer',
     icon: (
       <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
         <path
-          d="M5 7a2 2 0 0 1 2-2h11a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H7a2 2 0 0 1-2-2V7Z"
+          d="M14 7.5C11.5 5.8 7.5 5 4 5.5v15.8c3.5-.5 7.5.3 10 2.2 2.5-1.9 6.5-2.7 10-2.2V5.5c-3.5-.5-7.5.3-10 2Z"
           stroke="currentColor"
           strokeWidth="1.4"
           strokeLinejoin="round"
         />
-        <path d="M9 9.5h8M9 13h6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M14 7.5v16" stroke="currentColor" strokeWidth="1.3" />
       </svg>
     ),
     ornament: (
       <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="11" y="9" width="26" height="30" rx="3" />
-        <path d="M17 17h14M17 23h14M17 29h9" strokeLinecap="round" />
+        <circle cx="24" cy="24" r="18" />
+        <rect x="11.5" y="11.5" width="25" height="25" rx="2" transform="rotate(45 24 24)" />
+        <path d="M18 24h12M24 18v12" strokeLinecap="round" />
       </svg>
     ),
   },

@@ -40,12 +40,6 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
-    key: 'hadith',
-    path: '/hadith',
-    component: lazy(() => import('@/views/practice/HadithView')),
-    authority: [],
-  },
-  {
     key: 'yassarnalQuran',
     path: '/yassarnal-quran',
     component: lazy(() => import('@/views/yassarnal/YassarnalQuranView')),
