@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import SvgIcon from '@/components/shared/SvgIcon'
 import { usePrefersReducedMotion } from '@/utils/hooks/useMotion'
+import { APPLE_EASE, APPLE_SPRING } from '@/utils/motion'
 
 interface ExplorePath {
   id: string
@@ -142,10 +144,46 @@ const EXPLORE_PATHS: ExplorePath[] = [
 
 export function GetStartedView() {
   const reducedMotion = usePrefersReducedMotion()
+  const navigate = useNavigate()
+  const navTimerRef = useRef<number | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [animatingIds, setAnimatingIds] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) {
+        window.clearTimeout(navTimerRef.current)
+      }
+    }
+  }, [])
+
+  const handleCardClick = (e: MouseEvent<HTMLAnchorElement>, item: ExplorePath) => {
+    if (
+      reducedMotion ||
+      selectedId !== null ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      e.button !== 0
+    ) {
+      return
+    }
+    e.preventDefault()
+    setSelectedId(item.id)
+    navTimerRef.current = window.setTimeout(() => {
+      navigate(item.to)
+    }, 170)
+  }
 
   return (
     <SubpageLayout shellClassName="get-started-shell">
-      <header className="get-started-header">
+      <motion.header
+        className="get-started-header"
+        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: selectedId ? 0.35 : 1, y: selectedId ? -6 : 0 }}
+        transition={{ duration: 0.32, ease: APPLE_EASE }}
+      >
         <p className="label subpage-kicker">Your Learning Path</p>
         <h1 className="subpage-title">
           What would you like to <em>explore today?</em>
@@ -154,31 +192,71 @@ export function GetStartedView() {
           Choose your path to learn, reflect, and strengthen your connection with the Qur’an and
           Sunnah.
         </p>
-      </header>
+      </motion.header>
 
       <section className="explore-grid" aria-label="Learning destinations">
-        {EXPLORE_PATHS.map((item, idx) => (
-          <motion.div
-            key={item.id}
-            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: reducedMotion ? 0 : idx * 0.06 }}
-          >
-            <Link to={item.to} className="explore-card">
-              {item.ornament}
-              <div className="explore-card-top">
-                <span className="explore-card-icon">{item.icon}</span>
-                <span className="label explore-card-kicker">{item.kicker}</span>
-              </div>
-              <h2 className="explore-card-title">{item.title}</h2>
-              <p className="explore-card-desc">{item.description}</p>
-              <span className="explore-card-cta">
-                <span>{item.cta}</span>
-                <SvgIcon name="icon-arrow" />
-              </span>
-            </Link>
-          </motion.div>
-        ))}
+        <AnimatePresence>
+          {EXPLORE_PATHS.map((item, idx) => {
+            const isSelected = selectedId === item.id
+            const isReceding = selectedId !== null && !isSelected
+            const isAnimating = Boolean(animatingIds[item.id]) || selectedId !== null
+
+            return (
+              <motion.div
+                key={item.id}
+                layoutId={`qb-explore-card-${item.id}`}
+                initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.97 }}
+                animate={
+                  isSelected
+                    ? { opacity: 1, y: -4, scale: 1.025, zIndex: 10 }
+                    : isReceding
+                      ? { opacity: 0, y: 10, scale: 0.95 }
+                      : { opacity: 1, y: 0, scale: 1 }
+                }
+                exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                whileHover={selectedId === null ? { y: -3, scale: 1.012 } : undefined}
+                whileTap={selectedId === null ? { scale: 0.985 } : undefined}
+                transition={{
+                  ...APPLE_SPRING,
+                  delay: selectedId === null && !reducedMotion ? idx * 0.055 : 0,
+                }}
+                onAnimationStart={() =>
+                  setAnimatingIds((prev) => ({ ...prev, [item.id]: true }))
+                }
+                onAnimationComplete={() =>
+                  setAnimatingIds((prev) => {
+                    if (!prev[item.id]) return prev
+                    const next = { ...prev }
+                    delete next[item.id]
+                    return next
+                  })
+                }
+                style={{
+                  position: 'relative',
+                  willChange: isAnimating ? 'transform, opacity' : 'auto',
+                }}
+              >
+                <Link
+                  to={item.to}
+                  className="explore-card"
+                  onClick={(e) => handleCardClick(e, item)}
+                >
+                  {item.ornament}
+                  <div className="explore-card-top">
+                    <span className="explore-card-icon">{item.icon}</span>
+                    <span className="label explore-card-kicker">{item.kicker}</span>
+                  </div>
+                  <h2 className="explore-card-title">{item.title}</h2>
+                  <p className="explore-card-desc">{item.description}</p>
+                  <span className="explore-card-cta">
+                    <span>{item.cta}</span>
+                    <SvgIcon name="icon-arrow" />
+                  </span>
+                </Link>
+              </motion.div>
+            )
+          })}
+        </AnimatePresence>
       </section>
     </SubpageLayout>
   )

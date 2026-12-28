@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { Provider } from 'react-redux'
+import { MotionConfig } from 'framer-motion'
 import SvgDefs from '@/assets/svg/SvgDefs'
 import Layouts from '@/components/layouts/Layouts'
 import IntroOverlay from '@/components/shared/IntroOverlay'
@@ -37,12 +38,14 @@ function AuthSessionInitializer() {
 export function App() {
   return (
     <Provider store={store}>
-      <AuthSessionInitializer />
-      <SvgDefs />
-      <IntroOverlay />
-      <BrowserRouter>
-        <Layouts />
-      </BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <AuthSessionInitializer />
+        <SvgDefs />
+        <IntroOverlay />
+        <BrowserRouter>
+          <Layouts />
+        </BrowserRouter>
+      </MotionConfig>
     </Provider>
   )
 }

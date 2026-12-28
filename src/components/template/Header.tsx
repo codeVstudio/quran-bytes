@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isExploreWorkspacePath } from '@/configs/app.config'
 import useAuth from '@/utils/hooks/useAuth'
 import { cn } from '@/utils/classNames'
+import { APPLE_EASE, APPLE_SNAPPY_SPRING, PILL_HOVER, PILL_TAP } from '@/utils/motion'
+
+const MotionLink = motion(Link)
 
 export function Header() {
   const headerRef = useRef<HTMLElement>(null)
@@ -123,32 +127,41 @@ export function Header() {
             </span>
           </Link>
         ) : (
-          <Link
+          <MotionLink
             to="/"
             id="header-back-home-link"
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-all hover:border-[#1B4332]/35 hover:bg-white"
+            whileHover={PILL_HOVER}
+            whileTap={PILL_TAP}
+            transition={APPLE_SNAPPY_SPRING}
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-colors hover:border-[#1B4332]/35 hover:bg-white"
           >
             <span aria-hidden="true">←</span>
             <span>Back to Home</span>
-          </Link>
+          </MotionLink>
         )}
 
         <nav className="main-nav flex items-center gap-2.5" aria-label="Main navigation">
           {!isExploreRoute && (
-            <Link
-              className="nav-explore-btn inline-flex h-9 items-center justify-center rounded-full bg-[#103727] px-5 text-sm font-medium text-[#FAF6EE] transition-all hover:bg-[#17523e]"
+            <MotionLink
+              whileHover={PILL_HOVER}
+              whileTap={PILL_TAP}
+              transition={APPLE_SNAPPY_SPRING}
+              className="nav-explore-btn inline-flex h-9 items-center justify-center rounded-full bg-[#103727] px-5 text-sm font-medium text-[#FAF6EE] transition-colors hover:bg-[#17523e]"
               to="/get-started"
             >
               Explore
-            </Link>
+            </MotionLink>
           )}
 
           {authenticated ? (
             <div className="relative" ref={menuRef}>
-              <button
+              <motion.button
                 type="button"
                 id="header-user-menu-btn"
-                className="nav-user-pill inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
+                whileHover={PILL_HOVER}
+                whileTap={PILL_TAP}
+                transition={APPLE_SNAPPY_SPRING}
+                className="nav-user-pill inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-colors hover:bg-white"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((prev) => !prev)}
@@ -175,118 +188,148 @@ export function Header() {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </button>
+              </motion.button>
 
-              {menuOpen && (
-                <div
-                  role="menu"
-                  aria-label="Account menu"
-                  className="absolute right-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-xl border border-[#d6d0c0] bg-[#fcf9f2] py-1.5 shadow-[0_14px_34px_-12px_rgba(15,61,46,0.22)]"
-                >
-                  <button
-                    type="button"
-                    role="menuitem"
-                    id="menu-my-profile-btn"
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-[#171c18] transition hover:bg-[#eef2e6] hover:text-[#0f3d2e]"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      navigate('/profile')
-                    }}
+              <AnimatePresence>
+                {menuOpen && (
+                  <motion.div
+                    role="menu"
+                    aria-label="Account menu"
+                    initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: -4 }}
+                    transition={{ duration: 0.16, ease: APPLE_EASE }}
+                    style={{ transformOrigin: 'top right' }}
+                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-xl border border-[#d6d0c0] bg-[#fcf9f2] py-1.5 shadow-[0_14px_34px_-12px_rgba(15,61,46,0.22)]"
                   >
-                    <svg className="h-4 w-4 text-[#0f3d2e]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.6" />
-                      <path
-                        d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <span>My Profile</span>
-                  </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      id="menu-my-profile-btn"
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-[#171c18] transition-colors hover:bg-[#eef2e6] hover:text-[#0f3d2e]"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/profile')
+                      }}
+                    >
+                      <svg className="h-4 w-4 text-[#0f3d2e]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.6" />
+                        <path
+                          d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span>My Profile</span>
+                    </button>
 
-                  <div className="my-1 border-t border-[#e2dccb]" />
+                    <div className="my-1 border-t border-[#e2dccb]" />
 
-                  <button
-                    type="button"
-                    role="menuitem"
-                    id="menu-logout-btn"
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-[#8c3224] transition hover:bg-[#f9ece9]"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setConfirmLogoutOpen(true)
-                    }}
-                  >
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span>Log out</span>
-                  </button>
-                </div>
-              )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      id="menu-logout-btn"
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-semibold text-[#8c3224] transition-colors hover:bg-[#f9ece9]"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        setConfirmLogoutOpen(true)
+                      }}
+                    >
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span>Log out</span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ) : (
-            <Link
-              className="nav-login-btn inline-flex h-9 items-center justify-center rounded-full border border-[#1B4332]/25 bg-white/75 px-5 text-sm font-medium text-[#103727] transition-all hover:border-[#1B4332]/45 hover:bg-white"
+            <MotionLink
+              whileHover={PILL_HOVER}
+              whileTap={PILL_TAP}
+              transition={APPLE_SNAPPY_SPRING}
+              className="nav-login-btn inline-flex h-9 items-center justify-center rounded-full border border-[#1B4332]/25 bg-white/75 px-5 text-sm font-medium text-[#103727] transition-colors hover:border-[#1B4332]/45 hover:bg-white"
               to="/login"
             >
               Login
-            </Link>
+            </MotionLink>
           )}
         </nav>
       </header>
 
-      {confirmLogoutOpen &&
-        typeof document !== 'undefined' &&
+      {typeof document !== 'undefined' &&
         createPortal(
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="logout-modal-title"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) {
-                setConfirmLogoutOpen(false)
-              }
-            }}
-          >
-            <div className="w-full max-w-md rounded-2xl border border-[#d6d0c0] bg-[#fcf9f2] p-6 shadow-[0_24px_60px_-20px_rgba(10,20,15,0.45)] sm:p-7">
-              <h2
-                id="logout-modal-title"
-                className="font-serif text-2xl font-medium tracking-tight text-[#171c18]"
+          <AnimatePresence>
+            {confirmLogoutOpen && (
+              <motion.div
+                key="logout-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: APPLE_EASE }}
+                className="fixed inset-0 z-[230] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="logout-modal-title"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setConfirmLogoutOpen(false)
+                  }
+                }}
               >
-                Sign out of Quran Bytes?
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#4e594d]">
-                You will need to sign in again to access your saved progress and profile.
-              </p>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                  transition={APPLE_SNAPPY_SPRING}
+                  className="w-full max-w-md rounded-2xl border border-[#d6d0c0] bg-[#fcf9f2] p-6 shadow-[0_24px_60px_-20px_rgba(10,20,15,0.45)] sm:p-7"
+                >
+                  <h2
+                    id="logout-modal-title"
+                    className="font-serif text-2xl font-medium tracking-tight text-[#171c18]"
+                  >
+                    Sign out of Quran Bytes?
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4e594d]">
+                    You will need to sign in again to access your saved progress and profile.
+                  </p>
 
-              <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  id="logout-cancel-btn"
-                  onClick={() => setConfirmLogoutOpen(false)}
-                  className="inline-flex items-center justify-center rounded-lg border border-[#c7c2b2] bg-white px-5 py-2.5 text-sm font-semibold text-[#171c18] transition hover:border-[#0f3d2e] hover:text-[#0f3d2e]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  id="logout-confirm-btn"
-                  onClick={handleConfirmLogout}
-                  className="inline-flex items-center justify-center rounded-lg bg-[#0f3d2e] px-5 py-2.5 text-sm font-semibold text-[#f6f1e7] transition hover:bg-[#17523e]"
-                >
-                  Sign out
-                </button>
-              </div>
-            </div>
-          </div>,
+                  <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+                    <motion.button
+                      type="button"
+                      id="logout-cancel-btn"
+                      whileHover={PILL_HOVER}
+                      whileTap={PILL_TAP}
+                      transition={APPLE_SNAPPY_SPRING}
+                      onClick={() => setConfirmLogoutOpen(false)}
+                      className="inline-flex items-center justify-center rounded-lg border border-[#c7c2b2] bg-white px-5 py-2.5 text-sm font-semibold text-[#171c18] transition-colors hover:border-[#0f3d2e] hover:text-[#0f3d2e]"
+                    >
+                      Cancel
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      id="logout-confirm-btn"
+                      whileHover={PILL_HOVER}
+                      whileTap={PILL_TAP}
+                      transition={APPLE_SNAPPY_SPRING}
+                      onClick={handleConfirmLogout}
+                      className="inline-flex items-center justify-center rounded-lg bg-[#0f3d2e] px-5 py-2.5 text-sm font-semibold text-[#f6f1e7] transition-colors hover:bg-[#17523e]"
+                    >
+                      Sign out
+                    </motion.button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body,
         )}
     </>

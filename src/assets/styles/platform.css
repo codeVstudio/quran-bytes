@@ -463,14 +463,12 @@
   background: #fbf8f1;
   box-shadow: 0 8px 24px rgba(13, 20, 17, 0.04);
   transition:
-    transform 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    background 0.25s ease;
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
 }
 
 .explore-card:hover {
-  transform: translateY(-3px);
   border-color: var(--green);
   background: #ffffff;
   box-shadow: 0 16px 36px rgba(15, 61, 46, 0.1);
@@ -1150,6 +1148,17 @@
   color: var(--green);
   text-align: right;
   margin-bottom: 10px;
+}
+
+#help-question:focus,
+#help-question:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+#help-form:focus-within {
+  border-color: #103727;
+  box-shadow: 0 0 0 3px rgba(16, 55, 39, 0.08);
 }
 
 .assistant-body-text {
