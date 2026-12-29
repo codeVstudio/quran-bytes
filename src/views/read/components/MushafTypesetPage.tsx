@@ -14,16 +14,23 @@ import {
 } from '../api/riwayahAlignmentService'
 import {
   isWordInHighlight,
+  isWordInSelectionRange,
   tokenizeArabicWords,
   type ActiveWordHighlight,
+  type WordSelectionRange,
 } from '../utils/arabicWordTokens'
+
+const AYAH_END_NUM_RE = /[\u0660-\u0669\u06F0-\u06F9\u06DD\uFD3E\uFD3F0-9]/
 
 interface MushafTypesetPageProps {
   pageNumber: number
   variant: MushafTypesetVariant
   editionTitle: string
+  bookmarkedAyahs?: readonly string[]
   activeAyahKey?: string | null
   activeWordHighlight?: ActiveWordHighlight | null
+  selectedRange?: WordSelectionRange | null
+  onToggleAyahBookmark?: (verseKey: string) => void
   onAyahClick?: (ayahKey: string, surahNumber: number) => void
   shouldIgnoreAyahClick?: () => boolean
 }
@@ -31,6 +38,60 @@ interface MushafTypesetPageProps {
 interface LineSeparatorState {
   vbH: number
   ys: number[]
+}
+
+interface RangeUnderlineBar {
+  left: number
+  top: number
+  width: number
+}
+
+function measureTypesetRangeBars(
+  pageEl: HTMLDivElement,
+  innerEl: HTMLDivElement,
+): RangeUnderlineBar[] {
+  const pageRect = pageEl.getBoundingClientRect()
+  if (pageRect.width < 40 || pageRect.height < 40) return []
+  const selected = Array.from(
+    innerEl.querySelectorAll<HTMLElement>('.mushaf-typeset-word.is-range-selected'),
+  )
+  if (selected.length === 0) return []
+  const fs = parseFloat(window.getComputedStyle(innerEl).fontSize) || 24
+  const threshold = fs * 0.55
+
+  const rects: Array<{ left: number; right: number; bottom: number; cy: number }> = []
+  for (const el of selected) {
+    const r = el.getBoundingClientRect()
+    if (r.width === 0 || r.height === 0) continue
+    rects.push({
+      left: r.left - pageRect.left + pageEl.scrollLeft,
+      right: r.right - pageRect.left + pageEl.scrollLeft,
+      bottom: r.bottom - pageRect.top + pageEl.scrollTop,
+      cy: (r.top + r.bottom) / 2 - pageRect.top + pageEl.scrollTop,
+    })
+  }
+  if (rects.length === 0) return []
+  rects.sort((a, b) => a.cy - b.cy)
+
+  const lines: Array<{ left: number; right: number; bottom: number; cySum: number; count: number }> = []
+  for (const r of rects) {
+    const last = lines[lines.length - 1]
+    if (last && Math.abs(r.cy - last.cySum / last.count) <= threshold) {
+      last.left = Math.min(last.left, r.left)
+      last.right = Math.max(last.right, r.right)
+      last.bottom = Math.max(last.bottom, r.bottom)
+      last.cySum += r.cy
+      last.count += 1
+    } else {
+      lines.push({ left: r.left, right: r.right, bottom: r.bottom, cySum: r.cy, count: 1 })
+    }
+  }
+
+  return lines.map((line) => ({
+    left: line.left,
+    top: line.bottom - 2.5,
+    width: Math.max(0, line.right - line.left),
+  }))
 }
 
 /**
@@ -420,8 +481,11 @@ export function MushafTypesetPage({
   pageNumber,
   variant,
   editionTitle,
+  bookmarkedAyahs,
   activeAyahKey,
   activeWordHighlight,
+  selectedRange,
+  onToggleAyahBookmark,
   onAyahClick,
   shouldIgnoreAyahClick,
 }: MushafTypesetPageProps) {
@@ -430,6 +494,7 @@ export function MushafTypesetPage({
   const [failed, setFailed] = useState(false)
   const [fontTick, setFontTick] = useState(0)
   const [separators, setSeparators] = useState<LineSeparatorState>({ vbH: 0, ys: [] })
+  const [rangeBars, setRangeBars] = useState<RangeUnderlineBar[]>([])
   const [alignments, setAlignments] = useState<Record<number, SurahAlignment>>({})
 
   const pageRef = useRef<HTMLDivElement>(null)
@@ -540,8 +605,8 @@ export function MushafTypesetPage({
     const availW = pageEl.clientWidth - padX
     if (availH < 40 || availW < 40) return
 
-    // Fill the framed calligraphy box naturally while keeping clean top/bottom clearance for diacritics
-    const targetH = isOpeningPage ? availH * 0.88 : availH * 0.94
+    // Fill the framed calligraphy box tightly while keeping subtle clearance for diacritics
+    const targetH = isOpeningPage ? availH * 0.92 : availH * 0.98
     const minFs = 12
     const maxFs = isOpeningPage
       ? Math.max(24, Math.min(66, availW * 0.11))
@@ -583,6 +648,16 @@ export function MushafTypesetPage({
     fitTextToPage()
   }, [data, failed, fitTextToPage, fontTick, loading, variant])
 
+  useLayoutEffect(() => {
+    const pageEl = pageRef.current
+    const innerEl = innerRef.current
+    if (!selectedRange || loading || failed || !pageEl || !innerEl) {
+      setRangeBars((prev) => (prev.length === 0 ? prev : []))
+      return
+    }
+    setRangeBars(measureTypesetRangeBars(pageEl, innerEl))
+  }, [alignments, data, failed, fontTick, loading, selectedRange, variant])
+
   useEffect(() => {
     if (loading || failed || !data || data.blocks.length === 0) return
     const pageEl = pageRef.current
@@ -594,6 +669,9 @@ export function MushafTypesetPage({
       rafId = window.requestAnimationFrame(() => {
         rafId = 0
         fitTextToPage()
+        if (innerRef.current) {
+          setRangeBars(measureTypesetRangeBars(pageEl, innerRef.current))
+        }
       })
     })
     observer.observe(pageEl)
@@ -649,6 +727,15 @@ export function MushafTypesetPage({
         narrow={isOpeningPage}
       />
 
+      {rangeBars.map((bar, idx) => (
+        <span
+          key={`trb-${idx}`}
+          className="mushaf-range-underline"
+          aria-hidden="true"
+          style={{ left: bar.left, top: bar.top, width: bar.width }}
+        />
+      ))}
+
       <div ref={innerRef} className="mushaf-typeset-inner">
         {data.blocks.map((block) => (
           <div key={`b-${block.surahNumber}`} className="mushaf-typeset-block">
@@ -673,26 +760,21 @@ export function MushafTypesetPage({
                   : activeAyahKey === ayah.key
                 const hasAlignedWordHighlight =
                   usesAlignment && isActiveAyah && Boolean(mappedActiveWords && mappedActiveWords.size > 0)
-                const ayahTokens =
-                  hasAlignedWordHighlight ||
-                  (!usesAlignment && isActiveAyah && activeWordHighlight?.verseKey === ayah.key)
-                    ? tokenizeArabicWords(ayah.text)
-                    : null
-                const ayahWordCount =
-                  !usesAlignment && ayahTokens
-                    ? ayahTokens.reduce((n, t) => (t.wordIdx !== null ? n + 1 : n), 0)
-                    : 0
+                const ayahTokens = tokenizeArabicWords(ayah.text)
+                const ayahWordCount = ayahTokens.reduce((n, t) => (t.wordIdx !== null ? n + 1 : n), 0)
                 const canBoldWords =
                   hasAlignedWordHighlight ||
-                  (Boolean(ayahTokens) &&
-                    !usesAlignment &&
+                  (!usesAlignment &&
+                    isActiveAyah &&
+                    activeWordHighlight?.verseKey === ayah.key &&
                     (!activeWordHighlight?.totalWords ||
                       ayahWordCount === activeWordHighlight.totalWords))
+                const surahAl = usesAlignment ? alignments[ayah.surahNumber] : undefined
                 return (
                   <span
                     key={ayah.key}
                     data-verse-key={ayah.key}
-                    title={onAyahClick ? `Play ayah ${ayah.key}` : undefined}
+                    data-mushaf-tip={onAyahClick ? `Play ayah ${ayah.key}` : undefined}
                     className={cn(
                       'mushaf-typeset-ayah',
                       onAyahClick && 'is-clickable',
@@ -704,32 +786,69 @@ export function MushafTypesetPage({
                             if (shouldIgnoreAyahClick?.()) return
                             e.stopPropagation()
                             const targetKey = usesAlignment
-                              ? alignments[ayah.surahNumber]?.rVerseToHVerse.get(ayah.key) ?? ayah.key
+                              ? surahAl?.rVerseToHVerse.get(ayah.key) ?? ayah.key
                               : ayah.key
                             onAyahClick(targetKey, ayah.surahNumber)
                           }
                         : undefined
                     }
                   >
-                    {canBoldWords && ayahTokens
-                      ? ayahTokens.map((tok, i) => {
-                          const isActiveWord = hasAlignedWordHighlight
-                            ? tok.wordIdx !== null && Boolean(mappedActiveWords?.has(`${ayah.key}:${tok.wordIdx}`))
-                            : isWordInHighlight(tok.wordIdx, activeWordHighlight, ayah.key)
-                          return (
-                            <Fragment key={`${ayah.key}-w-${i}`}>
-                              <span
-                                className={cn(
-                                  'mushaf-typeset-word',
-                                  isActiveWord && 'is-active-word',
-                                )}
-                              >
-                                {tok.text}
-                              </span>{' '}
-                            </Fragment>
-                          )
-                        })
-                      : `${ayah.text} `}
+                    {ayahTokens.map((tok, i) => {
+                      const isAyahEndToken = tok.wordIdx === null && AYAH_END_NUM_RE.test(tok.text)
+                      const bookmarkKey = usesAlignment
+                        ? surahAl?.rVerseToHVerse.get(ayah.key) ?? ayah.key
+                        : ayah.key
+                      const isBookmarkedAyah =
+                        isAyahEndToken && Boolean(bookmarkedAyahs?.includes(bookmarkKey))
+                      const isActiveWord =
+                        canBoldWords &&
+                        (hasAlignedWordHighlight
+                          ? tok.wordIdx !== null && Boolean(mappedActiveWords?.has(`${ayah.key}:${tok.wordIdx}`))
+                          : isWordInHighlight(tok.wordIdx, activeWordHighlight, ayah.key))
+                      const hafsRef =
+                        tok.wordIdx !== null
+                          ? usesAlignment
+                            ? surahAl?.rToH.get(`${ayah.key}:${tok.wordIdx}`) ?? null
+                            : { key: ayah.key, wIdx: tok.wordIdx }
+                          : null
+                      const isSelectedWord =
+                        hafsRef !== null &&
+                        isWordInSelectionRange(hafsRef.key, hafsRef.wIdx, selectedRange)
+                      return (
+                        <Fragment key={`${ayah.key}-w-${i}`}>
+                          <span
+                            data-verse-key={hafsRef ? hafsRef.key : undefined}
+                            data-word-idx={hafsRef ? hafsRef.wIdx : undefined}
+                            data-mushaf-tip={
+                              isAyahEndToken && onToggleAyahBookmark
+                                ? isBookmarkedAyah
+                                  ? `Remove bookmark · Ayah ${bookmarkKey}`
+                                  : `Bookmark ayah ${bookmarkKey}`
+                                : undefined
+                            }
+                            className={cn(
+                              'mushaf-typeset-word',
+                              isAyahEndToken && 'mushaf-typeset-ayah-end',
+                              isAyahEndToken && onToggleAyahBookmark && 'is-clickable',
+                              isBookmarkedAyah && 'is-bookmarked-ayah-end',
+                              isActiveWord && 'is-active-word',
+                              isSelectedWord && 'is-range-selected',
+                            )}
+                            onClick={
+                              isAyahEndToken && onToggleAyahBookmark
+                                ? (e) => {
+                                    if (shouldIgnoreAyahClick?.()) return
+                                    e.stopPropagation()
+                                    onToggleAyahBookmark(bookmarkKey)
+                                  }
+                                : undefined
+                            }
+                          >
+                            {tok.text}
+                          </span>{' '}
+                        </Fragment>
+                      )
+                    })}
                   </span>
                 )
               })}

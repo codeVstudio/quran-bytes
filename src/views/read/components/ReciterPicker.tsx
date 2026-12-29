@@ -23,7 +23,6 @@ const CATEGORY_TABS: Array<{ id: ReciterCategory; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'haram', label: 'Masjid al-Haram' },
   { id: 'nabawi', label: 'Masjid an-Nabawi' },
-  { id: 'other', label: 'Other Reciters' },
 ]
 
 export function ReciterPicker({
@@ -117,24 +116,24 @@ export function ReciterPicker({
         </div>
 
         <div className="reciter-picker-head-actions">
-          <label
-            className={cn(
-              'reciter-riwayah-toggle',
-              matchRiwayah && 'is-active',
-              riwayahMatchCount === 0 && 'is-disabled',
-            )}
-            title={`Filter to reciters matching ${activeEdition.title} (${editionRiwayahName})`}
-          >
-            <input
-              type="checkbox"
-              checked={matchRiwayah}
-              disabled={riwayahMatchCount === 0}
-              onChange={(e) => setMatchRiwayah(e.target.checked)}
-            />
-            <span>
-              Match {editionRiwayahName} ({riwayahMatchCount})
-            </span>
-          </label>
+          {riwayahMatchCount > 0 && riwayahMatchCount < reciters.length && (
+            <label
+              className={cn(
+                'reciter-riwayah-toggle',
+                matchRiwayah && 'is-active',
+              )}
+              title={`Filter to reciters matching ${activeEdition.title} (${editionRiwayahName})`}
+            >
+              <input
+                type="checkbox"
+                checked={matchRiwayah}
+                onChange={(e) => setMatchRiwayah(e.target.checked)}
+              />
+              <span>
+                Match {editionRiwayahName} ({riwayahMatchCount})
+              </span>
+            </label>
+          )}
 
           <button
             type="button"

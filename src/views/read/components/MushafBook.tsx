@@ -16,7 +16,12 @@ import {
 } from '../mushafEditions'
 import { warmTypesetEdition } from '../api/mushafEditionTextService'
 import { warmQcfPage } from '../api/mushafQcfService'
-import type { ActiveWordHighlight } from '../utils/arabicWordTokens'
+import {
+  normalizeWordRange,
+  type ActiveWordHighlight,
+  type WordRef,
+  type WordSelectionRange,
+} from '../utils/arabicWordTokens'
 import MushafQcfPage from './MushafQcfPage'
 import MushafTypesetPage from './MushafTypesetPage'
 
@@ -25,11 +30,14 @@ export interface MushafBookProps {
   isSpread: boolean
   edition?: MushafEdition
   bookmarkedPages: number[]
+  bookmarkedAyahs?: readonly string[]
   activeAyahKey?: string | null
   activeWordHighlight?: ActiveWordHighlight | null
   onPageChange: (page: number) => void
   onTogglePageBookmark: (page: number) => void
+  onToggleAyahBookmark?: (verseKey: string) => void
   onAyahClick?: (ayahKey: string, surahNumber: number, pageNumber: number) => void
+  onWordRangeSelect?: (range: WordSelectionRange | null) => void
   onViewModeReport?: (mode: 'spread' | 'single') => void
 }
 
@@ -359,6 +367,7 @@ function MushafAyahOverlay({
             key={poly.verseKey}
             d={poly.pathD}
             data-verse-key={poly.verseKey}
+            data-mushaf-tip={interactive && onAyahClick ? `Play ayah ${poly.verseKey}` : undefined}
             className={cn(
               'mushaf-ayah-poly',
               isActive && 'is-active-ayah',
@@ -369,9 +378,7 @@ function MushafAyahOverlay({
               e.stopPropagation()
               onAyahClick(poly.verseKey, poly.surahNumber, pageNumber)
             }}
-          >
-            {interactive && onAyahClick && <title>Play ayah {poly.verseKey}</title>}
-          </path>
+          />
         )
       })}
     </svg>
@@ -668,10 +675,13 @@ interface PageFaceProps {
   side: 'right' | 'left' | 'single'
   edition: MushafEdition
   isBookmarked: boolean
+  bookmarkedAyahs?: readonly string[]
   activeAyahKey?: string | null
   activeWordHighlight?: ActiveWordHighlight | null
+  selectedRange?: WordSelectionRange | null
   interactive?: boolean
   onToggleBookmark?: (page: number) => void
+  onToggleAyahBookmark?: (verseKey: string) => void
   onAyahClick?: (ayahKey: string, surahNumber: number, pageNumber: number) => void
   shouldIgnoreAyahClick?: () => boolean
   onCornerTurn?: () => void
@@ -683,10 +693,13 @@ function MushafPageSheet({
   side,
   edition,
   isBookmarked,
+  bookmarkedAyahs,
   activeAyahKey,
   activeWordHighlight,
+  selectedRange,
   interactive = true,
   onToggleBookmark,
+  onToggleAyahBookmark,
   onAyahClick,
   shouldIgnoreAyahClick,
   onCornerTurn,
@@ -795,7 +808,7 @@ function MushafPageSheet({
           }}
           aria-pressed={isBookmarked}
           aria-label={isBookmarked ? `Remove bookmark from page ${pageNumber}` : `Bookmark page ${pageNumber}`}
-          title={isBookmarked ? `Page ${pageNumber} bookmarked` : `Bookmark page ${pageNumber}`}
+          data-tooltip={isBookmarked ? `Page ${pageNumber} bookmarked` : `Bookmark page ${pageNumber}`}
         >
           <span className="mushaf-ribbon-tail" aria-hidden="true" />
         </button>
@@ -826,9 +839,12 @@ function MushafPageSheet({
                 key={`qcf:${pageNumber}`}
                 pageNumber={pageNumber}
                 editionTitle={edition.title}
+                bookmarkedAyahs={bookmarkedAyahs}
                 activeAyahKey={activeAyahKey}
                 activeWordHighlight={activeWordHighlight}
+                selectedRange={selectedRange}
                 interactive={interactive}
+                onToggleAyahBookmark={onToggleAyahBookmark}
                 onAyahClick={onAyahClick}
                 shouldIgnoreAyahClick={shouldIgnoreAyahClick}
               />
@@ -838,8 +854,11 @@ function MushafPageSheet({
                 pageNumber={pageNumber}
                 variant={edition.renderKind}
                 editionTitle={edition.title}
+                bookmarkedAyahs={bookmarkedAyahs}
                 activeAyahKey={activeAyahKey}
                 activeWordHighlight={activeWordHighlight}
+                selectedRange={selectedRange}
+                onToggleAyahBookmark={interactive ? onToggleAyahBookmark : undefined}
                 onAyahClick={
                   interactive && onAyahClick
                     ? (ayahKey, surahNumber) => onAyahClick(ayahKey, surahNumber, pageNumber)
@@ -918,7 +937,10 @@ function MushafPageSheet({
           </div>
 
           <footer className="mushaf-running-footer">
-            <span className="mushaf-page-medallion" title={`Page ${pageNumber} of ${TOTAL_MUSHAF_PAGES}`}>
+            <span
+              className="mushaf-page-medallion"
+              data-mushaf-tip={`Page ${pageNumber} of ${TOTAL_MUSHAF_PAGES}`}
+            >
               <span className="mushaf-medallion-ar" dir="rtl" lang="ar">
                 {toArabicDigits(pageNumber)}
               </span>
@@ -934,7 +956,7 @@ function MushafPageSheet({
           className={cn('mushaf-corner-turn', `mushaf-corner-${side}`)}
           onClick={onCornerTurn}
           aria-label={turnHint || 'Turn page'}
-          title={turnHint}
+          data-mushaf-tip={turnHint || undefined}
         >
           <span className="mushaf-corner-peel" aria-hidden="true" />
         </button>
@@ -943,26 +965,51 @@ function MushafPageSheet({
   )
 }
 
+function readWordRefFromElement(el: Element | null): WordRef | null {
+  const wordEl = el?.closest('[data-word-idx]')
+  if (!wordEl) return null
+  const verseKey = wordEl.getAttribute('data-verse-key')
+  const rawIdx = wordEl.getAttribute('data-word-idx')
+  if (!verseKey || rawIdx === null) return null
+  const wordIdx = Number(rawIdx)
+  const [sStr, aStr] = verseKey.split(':')
+  const surahNumber = Number(sStr)
+  const ayahNumber = Number(aStr)
+  if (!Number.isInteger(wordIdx) || wordIdx < 0 || !surahNumber || !ayahNumber) return null
+  return { surahNumber, ayahNumber, wordIdx, verseKey }
+}
+
 export function MushafBook({
   currentPage,
   isSpread,
   edition = MUSHAF_EDITIONS[0],
   bookmarkedPages,
+  bookmarkedAyahs,
   activeAyahKey,
   activeWordHighlight,
   onPageChange,
   onTogglePageBookmark,
+  onToggleAyahBookmark,
   onAyahClick,
+  onWordRangeSelect,
   onViewModeReport,
 }: MushafBookProps) {
   const [spreadFlip, setSpreadFlip] = useState<SpreadFlipState | null>(null)
   const [singleFlip, setSingleFlip] = useState<SingleFlipState | null>(null)
   const [dragTiltDeg, setDragTiltDeg] = useState(0)
+  const [selectedRange, setSelectedRange] = useState<WordSelectionRange | null>(null)
+  const [rangeDragging, setRangeDragging] = useState(false)
 
   const deskRef = useRef<HTMLDivElement>(null)
   const flipTimerRef = useRef<number | null>(null)
   const dragStartRef = useRef<{ x: number; y: number; id: number } | null>(null)
   const dragMovedRef = useRef(false)
+  const rangeAnchorRef = useRef<WordRef | null>(null)
+  const rangeStartPosRef = useRef<{ x: number; y: number; id: number } | null>(null)
+  const rangeMovedRef = useRef(false)
+  const isRangeDraggingRef = useRef(false)
+  const selectedRangeRef = useRef<WordSelectionRange | null>(null)
+  selectedRangeRef.current = selectedRange
   const shouldIgnoreAyahClick = useCallback(() => dragMovedRef.current, [])
 
   useEffect(() => {
@@ -1100,15 +1147,91 @@ export function MushafBook({
     }
   }, [currentPage, edition, finishSingleFlip, finishSpreadFlip, isSpread, leftPage, rightPage, singleFlip, spreadFlip])
 
-  // Swipe / drag gesture handler for single-page mode (and quick drag turn on touch)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && selectedRange) {
+        setSelectedRange(null)
+        onWordRangeSelect?.(null)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onWordRangeSelect, selectedRange])
+
+  useEffect(() => {
+    const onWindowPointerUp = () => {
+      if (!isRangeDraggingRef.current) return
+      isRangeDraggingRef.current = false
+      rangeAnchorRef.current = null
+      rangeStartPosRef.current = null
+      setRangeDragging(false)
+      if (rangeMovedRef.current) {
+        dragMovedRef.current = true
+        onWordRangeSelect?.(selectedRangeRef.current)
+      }
+    }
+    window.addEventListener('pointerup', onWindowPointerUp)
+    return () => window.removeEventListener('pointerup', onWindowPointerUp)
+  }, [onWordRangeSelect])
+
+  // Swipe / drag gesture handler for single-page mode + drag-to-select word range playback
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (spreadFlip || singleFlip) return
     if ((e.target as HTMLElement).closest('button')) return
     dragMovedRef.current = false
+
+    // Mouse / pen drag starting on a Qur'an word selects an exact word-to-word playback range
+    if (e.pointerType !== 'touch' && e.button === 0 && onWordRangeSelect) {
+      const startWord = readWordRefFromElement(e.target as Element | null)
+      if (startWord) {
+        // Prevent native browser text-drag from swallowing pointermove events while selecting words
+        e.preventDefault()
+        rangeAnchorRef.current = startWord
+        rangeStartPosRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+        rangeMovedRef.current = false
+        isRangeDraggingRef.current = true
+        return
+      }
+    }
+
     dragStartRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      isRangeDraggingRef.current &&
+      rangeAnchorRef.current &&
+      rangeStartPosRef.current &&
+      rangeStartPosRef.current.id === e.pointerId
+    ) {
+      const dx = e.clientX - rangeStartPosRef.current.x
+      const dy = e.clientY - rangeStartPosRef.current.y
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY)
+      const hitWord = readWordRefFromElement(hitEl)
+      const movedToOtherWord =
+        hitWord !== null &&
+        (hitWord.verseKey !== rangeAnchorRef.current.verseKey ||
+          hitWord.wordIdx !== rangeAnchorRef.current.wordIdx)
+
+      if (!rangeMovedRef.current && (movedToOtherWord || dx * dx + dy * dy > 25)) {
+        rangeMovedRef.current = true
+        dragMovedRef.current = true
+        setRangeDragging(true)
+        setHoverTip(null)
+        window.getSelection()?.removeAllRanges()
+        const initialEnd = hitWord ?? rangeAnchorRef.current
+        const nextRange = normalizeWordRange(rangeAnchorRef.current, initialEnd)
+        selectedRangeRef.current = nextRange
+        setSelectedRange(nextRange)
+      } else if (rangeMovedRef.current && hitWord) {
+        window.getSelection()?.removeAllRanges()
+        const nextRange = normalizeWordRange(rangeAnchorRef.current, hitWord)
+        selectedRangeRef.current = nextRange
+        setSelectedRange(nextRange)
+      }
+      return
+    }
+
     if (!dragStartRef.current || dragStartRef.current.id !== e.pointerId) return
     const dx = e.clientX - dragStartRef.current.x
     const dy = e.clientY - dragStartRef.current.y
@@ -1123,6 +1246,28 @@ export function MushafBook({
   }
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (
+      isRangeDraggingRef.current &&
+      rangeStartPosRef.current &&
+      rangeStartPosRef.current.id === e.pointerId
+    ) {
+      const didDrag = rangeMovedRef.current
+      isRangeDraggingRef.current = false
+      rangeAnchorRef.current = null
+      rangeStartPosRef.current = null
+      setRangeDragging(false)
+      if (didDrag) {
+        dragMovedRef.current = true
+        onWordRangeSelect?.(selectedRangeRef.current)
+      } else {
+        // Plain click without dragging clears any stale selection and lets single-ayah play run
+        selectedRangeRef.current = null
+        setSelectedRange(null)
+        onWordRangeSelect?.(null)
+      }
+      return
+    }
+
     if (!dragStartRef.current || dragStartRef.current.id !== e.pointerId) return
     const dx = e.clientX - dragStartRef.current.x
     const dy = e.clientY - dragStartRef.current.y
@@ -1137,6 +1282,29 @@ export function MushafBook({
       handleTurnPrev()
     }
   }
+
+  const [hoverTip, setHoverTip] = useState<{ text: string; x: number; y: number } | null>(null)
+
+  const handleDeskPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' || isRangeDraggingRef.current) {
+      setHoverTip((prev) => (prev ? null : prev))
+      return
+    }
+    const target = e.target as Element | null
+    const tipEl = target?.closest('[data-mushaf-tip]')
+    const text = tipEl?.getAttribute('data-mushaf-tip')
+    if (!text) {
+      setHoverTip((prev) => (prev ? null : prev))
+      return
+    }
+    const clampedX = Math.max(76, Math.min(window.innerWidth - 76, e.clientX))
+    const y = e.clientY
+    setHoverTip({ text, x: clampedX, y })
+  }, [])
+
+  const clearHoverTip = useCallback(() => {
+    setHoverTip((prev) => (prev ? null : prev))
+  }, [])
 
   const canGoPrev = isSpread ? rightPage > 1 : currentPage > 1
   const canGoNext = isSpread ? rightPage + 2 <= TOTAL_MUSHAF_PAGES : currentPage < TOTAL_MUSHAF_PAGES
@@ -1160,7 +1328,11 @@ export function MushafBook({
         'mushaf-desk',
         isSpread ? 'is-spread-mode' : 'is-single-mode',
         (spreadFlip || singleFlip) && 'is-flipping',
+        rangeDragging && 'is-range-dragging',
       )}
+      onPointerMove={handleDeskPointerMove}
+      onPointerLeave={clearHoverTip}
+      onPointerDown={clearHoverTip}
     >
       <div
         className="mushaf-stage"
@@ -1180,7 +1352,7 @@ export function MushafBook({
             disabled={!canGoNext || Boolean(spreadFlip || singleFlip)}
             onClick={handleTurnNext}
             aria-label="Turn to next spread"
-            title="Next Spread (Arrow Left)"
+            data-mushaf-tip="Next Spread (Arrow Left)"
           >
             ←
           </button>
@@ -1200,9 +1372,12 @@ export function MushafBook({
                   side="left"
                   edition={edition}
                   isBookmarked={bookmarkedPages.includes(shownLeftPage)}
+                  bookmarkedAyahs={bookmarkedAyahs}
                   activeAyahKey={activeAyahKey}
                   activeWordHighlight={activeWordHighlight}
+                  selectedRange={selectedRange}
                   onToggleBookmark={onTogglePageBookmark}
+                  onToggleAyahBookmark={onToggleAyahBookmark}
                   onAyahClick={onAyahClick}
                   shouldIgnoreAyahClick={shouldIgnoreAyahClick}
                   onCornerTurn={canGoNext ? handleTurnNext : undefined}
@@ -1222,9 +1397,12 @@ export function MushafBook({
                   side="right"
                   edition={edition}
                   isBookmarked={bookmarkedPages.includes(shownRightPage)}
+                  bookmarkedAyahs={bookmarkedAyahs}
                   activeAyahKey={activeAyahKey}
                   activeWordHighlight={activeWordHighlight}
+                  selectedRange={selectedRange}
                   onToggleBookmark={onTogglePageBookmark}
+                  onToggleAyahBookmark={onToggleAyahBookmark}
                   onAyahClick={onAyahClick}
                   shouldIgnoreAyahClick={shouldIgnoreAyahClick}
                   onCornerTurn={canGoPrev ? handleTurnPrev : undefined}
@@ -1287,9 +1465,12 @@ export function MushafBook({
                   side="single"
                   edition={edition}
                   isBookmarked={bookmarkedPages.includes(singleFlip ? singleFlip.toPage : currentPage)}
+                  bookmarkedAyahs={bookmarkedAyahs}
                   activeAyahKey={activeAyahKey}
                   activeWordHighlight={activeWordHighlight}
+                  selectedRange={selectedRange}
                   onToggleBookmark={onTogglePageBookmark}
+                  onToggleAyahBookmark={onToggleAyahBookmark}
                   onAyahClick={onAyahClick}
                   shouldIgnoreAyahClick={shouldIgnoreAyahClick}
                   onCornerTurn={canGoNext ? handleTurnNext : undefined}
@@ -1327,7 +1508,7 @@ export function MushafBook({
             disabled={!canGoPrev || Boolean(spreadFlip || singleFlip)}
             onClick={handleTurnPrev}
             aria-label="Return to previous spread"
-            title="Prev Spread (Arrow Right)"
+            data-mushaf-tip="Prev Spread (Arrow Right)"
           >
             →
           </button>
@@ -1359,6 +1540,15 @@ export function MushafBook({
             <span>Next Page</span>
             <span aria-hidden="true">→</span>
           </button>
+        </div>
+      )}
+      {hoverTip && (
+        <div
+          className={cn('mushaf-hover-tooltip', hoverTip.y < 48 && 'is-below')}
+          role="tooltip"
+          style={{ left: hoverTip.x, top: hoverTip.y }}
+        >
+          {hoverTip.text}
         </div>
       )}
     </div>

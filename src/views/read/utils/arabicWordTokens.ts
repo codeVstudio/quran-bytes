@@ -8,6 +8,55 @@ export interface ActiveWordHighlight {
   totalWords?: number
 }
 
+export interface WordRef {
+  surahNumber: number
+  ayahNumber: number
+  /** 0-based word index aligned with Quran.com Hafs recitation segments */
+  wordIdx: number
+  /** Hafs verse key e.g. "2:255" */
+  verseKey: string
+}
+
+export interface WordSelectionRange {
+  from: WordRef
+  to: WordRef
+}
+
+export function compareWordRefs(a: WordRef, b: WordRef): number {
+  if (a.surahNumber !== b.surahNumber) return a.surahNumber - b.surahNumber
+  if (a.ayahNumber !== b.ayahNumber) return a.ayahNumber - b.ayahNumber
+  return a.wordIdx - b.wordIdx
+}
+
+export function normalizeWordRange(a: WordRef, b: WordRef): WordSelectionRange {
+  return compareWordRefs(a, b) <= 0 ? { from: a, to: b } : { from: b, to: a }
+}
+
+export function isWordInSelectionRange(
+  verseKey: string,
+  wordIdx: number | null,
+  range: WordSelectionRange | null | undefined,
+): boolean {
+  if (!range || wordIdx === null) return false
+  const [sStr, aStr] = verseKey.split(':')
+  const surahNumber = Number(sStr)
+  const ayahNumber = Number(aStr)
+  if (!surahNumber || !ayahNumber) return false
+  const ref: WordRef = { surahNumber, ayahNumber, wordIdx, verseKey }
+  return compareWordRefs(ref, range.from) >= 0 && compareWordRefs(ref, range.to) <= 0
+}
+
+export function formatWordRangeLabel(range: WordSelectionRange): string {
+  const { from, to } = range
+  if (from.verseKey === to.verseKey) {
+    if (from.wordIdx === to.wordIdx) {
+      return `${from.verseKey} · word ${from.wordIdx + 1}`
+    }
+    return `${from.verseKey} · words ${from.wordIdx + 1}–${to.wordIdx + 1}`
+  }
+  return `${from.verseKey} (w${from.wordIdx + 1}) – ${to.verseKey} (w${to.wordIdx + 1})`
+}
+
 export interface ArabicWordToken {
   text: string
   wordIdx: number | null
@@ -22,6 +71,43 @@ export interface NormalizedSegment {
 
 // Matches tokens containing at least one real Arabic letter (excludes standalone waqf marks, digits, and ornaments)
 const ARABIC_LETTER_RE = /[\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06FA-\u06FC]/
+const ARABIC_LETTER_GLOBAL_RE = /[\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06FA-\u06FC]/g
+const ARABIC_MADD_GLOBAL_RE = /(?:[آاويى]|\u0670|\u0653)/g
+
+/**
+ * Estimates smooth character-weighted word-level segments across a known ayah
+ * `[startMs, endMs]` span (used for imams whose API provides ayah-level timings
+ * without recorded per-word timestamps).
+ */
+export function buildEstimatedWordSegments(
+  rawText: string | undefined,
+  startMs: number,
+  endMs: number,
+): Array<[number, number, number, number]> {
+  if (!rawText || !Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+    return []
+  }
+  const words = tokenizeArabicWords(rawText).filter((t) => t.wordIdx !== null)
+  if (words.length === 0) return []
+
+  const weights = words.map((tok) => {
+    const letters = tok.text.match(ARABIC_LETTER_GLOBAL_RE)?.length ?? 1
+    const madds = tok.text.match(ARABIC_MADD_GLOBAL_RE)?.length ?? 0
+    return Math.max(1.5, letters + madds * 0.75)
+  })
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0)
+  const durationMs = endMs - startMs
+
+  let cursor = startMs
+  return words.map((tok, i) => {
+    const wordIdx = tok.wordIdx as number
+    const slice = (weights[i] / totalWeight) * durationMs
+    const segStart = Math.round(cursor)
+    cursor += slice
+    const segEnd = i === words.length - 1 ? Math.round(endMs) : Math.max(segStart + 1, Math.round(cursor))
+    return [wordIdx, wordIdx + 1, segStart, segEnd]
+  })
+}
 
 export function tokenizeArabicWords(rawText: string): ArabicWordToken[] {
   const parts = rawText.trim().split(/\s+/).filter(Boolean)

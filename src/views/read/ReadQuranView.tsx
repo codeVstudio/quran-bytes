@@ -11,6 +11,7 @@ import {
 import { cn } from '@/utils/classNames'
 import MushafBook from './components/MushafBook'
 import QuranAudioPlayer, { type AudioPlayRequest } from './components/QuranAudioPlayer'
+import ThemedSelect from './components/ThemedSelect'
 import {
   clampMushafPage,
   getJuzForPage,
@@ -28,6 +29,7 @@ import {
   type MushafPageVerse,
   type MushafSearchResult,
 } from './api/mushafService'
+import { fetchChapterVersePages } from '@/services/quranAudioApi'
 import {
   DEFAULT_MUSHAF_EDITION_ID,
   getMushafEdition,
@@ -39,6 +41,7 @@ import {
   isWordInHighlight,
   tokenizeArabicWords,
   type ActiveWordHighlight,
+  type WordSelectionRange,
 } from './utils/arabicWordTokens'
 import './readMushaf.css'
 
@@ -111,13 +114,17 @@ export function ReadQuranView() {
   }, [lastReadSurah, searchParams])
 
   const [currentPage, setCurrentPage] = useState<number>(initialPage)
-  const [pageInput, setPageInput] = useState<string>(String(initialPage))
   const [isSpread, setIsSpread] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= SPREAD_MIN_WIDTH : true,
   )
   const [focusMode, setFocusMode] = useState(false)
   const [showTranslation, setShowTranslation] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [openSettingMenu, setOpenSettingMenu] = useState<'mushaf' | 'surah' | 'juz' | null>(null)
   const [bookmarksOpen, setBookmarksOpen] = useState(false)
+  const [bookmarkTab, setBookmarkTab] = useState<'ayahs' | 'pages'>('ayahs')
+  const settingsRef = useRef<HTMLDivElement>(null)
+  const bookmarksRef = useRef<HTMLDivElement>(null)
   const [bookmarkedPages, setBookmarkedPages] = useState<number[]>(() =>
     typeof window !== 'undefined' ? readStoredPageBookmarks() : [],
   )
@@ -140,8 +147,8 @@ export function ReadQuranView() {
   const [searchOpen, setSearchOpen] = useState(false)
 
   const audioNonceRef = useRef(0)
-  const [audioOpen, setAudioOpen] = useState(false)
   const [audioPlaying, setAudioPlaying] = useState(false)
+  const [selectedWordRange, setSelectedWordRange] = useState<WordSelectionRange | null>(null)
   const [activeAyahKey, setActiveAyahKey] = useState<string | null>(null)
   const [activeWordHighlight, setActiveWordHighlight] =
     useState<ActiveWordHighlight | null>(null)
@@ -172,7 +179,6 @@ export function ReadQuranView() {
     (targetPage: number, highlightKey?: string) => {
       const safe = clampMushafPage(targetPage)
       setCurrentPage(safe)
-      setPageInput(String(safe))
       setHighlightedVerseKey(highlightKey ?? null)
       const surah = getPrimarySurahForPage(safe)
       dispatch(setLastReadSurah(surah.number))
@@ -287,19 +293,8 @@ export function ReadQuranView() {
     [pageVersesMap, visiblePages],
   )
 
-  const handleOpenSurahAudio = useCallback(() => {
-    const surah = getPrimarySurahForPage(currentPage)
-    audioNonceRef.current += 1
-    setAudioOpen(true)
-    setAudioPlayRequest({
-      surahNumber: surah.number,
-      nonce: audioNonceRef.current,
-    })
-  }, [currentPage])
-
   const handlePlaySpecificAyah = useCallback((verse: MushafPageVerse) => {
     audioNonceRef.current += 1
-    setAudioOpen(true)
     setActiveAyahKey(verse.verseKey)
     setAudioPlayRequest({
       surahNumber: verse.surahNumber,
@@ -309,9 +304,16 @@ export function ReadQuranView() {
     })
   }, [])
 
+  const handleToggleAyahBookmark = useCallback(
+    (verseKey: string) => {
+      dispatch(toggleAyahBookmark(verseKey))
+    },
+    [dispatch],
+  )
+
   const handleMushafAyahClick = useCallback((ayahKey: string, surahNumber: number) => {
+    setSelectedWordRange(null)
     audioNonceRef.current += 1
-    setAudioOpen(true)
     setActiveAyahKey(ayahKey)
     setAudioPlayRequest({
       surahNumber,
@@ -319,6 +321,10 @@ export function ReadQuranView() {
       ayahKey,
       nonce: audioNonceRef.current,
     })
+  }, [])
+
+  const handleWordRangeSelect = useCallback((selection: WordSelectionRange | null) => {
+    setSelectedWordRange(selection)
   }, [])
 
   const handleActiveAyahChange = useCallback(
@@ -364,26 +370,147 @@ export function ReadQuranView() {
     setAudioPlaying(playing)
   }, [])
 
-  const handleSearchSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!searchQuery.trim()) {
+  const searchReqIdRef = useRef(0)
+
+  const runSearch = useCallback(
+    async (rawQuery: string) => {
+      const trimmed = rawQuery.trim()
+      if (!trimmed) {
+        searchReqIdRef.current += 1
+        setSearchResults([])
+        setSearching(false)
+        setSearchOpen(false)
+        return
+      }
+      const reqId = searchReqIdRef.current + 1
+      searchReqIdRef.current = reqId
+      setSearching(true)
+      setSearchOpen(true)
+      try {
+        const hits = await searchMushaf(trimmed, editionId)
+        if (searchReqIdRef.current !== reqId) return
+        setSearchResults(hits)
+      } finally {
+        if (searchReqIdRef.current === reqId) {
+          setSearching(false)
+        }
+      }
+    },
+    [editionId],
+  )
+
+  // Live debounced search as the user types (no need to press Enter or Search)
+  useEffect(() => {
+    const trimmed = searchQuery.trim()
+    if (!trimmed) {
+      searchReqIdRef.current += 1
       setSearchResults([])
+      setSearching(false)
       setSearchOpen(false)
       return
     }
-    setSearching(true)
-    setSearchOpen(true)
-    try {
-      const hits = await searchMushaf(searchQuery, editionId)
-      setSearchResults(hits)
-    } finally {
-      setSearching(false)
-    }
-  }
+    const timer = window.setTimeout(() => {
+      void runSearch(trimmed)
+    }, 220)
+    return () => window.clearTimeout(timer)
+  }, [runSearch, searchQuery])
 
-  const isCurrentBookmarked = isSpread
-    ? bookmarkedPages.includes(rightPage) || bookmarkedPages.includes(leftPage)
-    : bookmarkedPages.includes(currentPage)
+  const mushafSelectOptions = useMemo(
+    () =>
+      MUSHAF_EDITIONS.map((ed) => ({
+        value: ed.id,
+        label: ed.title,
+      })),
+    [],
+  )
+
+  const surahSelectOptions = useMemo(
+    () =>
+      MUSHAF_SURAHS.map((item) => ({
+        value: String(item.number),
+        label: `${item.number}. ${item.englishName}`,
+      })),
+    [],
+  )
+
+  const juzSelectOptions = useMemo(
+    () =>
+      MUSHAF_JUZS.map((j) => ({
+        value: String(j.number),
+        label: `Juz ${j.number}`,
+      })),
+    [],
+  )
+
+  const sortedBookmarkedAyahs = useMemo(() => {
+    return [...bookmarkedAyahs].sort((a, b) => {
+      const [s1, a1] = a.split(':').map(Number)
+      const [s2, a2] = b.split(':').map(Number)
+      if ((s1 || 0) !== (s2 || 0)) return (s1 || 0) - (s2 || 0)
+      return (a1 || 0) - (a2 || 0)
+    })
+  }, [bookmarkedAyahs])
+
+  const handleJumpToBookmarkedAyah = useCallback(
+    async (verseKey: string) => {
+      const [sNum] = verseKey.split(':').map(Number)
+      const meta = getSurahByNumber(sNum || 1)
+      setBookmarksOpen(false)
+      try {
+        const pageMap = await fetchChapterVersePages(meta.number)
+        const targetPage = pageMap[verseKey] ?? meta.startPage
+        goToPage(targetPage, verseKey)
+      } catch {
+        const hits = await searchMushaf(verseKey, editionId).catch(() => [])
+        goToPage(hits[0]?.pageNumber ?? meta.startPage, verseKey)
+      }
+    },
+    [editionId, goToPage],
+  )
+
+  useEffect(() => {
+    if (!bookmarksOpen) return
+    const handlePointerDown = (e: MouseEvent) => {
+      if (bookmarksRef.current && !bookmarksRef.current.contains(e.target as Node)) {
+        setBookmarksOpen(false)
+      }
+    }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBookmarksOpen(false)
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    window.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      window.removeEventListener('keydown', handleEsc)
+    }
+  }, [bookmarksOpen])
+
+  useEffect(() => {
+    if (!settingsOpen) {
+      setOpenSettingMenu(null)
+      return
+    }
+    const handlePointerDown = (e: MouseEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
+        setSettingsOpen(false)
+      }
+    }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSettingsOpen(false)
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    window.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      window.removeEventListener('keydown', handleEsc)
+    }
+  }, [settingsOpen])
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    void runSearch(searchQuery)
+  }
 
   return (
     <SubpageLayout
@@ -392,110 +519,126 @@ export function ReadQuranView() {
       <div className="subpage-topbar">
         <Link
           to="/get-started"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
+          className="mushaf-back-btn"
+          aria-label="Back to Explore"
         >
-          <span aria-hidden="true">←</span>
-          <span>Back to Explore</span>
+          <span className="mushaf-back-arrow" aria-hidden="true">←</span>
+          <span className="mushaf-back-label">Back to Explore</span>
         </Link>
 
-        <div className="mushaf-action-pills" role="toolbar" aria-label="Mushaf reading tools">
-          <button
-            id="mushaf-translation-toggle"
-            type="button"
-            className={cn('pill-btn', showTranslation && 'is-active')}
-            onClick={() => setShowTranslation((prev) => !prev)}
-            aria-pressed={showTranslation}
-          >
-            Translation
-          </button>
-
-          <button
-            id="mushaf-listen-btn"
-            type="button"
-            className={cn('pill-btn pill-btn-primary', (audioOpen || audioPlaying) && 'is-active')}
-            onClick={handleOpenSurahAudio}
-          >
-            {audioPlaying ? 'Audio Playing' : 'Listen'}
-          </button>
-
-          <button
-            id="mushaf-bookmark-btn"
-            type="button"
-            className={cn('pill-btn', isCurrentBookmarked && 'is-active')}
-            onClick={() => handleTogglePageBookmark(currentPage)}
-            aria-pressed={isCurrentBookmarked}
-          >
-            {isCurrentBookmarked ? 'Page Saved' : 'Bookmark Page'}
-          </button>
-
-          <div className="mushaf-bookmark-popover">
+        <div className="mushaf-topbar-actions">
+          <div className="mushaf-settings-wrap" ref={bookmarksRef}>
             <button
-              id="mushaf-saved-list-btn"
+              id="mushaf-bookmarks-btn"
               type="button"
-              className={cn('pill-btn', bookmarksOpen && 'is-active')}
-              onClick={() => setBookmarksOpen((prev) => !prev)}
+              className={cn('mushaf-settings-btn mushaf-bookmarks-btn', bookmarksOpen && 'is-open')}
+              onClick={() => {
+                setSettingsOpen(false)
+                setBookmarksOpen((prev) => !prev)
+              }}
               aria-expanded={bookmarksOpen}
+              aria-label="Bookmarks"
             >
-              Saved ({bookmarkedPages.length + bookmarkedAyahs.length})
+              <span className="mushaf-settings-label">Bookmarks</span>
+              <span className="mushaf-settings-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill={bookmarkedAyahs.length + bookmarkedPages.length > 0 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
             </button>
 
             {bookmarksOpen && (
-              <div className="mushaf-popover-panel" role="region" aria-label="Saved bookmarks">
-                <div className="mushaf-bookmark-group">
-                  <p className="mushaf-popover-title">Bookmarked Pages ({bookmarkedPages.length})</p>
-                  {bookmarkedPages.length === 0 ? (
-                    <p className="mushaf-empty-note">Click the ribbon corner or “Bookmark Page” to save a page.</p>
+              <div className="mushaf-bookmarks-panel" role="dialog" aria-label="Bookmarks">
+                <div className="mushaf-settings-head">
+                  <div className="mushaf-bm-tabs" role="tablist" aria-label="Bookmark type">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={bookmarkTab === 'ayahs'}
+                      className={cn('mushaf-bm-tab', bookmarkTab === 'ayahs' && 'is-active')}
+                      onClick={() => setBookmarkTab('ayahs')}
+                    >
+                      Ayahs ({sortedBookmarkedAyahs.length})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={bookmarkTab === 'pages'}
+                      className={cn('mushaf-bm-tab', bookmarkTab === 'pages' && 'is-active')}
+                      onClick={() => setBookmarkTab('pages')}
+                    >
+                      Pages ({bookmarkedPages.length})
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="mini-action-btn mushaf-settings-close"
+                    onClick={() => setBookmarksOpen(false)}
+                    aria-label="Close bookmarks"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="mushaf-bm-list" role="tabpanel">
+                  {bookmarkTab === 'ayahs' ? (
+                    sortedBookmarkedAyahs.length === 0 ? (
+                      <p className="mushaf-bm-empty">Click an ayah number to bookmark it.</p>
+                    ) : (
+                      sortedBookmarkedAyahs.map((refKey) => {
+                        const [sNum] = refKey.split(':').map(Number)
+                        const meta = getSurahByNumber(sNum || 1)
+                        return (
+                          <div key={`bm-a-${refKey}`} className="mushaf-bm-row">
+                            <button
+                              type="button"
+                              className="mushaf-bm-item"
+                              onClick={() => void handleJumpToBookmarkedAyah(refKey)}
+                            >
+                              <span className="mushaf-bm-item-main">{meta.englishName}</span>
+                              <span className="mushaf-bm-item-meta">{refKey} →</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="mushaf-bm-remove"
+                              onClick={() => dispatch(toggleAyahBookmark(refKey))}
+                              aria-label={`Remove bookmark for ayah ${refKey}`}
+                              title="Remove"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        )
+                      })
+                    )
+                  ) : bookmarkedPages.length === 0 ? (
+                    <p className="mushaf-bm-empty">Click the page ribbon to bookmark a page.</p>
                   ) : (
                     bookmarkedPages.map((p) => {
                       const s = getPrimarySurahForPage(p)
                       return (
-                        <button
-                          key={`bm-p-${p}`}
-                          type="button"
-                          className="mushaf-bookmark-item"
-                          onClick={() => {
-                            goToPage(p)
-                            setBookmarksOpen(false)
-                          }}
-                        >
-                          <span className="mushaf-search-item-head">
-                            <span>Page {p}</span>
-                            <span>{s.englishName} →</span>
-                          </span>
-                        </button>
-                      )
-                    })
-                  )}
-                </div>
-
-                <div className="mushaf-bookmark-group">
-                  <p className="mushaf-popover-title">Saved Ayahs ({bookmarkedAyahs.length})</p>
-                  {bookmarkedAyahs.length === 0 ? (
-                    <p className="mushaf-empty-note">Open Translation to bookmark individual verses.</p>
-                  ) : (
-                    bookmarkedAyahs.map((refKey) => {
-                      const [sNum] = refKey.split(':').map(Number)
-                      const meta = getSurahByNumber(sNum || 1)
-                      return (
-                        <button
-                          key={`bm-a-${refKey}`}
-                          type="button"
-                          className="mushaf-bookmark-item"
-                          onClick={() => {
-                            void searchMushaf(refKey, editionId).then((hits) => {
-                              goToPage(hits[0]?.pageNumber ?? meta.startPage, refKey)
-                              setShowTranslation(true)
+                        <div key={`bm-p-${p}`} className="mushaf-bm-row">
+                          <button
+                            type="button"
+                            className="mushaf-bm-item"
+                            onClick={() => {
+                              goToPage(p)
                               setBookmarksOpen(false)
-                            })
-                          }}
-                        >
-                          <span className="mushaf-search-item-head">
-                            <span>
-                              {meta.englishName} ({refKey})
-                            </span>
-                            <span>Open →</span>
-                          </span>
-                        </button>
+                            }}
+                          >
+                            <span className="mushaf-bm-item-main">Page {p}</span>
+                            <span className="mushaf-bm-item-meta">{s.englishName} →</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="mushaf-bm-remove"
+                            onClick={() => handleTogglePageBookmark(p)}
+                            aria-label={`Remove bookmark for page ${p}`}
+                            title="Remove"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       )
                     })
                   )}
@@ -504,23 +647,93 @@ export function ReadQuranView() {
             )}
           </div>
 
-          <button
-            id="mushaf-focus-btn"
-            type="button"
-            className={cn('pill-btn', focusMode && 'is-active')}
-            onClick={() => setFocusMode((prev) => !prev)}
-            aria-pressed={focusMode}
-          >
-            Focus
+          <div className="mushaf-settings-wrap" ref={settingsRef}>
+            <button
+              id="mushaf-settings-btn"
+              type="button"
+              className={cn('mushaf-settings-btn', settingsOpen && 'is-open')}
+              onClick={() => {
+                setBookmarksOpen(false)
+                setSettingsOpen((prev) => !prev)
+              }}
+              aria-expanded={settingsOpen}
+              aria-label="Mushaf settings"
+            >
+            <span className="mushaf-settings-label">Settings</span>
+            <span className="mushaf-settings-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              </svg>
+            </span>
           </button>
-        </div>
 
-        <Link
-          to={`/translation?surah=${currentSurah.number}`}
-          className="topbar-secondary-link"
-        >
-          Open Translation View ↗
-        </Link>
+          {settingsOpen && (
+            <div className="mushaf-settings-panel" role="dialog" aria-label="Mushaf settings">
+              <div className="mushaf-settings-head">
+                <p className="mushaf-popover-title">Settings</p>
+                <button
+                  type="button"
+                  className="mini-action-btn mushaf-settings-close"
+                  onClick={() => setSettingsOpen(false)}
+                  aria-label="Close settings"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="mushaf-settings-field">
+                <label htmlFor="reader-mushaf-select">Mushaf</label>
+                <ThemedSelect
+                  id="reader-mushaf-select"
+                  value={mushafEditionId}
+                  options={mushafSelectOptions}
+                  isOpen={openSettingMenu === 'mushaf'}
+                  onOpenChange={(open) => setOpenSettingMenu(open ? 'mushaf' : null)}
+                  ariaLabel="Choose Mushaf edition"
+                  onChange={(next) => {
+                    if (isValidMushafEditionId(next)) {
+                      handleSelectMushaf(next)
+                    }
+                  }}
+                />
+              </div>
+
+              <div className="mushaf-settings-field">
+                <label htmlFor="reader-surah-select">Surah</label>
+                <ThemedSelect
+                  id="reader-surah-select"
+                  value={String(currentSurah.number)}
+                  options={surahSelectOptions}
+                  isOpen={openSettingMenu === 'surah'}
+                  onOpenChange={(open) => setOpenSettingMenu(open ? 'surah' : null)}
+                  ariaLabel="Choose Surah"
+                  onChange={(next) => {
+                    const targetSurah = getSurahByNumber(Number(next))
+                    goToPage(targetSurah.startPage)
+                  }}
+                />
+              </div>
+
+              <div className="mushaf-settings-field">
+                <label htmlFor="reader-juz-select">Juz</label>
+                <ThemedSelect
+                  id="reader-juz-select"
+                  value={String(currentJuz.number)}
+                  options={juzSelectOptions}
+                  isOpen={openSettingMenu === 'juz'}
+                  onOpenChange={(open) => setOpenSettingMenu(open ? 'juz' : null)}
+                  ariaLabel="Choose Juz"
+                  onChange={(next) => {
+                    const j = MUSHAF_JUZS[Number(next) - 1]
+                    if (j) goToPage(j.startPage)
+                  }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+        </div>
       </div>
 
       <header className="mushaf-header">
@@ -551,16 +764,14 @@ export function ReadQuranView() {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
-                if (!e.target.value.trim()) setSearchOpen(false)
               }}
               onFocus={() => {
-                if (searchResults.length > 0) setSearchOpen(true)
+                if (searchQuery.trim() && (searchResults.length > 0 || searching)) {
+                  setSearchOpen(true)
+                }
               }}
               aria-label="Search Quran verses, Surahs, or Mushaf page numbers"
             />
-            <button type="submit" className="pill-btn" aria-label="Search Quran">
-              {searching ? 'Searching…' : 'Search'}
-            </button>
 
             {searchOpen && (
               <div className="mushaf-search-panel" role="region" aria-label="Quran search results">
@@ -609,105 +820,6 @@ export function ReadQuranView() {
               </div>
             )}
           </form>
-
-          <div className="mushaf-primary-controls">
-            <div className="control-group">
-              <label className="sr-only" htmlFor="reader-mushaf-select">
-                Choose Mushaf edition
-              </label>
-              <select
-                id="reader-mushaf-select"
-                className="editorial-select mushaf-select mushaf-select-edition"
-                value={mushafEditionId}
-                onChange={(e) => {
-                  const next = e.target.value
-                  if (isValidMushafEditionId(next)) {
-                    handleSelectMushaf(next)
-                  }
-                }}
-              >
-                {MUSHAF_EDITIONS.map((ed) => (
-                  <option key={ed.id} value={ed.id}>
-                    {ed.order}. {ed.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="control-group">
-              <label className="sr-only" htmlFor="reader-surah-select">
-                Choose Surah
-              </label>
-              <select
-                id="reader-surah-select"
-                className="editorial-select mushaf-select"
-                value={currentSurah.number}
-                onChange={(e) => {
-                  const targetSurah = getSurahByNumber(Number(e.target.value))
-                  goToPage(targetSurah.startPage)
-                }}
-              >
-                {MUSHAF_SURAHS.map((item) => (
-                  <option key={item.number} value={item.number}>
-                    {item.number}. {item.englishName} (p.{item.startPage})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="control-group">
-              <label className="sr-only" htmlFor="reader-juz-select">
-                Choose Juz
-              </label>
-              <select
-                id="reader-juz-select"
-                className="editorial-select mushaf-select mushaf-select-juz"
-                value={currentJuz.number}
-                onChange={(e) => {
-                  const j = MUSHAF_JUZS[Number(e.target.value) - 1]
-                  if (j) goToPage(j.startPage)
-                }}
-              >
-                {MUSHAF_JUZS.map((j) => (
-                  <option key={j.number} value={j.number}>
-                    Juz {j.number} (p.{j.startPage})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <form
-              className="mushaf-page-jump"
-              onSubmit={(e) => {
-                e.preventDefault()
-                const parsed = Number(pageInput)
-                if (Number.isFinite(parsed)) {
-                  goToPage(parsed)
-                }
-              }}
-            >
-              <label htmlFor="reader-page-input">Page</label>
-              <input
-                id="reader-page-input"
-                type="number"
-                min={1}
-                max={TOTAL_MUSHAF_PAGES}
-                className="mushaf-page-input"
-                value={pageInput}
-                onChange={(e) => setPageInput(e.target.value)}
-                onBlur={() => {
-                  const parsed = Number(pageInput)
-                  if (Number.isFinite(parsed) && parsed >= 1 && parsed <= TOTAL_MUSHAF_PAGES) {
-                    if (parsed !== currentPage) goToPage(parsed)
-                  } else {
-                    setPageInput(String(currentPage))
-                  }
-                }}
-                aria-label="Mushaf page number (1 to 604)"
-              />
-              <span>/ {TOTAL_MUSHAF_PAGES}</span>
-            </form>
-          </div>
         </div>
       </header>
 
@@ -716,11 +828,14 @@ export function ReadQuranView() {
         isSpread={isSpread}
         edition={activeMushaf}
         bookmarkedPages={bookmarkedPages}
+        bookmarkedAyahs={bookmarkedAyahs}
         activeAyahKey={activeAyahKey}
         activeWordHighlight={activeWordHighlight}
         onPageChange={(page) => goToPage(page)}
         onTogglePageBookmark={handleTogglePageBookmark}
+        onToggleAyahBookmark={handleToggleAyahBookmark}
         onAyahClick={handleMushafAyahClick}
+        onWordRangeSelect={handleWordRangeSelect}
       />
 
       {showTranslation && (
@@ -853,16 +968,12 @@ export function ReadQuranView() {
       )}
 
       <QuranAudioPlayer
-        isOpen={audioOpen}
+        isOpen
+        alwaysVisible
         activeEdition={activeMushaf}
         initialSurahNumber={currentSurah.number}
         playRequest={audioPlayRequest}
-        onClose={() => {
-          setAudioOpen(false)
-          setAudioPlaying(false)
-          setActiveAyahKey(null)
-          setActiveWordHighlight(null)
-        }}
+        selectedWordRange={selectedWordRange}
         onActiveAyahChange={handleActiveAyahChange}
         onActiveWordChange={setActiveWordHighlight}
         onActiveSurahChange={handleActiveSurahChange}

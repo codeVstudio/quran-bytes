@@ -10,8 +10,8 @@
 }
 
 .mushaf-reader-shell.subpage-shell.is-immersive-shell {
-  padding-top: clamp(14px, 2.2vh, 24px);
-  padding-bottom: 36px;
+  padding-top: 10px;
+  padding-bottom: 14px;
 }
 
 .mushaf-reader-shell .subpage-topbar {
@@ -21,12 +21,546 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  margin-bottom: 10px;
-  padding-bottom: 4px;
+  margin-bottom: 4px;
+  padding-bottom: 0;
 }
 
 .mushaf-reader-shell .subpage-container {
+  position: relative;
   max-width: min(1400px, calc(100vw - 32px));
+}
+
+@media (min-width: 840px) {
+  .mushaf-reader-shell .subpage-topbar {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    right: 0;
+    margin-bottom: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .mushaf-reader-shell .subpage-topbar > * {
+    pointer-events: auto;
+  }
+}
+
+.mushaf-back-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 55, 39, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  color: #103727;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(13, 20, 17, 0.06);
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-back-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-back-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  transform: translateX(-6px);
+  overflow: hidden;
+  transition:
+    max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin-left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-back-btn:hover,
+.mushaf-back-btn:focus-visible {
+  background: #ffffff;
+  border-color: rgba(166, 126, 45, 0.48);
+  padding: 0 15px 0 12px;
+  box-shadow: 0 6px 18px rgba(16, 55, 39, 0.12);
+}
+
+.mushaf-back-btn:hover .mushaf-back-arrow,
+.mushaf-back-btn:focus-visible .mushaf-back-arrow {
+  transform: translateX(-2px);
+}
+
+.mushaf-back-btn:hover .mushaf-back-label,
+.mushaf-back-btn:focus-visible .mushaf-back-label {
+  max-width: 140px;
+  opacity: 1;
+  margin-left: 8px;
+  transform: translateX(0);
+}
+
+.mushaf-back-btn:focus-visible {
+  outline: 2px solid #c2a15a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mushaf-back-btn,
+  .mushaf-back-arrow,
+  .mushaf-back-label,
+  .mushaf-settings-btn,
+  .mushaf-settings-icon,
+  .mushaf-settings-label {
+    transition: none;
+  }
+}
+
+/* Expanding top-right Bookmarks & Settings buttons and dropdown popovers */
+.mushaf-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mushaf-bookmarks-btn:hover .mushaf-settings-icon,
+.mushaf-bookmarks-btn:focus-visible .mushaf-settings-icon,
+.mushaf-bookmarks-btn.is-open .mushaf-settings-icon {
+  transform: translateY(-1px);
+}
+
+.mushaf-bookmarks-btn:hover .mushaf-settings-label,
+.mushaf-bookmarks-btn:focus-visible .mushaf-settings-label,
+.mushaf-bookmarks-btn.is-open .mushaf-settings-label {
+  max-width: 100px;
+}
+
+.mushaf-bookmarks-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(236px, calc(100vw - 32px));
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(166, 126, 45, 0.45);
+  background: #fcf9f0;
+  box-shadow: 0 12px 28px rgba(13, 20, 17, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 50;
+  text-align: left;
+}
+
+.mushaf-bm-tabs {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.mushaf-bm-tab {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mushaf-bm-tab:hover {
+  background: rgba(194, 161, 90, 0.16);
+  color: #103727;
+}
+
+.mushaf-bm-tab.is-active {
+  background: rgba(16, 55, 39, 0.1);
+  border-color: rgba(16, 55, 39, 0.24);
+  color: #103727;
+}
+
+.mushaf-bm-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 126, 45, 0.45) transparent;
+}
+
+.mushaf-bm-empty {
+  margin: 4px 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.mushaf-bm-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mushaf-bm-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(166, 126, 45, 0.24);
+  background: #fbf7ec;
+  color: #103727;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.mushaf-bm-item:hover {
+  background: rgba(194, 161, 90, 0.22);
+  border-color: rgba(166, 126, 45, 0.55);
+}
+
+.mushaf-bm-item-main {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mushaf-bm-item-meta {
+  font-size: 10.5px;
+  color: var(--gold-text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mushaf-bm-remove {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.mushaf-bm-remove:hover {
+  background: rgba(156, 52, 42, 0.12);
+  color: #7c241b;
+}
+
+.mushaf-settings-wrap {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+.mushaf-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 55, 39, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  color: #103727;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(13, 20, 17, 0.06);
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-settings-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-settings-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-right: 0;
+  transform: translateX(6px);
+  overflow: hidden;
+  transition:
+    max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin-right 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-settings-btn:hover,
+.mushaf-settings-btn:focus-visible,
+.mushaf-settings-btn.is-open {
+  background: #ffffff;
+  border-color: rgba(166, 126, 45, 0.48);
+  padding: 0 11px 0 14px;
+  box-shadow: 0 6px 18px rgba(16, 55, 39, 0.12);
+}
+
+.mushaf-settings-btn:hover .mushaf-settings-icon,
+.mushaf-settings-btn:focus-visible .mushaf-settings-icon,
+.mushaf-settings-btn.is-open .mushaf-settings-icon {
+  transform: rotate(45deg);
+}
+
+.mushaf-settings-btn:hover .mushaf-settings-label,
+.mushaf-settings-btn:focus-visible .mushaf-settings-label,
+.mushaf-settings-btn.is-open .mushaf-settings-label {
+  max-width: 90px;
+  opacity: 1;
+  margin-right: 7px;
+  transform: translateX(0);
+}
+
+.mushaf-settings-btn:focus-visible {
+  outline: 2px solid #c2a15a;
+  outline-offset: 2px;
+}
+
+.mushaf-settings-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(210px, calc(100vw - 32px));
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(166, 126, 45, 0.45);
+  background: #fcf9f0;
+  box-shadow: 0 12px 28px rgba(13, 20, 17, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 50;
+  text-align: left;
+}
+
+.mushaf-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+.mushaf-settings-head .mushaf-popover-title {
+  margin-bottom: 0;
+  font-size: 10px;
+}
+
+.mushaf-settings-close {
+  min-height: 20px;
+  min-width: 20px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+.mushaf-settings-field {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+}
+
+.mushaf-settings-field > label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.mushaf-settings-panel .mushaf-tsel-trigger {
+  min-height: 26px;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  gap: 4px;
+  border-radius: 6px;
+}
+
+.mushaf-settings-panel .mushaf-tsel-option {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.mushaf-settings-select {
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+/* Parchment / Gold / Emerald Themed Dropdown Menu */
+.mushaf-tsel {
+  position: relative;
+  width: 100%;
+}
+
+.mushaf-tsel-trigger {
+  width: 100%;
+  min-height: 29px;
+  padding: 3px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-radius: 7px;
+  border: 1px solid rgba(166, 126, 45, 0.38);
+  background: #fbf7ec;
+  color: #103727;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mushaf-tsel-trigger:hover,
+.mushaf-tsel.is-open .mushaf-tsel-trigger {
+  background: #ffffff;
+  border-color: rgba(166, 126, 45, 0.72);
+  box-shadow: 0 3px 10px rgba(16, 55, 39, 0.08);
+}
+
+.mushaf-tsel-trigger:focus-visible {
+  outline: 2px solid #c2a15a;
+  outline-offset: 1px;
+}
+
+.mushaf-tsel-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mushaf-tsel-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #8f6b20;
+  transition: transform 0.2s ease;
+}
+
+.mushaf-tsel.is-open .mushaf-tsel-chevron {
+  transform: rotate(180deg);
+}
+
+.mushaf-tsel-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 196px;
+  overflow-y: auto;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(166, 126, 45, 0.45);
+  background: linear-gradient(180deg, #fcf9f0 0%, #f6efdd 100%);
+  box-shadow: 0 12px 28px rgba(13, 20, 17, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(166, 126, 45, 0.45) transparent;
+}
+
+.mushaf-tsel.is-up .mushaf-tsel-menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.qap-range-inputs .mushaf-tsel {
+  flex: 1 1 142px;
+  min-width: 142px;
+}
+
+.qap-range-inputs .mushaf-tsel-trigger {
+  min-height: 28px;
+  padding: 2px 7px;
+  font-size: 11.5px;
+}
+
+.mushaf-tsel-option {
+  width: 100%;
+  padding: 4px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #243028;
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.mushaf-tsel-option:hover,
+.mushaf-tsel-option:focus-visible {
+  background: rgba(194, 161, 90, 0.22);
+  color: #103727;
+  outline: none;
+}
+
+.mushaf-tsel-option.is-selected {
+  background: rgba(16, 55, 39, 0.1);
+  color: #103727;
+  font-weight: 600;
+}
+
+.mushaf-tsel-option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mushaf-tsel-check {
+  color: #a67e2d;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .mushaf-reader-shell.is-focus-mode .subpage-topbar,
@@ -45,13 +579,18 @@
 /* Header & Navigation Bar */
 .mushaf-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px 16px;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
   border-bottom: 1px solid var(--line);
+}
+
+.mushaf-title-block {
+  width: 100%;
+  text-align: center;
 }
 
 .mushaf-title-block .subpage-kicker {
@@ -67,6 +606,7 @@
   margin-top: 4px;
   font-size: 12px;
   color: var(--muted);
+  text-align: center;
 }
 
 .mushaf-meta-ar {
@@ -80,9 +620,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 8px 12px;
-  flex: 1 1 560px;
+  width: 100%;
 }
 
 .mushaf-primary-controls {
@@ -314,8 +854,8 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  margin-bottom: 36px;
-  gap: 10px;
+  margin-bottom: 12px;
+  gap: 8px;
 }
 
 .mushaf-stage {
@@ -324,7 +864,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: 4px 4px 16px;
+  padding: 2px 4px 8px;
   overflow-x: clip;
   touch-action: pan-y;
 }
@@ -380,7 +920,7 @@
 .mushaf-cover {
   position: relative;
   border-radius: 14px;
-  padding: 12px 14px;
+  padding: 8px 11px;
   background:
     linear-gradient(155deg, #134a37 0%, var(--green) 42%, #0b2f23 100%);
   border: 1px solid rgba(194, 161, 90, 0.44);
@@ -392,7 +932,7 @@
 }
 
 .mushaf-desk.is-spread-mode .mushaf-cover {
-  width: min(100%, 1060px);
+  width: min(100%, 1060px, max(680px, calc((100dvh - 120px) * 1.24)));
 }
 
 .mushaf-desk.is-single-mode .mushaf-cover {
@@ -411,7 +951,7 @@
 
 @media (max-width: 1199px) {
   .mushaf-desk.is-spread-mode .mushaf-cover {
-    width: min(100%, 940px);
+    width: min(100%, 940px, max(680px, calc((100dvh - 120px) * 1.24)));
   }
 }
 
@@ -425,7 +965,7 @@
 /* Inner antique-gold ruled hardcover trim */
 .mushaf-cover-lining {
   position: absolute;
-  inset: 5px;
+  inset: 4px;
   border-radius: 10px;
   border: 1px solid rgba(194, 161, 90, 0.32);
   pointer-events: none;
@@ -648,7 +1188,7 @@
   z-index: 2;
   flex: 1 1 auto;
   min-height: 0;
-  margin: clamp(5px, 0.8vw, 10px);
+  margin: clamp(3px, 0.45vw, 6px) clamp(5px, 0.7vw, 9px);
   padding: 2px;
   border: 1px solid rgba(15, 61, 46, 0.36);
   border-radius: 3px;
@@ -693,7 +1233,7 @@
 .mushaf-frame-inner {
   flex: 1 1 auto;
   min-height: 0;
-  padding: clamp(4px, 0.65vw, 8px) clamp(6px, 0.95vw, 11px);
+  padding: clamp(2px, 0.35vw, 5px) clamp(5px, 0.85vw, 10px);
   border: 1px solid rgba(176, 141, 69, 0.56);
   display: flex;
   flex-direction: column;
@@ -706,7 +1246,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: clamp(3px, 0.5vh, 6px);
+  padding-bottom: clamp(2px, 0.3vh, 4px);
   border-bottom: 1px solid rgba(173, 146, 86, 0.34);
   font-size: clamp(9.5px, 0.95vw, 12.5px);
   color: var(--green);
@@ -738,7 +1278,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(8px, 1.5vh, 14px) clamp(4px, 0.8%, 10px);
+  padding: clamp(2px, 0.45vh, 5px) clamp(2px, 0.5%, 6px);
 }
 
 .mushaf-calligraphy-stage {
@@ -872,7 +1412,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding-top: clamp(3px, 0.45vh, 6px);
+  padding-top: clamp(2px, 0.3vh, 4px);
   border-top: 1px solid rgba(173, 146, 86, 0.34);
   flex-shrink: 0;
 }
@@ -908,57 +1448,181 @@
 .mushaf-ribbon-btn {
   position: absolute;
   top: 0;
-  z-index: 6;
-  width: 20px;
-  height: 20px;
+  z-index: 8;
+  width: 28px;
+  height: 34px;
   padding: 0;
   display: flex;
   justify-content: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  opacity: 0.92;
   transition: height 0.22s ease, opacity 0.2s ease;
-  opacity: 0.45;
 }
 
 .mushaf-sheet-left .mushaf-ribbon-btn {
-  left: 6px;
+  left: 8px;
 }
 
 .mushaf-sheet-right .mushaf-ribbon-btn,
 .mushaf-sheet-single .mushaf-ribbon-btn {
-  right: 6px;
+  right: 8px;
 }
 
 .mushaf-sheet-left .mushaf-running-header {
-  padding-left: 16px;
+  padding-left: 26px;
 }
 
 .mushaf-sheet-right .mushaf-running-header,
 .mushaf-sheet-single .mushaf-running-header {
-  padding-right: 16px;
+  padding-right: 26px;
 }
 
 .mushaf-ribbon-btn:hover,
-.mushaf-ribbon-btn:focus-visible,
-.mushaf-ribbon-btn.is-saved {
+.mushaf-ribbon-btn:focus-visible {
   opacity: 1;
+  height: 40px;
+}
+
+.mushaf-ribbon-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .mushaf-ribbon-btn.is-saved {
-  height: 30px;
+  opacity: 1;
+  height: 48px;
 }
 
 .mushaf-ribbon-tail {
-  width: 14px;
+  width: 22px;
   height: 100%;
-  background: #cfc6ae;
-  border-inline: 1px solid rgba(194, 161, 90, 0.6);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
-  transition: background 0.2s ease;
+  background: linear-gradient(180deg, #e7d5a8 0%, #c6a662 100%);
+  border-inline: 1.5px solid rgba(154, 118, 44, 0.9);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  filter: drop-shadow(0 3px 5px rgba(16, 55, 39, 0.24));
+  transition: background 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+.mushaf-ribbon-btn:hover .mushaf-ribbon-tail {
+  background: linear-gradient(180deg, #f0e1ba 0%, #d1b26d 100%);
 }
 
 .mushaf-ribbon-btn.is-saved .mushaf-ribbon-tail {
-  background: linear-gradient(180deg, #16543f 0%, var(--green) 100%);
-  border-inline: 1px solid var(--gold);
+  background: linear-gradient(180deg, #1b654c 0%, var(--green) 100%);
+  border-inline: 1.5px solid var(--gold);
+  filter: drop-shadow(0 5px 8px rgba(16, 55, 39, 0.34));
+}
+
+/* Themed Tooltip for Bookmark Ribbon */
+.mushaf-ribbon-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: 7px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--green);
+  background: linear-gradient(180deg, #fcf8ec 0%, #f1e6c9 100%);
+  border: 1px solid rgba(173, 146, 86, 0.8);
+  box-shadow: 0 6px 14px rgba(16, 55, 39, 0.16);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.mushaf-ribbon-btn::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  width: 7px;
+  height: 7px;
+  background: #f6eed8;
+  border: 1px solid rgba(173, 146, 86, 0.8);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.mushaf-sheet-left .mushaf-ribbon-btn::after {
+  left: calc(100% + 7px);
+  transform: translateX(-4px);
+}
+
+.mushaf-sheet-left .mushaf-ribbon-btn::before {
+  left: calc(100% + 4px);
+  border-top: 0;
+  border-right: 0;
+  transform: translateX(-4px) rotate(45deg);
+}
+
+.mushaf-sheet-right .mushaf-ribbon-btn::after,
+.mushaf-sheet-single .mushaf-ribbon-btn::after {
+  right: calc(100% + 7px);
+  transform: translateX(4px);
+}
+
+.mushaf-sheet-right .mushaf-ribbon-btn::before,
+.mushaf-sheet-single .mushaf-ribbon-btn::before {
+  right: calc(100% + 4px);
+  border-bottom: 0;
+  border-left: 0;
+  transform: translateX(4px) rotate(45deg);
+}
+
+.mushaf-ribbon-btn.is-saved::after {
+  color: #fcf8ec;
+  background: linear-gradient(180deg, #1b654c 0%, var(--green) 100%);
+  border-color: var(--gold);
+  box-shadow: 0 6px 16px rgba(16, 55, 39, 0.24);
+}
+
+.mushaf-ribbon-btn.is-saved::before {
+  background: #15533e;
+  border-color: var(--gold);
+}
+
+.mushaf-ribbon-btn:hover::after,
+.mushaf-ribbon-btn:focus-visible::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.mushaf-ribbon-btn:hover::before,
+.mushaf-ribbon-btn:focus-visible::before {
+  opacity: 1;
+  transform: translateX(0) rotate(45deg);
+}
+
+/* Shared Theme-Matched Floating Tooltip for Mushaf Page Controls & Ayahs */
+.mushaf-hover-tooltip {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--green);
+  background: linear-gradient(180deg, #fcf8ec 0%, #f1e6c9 100%);
+  border: 1px solid rgba(173, 146, 86, 0.85);
+  box-shadow: 0 8px 18px rgba(16, 55, 39, 0.18);
+  transform: translate(-50%, calc(-100% - 14px));
+}
+
+.mushaf-hover-tooltip.is-below {
+  transform: translate(-50%, 18px);
 }
 
 /* Outer Corner Interactive Peel & Flip Hit Target */
@@ -1345,7 +2009,7 @@
   .mushaf-header-tools {
     width: 100%;
     flex: 1 1 100%;
-    justify-content: space-between;
+    justify-content: center;
   }
 
   .mushaf-companion-cols {
@@ -1486,7 +2150,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: clamp(4px, 0.9%, 8px) clamp(4px, 0.9%, 8px);
+  padding: clamp(1px, 0.3%, 3px) clamp(4px, 0.8%, 8px);
   color: #0d0d0d;
   scrollbar-width: thin;
 }
@@ -1777,7 +2441,8 @@
 
 /* King Fahd Complex QCF v2 15-line Madinah Mushaf with inline word-by-word bolding */
 .mushaf-qcf-page {
-  padding: clamp(6px, 0.9vh, 11px) clamp(6px, 1vw, 12px);
+  overflow: hidden;
+  padding: clamp(5px, 0.7vh, 9px) clamp(6px, 0.95vw, 11px);
 }
 
 .mushaf-qcf-inner {
@@ -1789,9 +2454,15 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.14em;
+  gap: 0.18em;
   color: #0b0a08;
   mix-blend-mode: multiply;
+}
+
+.mushaf-qcf-inner.is-full-page {
+  min-height: 100%;
+  justify-content: space-between;
+  margin-block: 0;
 }
 
 .mushaf-qcf-page.is-opening-page .mushaf-qcf-inner {
@@ -1807,7 +2478,7 @@
   align-items: center;
   justify-content: space-between;
   white-space: nowrap;
-  line-height: 1.56;
+  line-height: 1.48;
   font-feature-settings: normal;
   letter-spacing: 0;
 }
@@ -1820,19 +2491,19 @@
 }
 
 .mushaf-qcf-row.is-header-row {
-  margin: 0.1em 0;
+  margin: 0.08em 0;
 }
 
 .mushaf-qcf-row.is-bism-row {
-  margin: 0.04em 0 0.08em;
+  margin: 0.02em 0 0.06em;
 }
 
 .mushaf-qcf-word {
   display: inline-block;
   position: relative;
   border-radius: 4px;
-  padding: 0 0.02em;
-  line-height: 1.38;
+  padding: 0;
+  line-height: 1.48;
   color: #0b0a08;
   transform-origin: center bottom;
   transition:
@@ -1851,7 +2522,15 @@
 
 .mushaf-qcf-word.is-active-ayah,
 .mushaf-qcf-word.is-clickable.is-active-ayah:hover {
+  background: transparent;
+}
+
+.mushaf-active-ayah-bar {
+  position: absolute;
+  border-radius: 5px;
   background: rgba(196, 154, 58, 0.2);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .mushaf-qcf-word.is-active-word,
@@ -1864,6 +2543,58 @@
 .mushaf-qcf-word.is-ayah-end.is-active-word {
   transform: none;
   text-shadow: none;
+}
+
+/* Clickable Ayah Number Bookmarking (emerald green border) */
+.mushaf-typeset-ayah-end.is-clickable {
+  cursor: pointer;
+  display: inline-block;
+  border-radius: 999px;
+  transition: box-shadow 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.mushaf-qcf-word.is-ayah-end.is-clickable:hover,
+.mushaf-typeset-ayah-end.is-clickable:hover {
+  background: rgba(22, 101, 52, 0.1);
+  border-radius: 999px;
+}
+
+.mushaf-qcf-word.is-ayah-end.is-bookmarked-ayah-end,
+.mushaf-typeset-ayah-end.is-bookmarked-ayah-end,
+.mushaf-qcf-word.is-ayah-end.is-clickable.is-bookmarked-ayah-end:hover,
+.mushaf-typeset-ayah-end.is-clickable.is-bookmarked-ayah-end:hover {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -3px 0 #166534;
+}
+
+/* Drag-to-Select Word Range Playback */
+.mushaf-desk.is-range-dragging,
+.mushaf-desk.is-range-dragging * {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.mushaf-qcf-page ::selection,
+.mushaf-typeset-page ::selection {
+  background: transparent;
+  color: inherit;
+}
+
+.mushaf-qcf-word.is-range-selected,
+.mushaf-typeset-word.is-range-selected,
+.mushaf-qcf-word.is-clickable.is-range-selected:hover {
+  background: transparent;
+}
+
+.mushaf-range-underline {
+  position: absolute;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #c2a15a;
+  pointer-events: none;
+  z-index: 1;
 }
 
 /* ==========================================================================
@@ -2360,43 +3091,67 @@
 
 /* Playback Range Panel (Surah -> Surah & Ayah -> Ayah) */
 .qap-range-panel {
-  border-radius: 14px;
+  align-self: flex-end;
+  width: fit-content;
+  min-width: 216px;
+  max-width: calc(100vw - 24px);
+  border-radius: 10px;
   border: 1px solid rgba(166, 126, 45, 0.45);
   background: #fcf9f0;
-  box-shadow: 0 18px 40px rgba(13, 20, 17, 0.22);
-  padding: 14px;
+  box-shadow: 0 14px 32px rgba(13, 20, 17, 0.2);
+  padding: 7px 9px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 5px;
 }
 
 .qap-range-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+}
+
+.qap-range-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .qap-range-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+}
+
+.qap-range-tab {
+  min-height: 24px;
+  padding: 2px 9px;
+  font-size: 11px;
+}
+
+.qap-range-close {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  font-size: 11px;
 }
 
 .qap-range-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 12px;
-}
-
-.qap-range-field {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
+.qap-range-field {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+
 .qap-range-field > label {
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2406,41 +3161,41 @@
 .qap-range-inputs {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .qap-range-select {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 36px;
-  padding: 6px 10px;
-  font-size: 12.5px;
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 12px;
 }
 
 .qap-range-ayah-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 0 8px;
-  border: 1px solid #b4bda6;
-  border-radius: 8px;
-  background: #fbf9f3;
-  font-size: 12px;
+  gap: 2px;
+  min-height: 28px;
+  padding: 0 5px;
+  border: 1px solid rgba(166, 126, 45, 0.38);
+  border-radius: 7px;
+  background: #fbf7ec;
+  font-size: 10.5px;
   color: var(--muted);
   flex-shrink: 0;
 }
 
 .qap-range-ayah-input {
-  width: 44px;
+  width: 32px;
   border: 0;
   background: transparent;
   color: var(--ink);
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 11.5px;
   text-align: center;
-  padding: 2px 0;
+  padding: 1px 0;
 }
 
 .qap-range-ayah-input:focus {
@@ -2456,25 +3211,37 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 6px;
+  gap: 6px;
+  padding-top: 5px;
   border-top: 1px solid rgba(173, 146, 86, 0.25);
+}
+
+.qap-range-foot .reciter-riwayah-toggle {
+  min-height: 24px;
+  padding: 2px 7px;
+  font-size: 10.5px;
 }
 
 .qap-range-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+}
+
+.qap-range-actions .mini-action-btn {
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
 }
 
 .qap-range-apply-btn {
-  height: 34px;
-  padding: 0 16px;
-  border-radius: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
   border: 1px solid var(--green);
   background: var(--green);
   color: #ffffff;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   transition: background 0.15s ease, transform 0.15s ease;
 }

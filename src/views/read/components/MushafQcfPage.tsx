@@ -8,15 +8,20 @@ import {
 } from '../api/mushafQcfService'
 import {
   isWordInHighlight,
+  isWordInSelectionRange,
   type ActiveWordHighlight,
+  type WordSelectionRange,
 } from '../utils/arabicWordTokens'
 
 export interface MushafQcfPageProps {
   pageNumber: number
   editionTitle: string
+  bookmarkedAyahs?: readonly string[]
   activeAyahKey?: string | null
   activeWordHighlight?: ActiveWordHighlight | null
+  selectedRange?: WordSelectionRange | null
   interactive?: boolean
+  onToggleAyahBookmark?: (verseKey: string) => void
   onAyahClick?: (ayahKey: string, surahNumber: number, pageNumber: number) => void
   shouldIgnoreAyahClick?: () => boolean
 }
@@ -24,6 +29,86 @@ export interface MushafQcfPageProps {
 interface LineSeparatorState {
   vbH: number
   ys: number[]
+}
+
+interface RangeUnderlineBar {
+  left: number
+  top: number
+  width: number
+}
+
+interface HighlightBand {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+function measureQcfActiveAyahBars(
+  pageEl: HTMLDivElement,
+  innerEl: HTMLDivElement,
+): HighlightBand[] {
+  const pageRect = pageEl.getBoundingClientRect()
+  if (pageRect.width < 40 || pageRect.height < 40) return []
+  const bars: HighlightBand[] = []
+  const rowEls = Array.from(innerEl.querySelectorAll<HTMLElement>('.mushaf-qcf-row'))
+  for (const row of rowEls) {
+    const activeWords = Array.from(row.querySelectorAll<HTMLElement>('.mushaf-qcf-word.is-active-ayah'))
+    if (activeWords.length === 0) continue
+    let minLeft = Infinity
+    let maxRight = -Infinity
+    let minTop = Infinity
+    let maxBottom = -Infinity
+    for (const el of activeWords) {
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      if (r.left < minLeft) minLeft = r.left
+      if (r.right > maxRight) maxRight = r.right
+      if (r.top < minTop) minTop = r.top
+      if (r.bottom > maxBottom) maxBottom = r.bottom
+    }
+    if (Number.isFinite(minLeft) && maxRight > minLeft) {
+      bars.push({
+        left: minLeft - pageRect.left - 3,
+        top: minTop - pageRect.top,
+        width: maxRight - minLeft + 6,
+        height: Math.max(0, maxBottom - minTop),
+      })
+    }
+  }
+  return bars
+}
+
+function measureQcfRangeBars(
+  pageEl: HTMLDivElement,
+  innerEl: HTMLDivElement,
+): RangeUnderlineBar[] {
+  const pageRect = pageEl.getBoundingClientRect()
+  if (pageRect.width < 40 || pageRect.height < 40) return []
+  const bars: RangeUnderlineBar[] = []
+  const rowEls = Array.from(innerEl.querySelectorAll<HTMLElement>('.mushaf-qcf-row'))
+  for (const row of rowEls) {
+    const selected = Array.from(row.querySelectorAll<HTMLElement>('.mushaf-qcf-word.is-range-selected'))
+    if (selected.length === 0) continue
+    let minLeft = Infinity
+    let maxRight = -Infinity
+    let maxBottom = -Infinity
+    for (const el of selected) {
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      if (r.left < minLeft) minLeft = r.left
+      if (r.right > maxRight) maxRight = r.right
+      if (r.bottom > maxBottom) maxBottom = r.bottom
+    }
+    if (Number.isFinite(minLeft) && maxRight > minLeft) {
+      bars.push({
+        left: minLeft - pageRect.left,
+        top: maxBottom - pageRect.top - 2.5,
+        width: maxRight - minLeft,
+      })
+    }
+  }
+  return bars
 }
 
 function QcfLineSeparators({
@@ -281,9 +366,12 @@ function measureQcfSeparators(pageEl: HTMLDivElement, innerEl: HTMLDivElement): 
 export function MushafQcfPage({
   pageNumber,
   editionTitle,
+  bookmarkedAyahs,
   activeAyahKey,
   activeWordHighlight,
+  selectedRange,
   interactive = true,
+  onToggleAyahBookmark,
   onAyahClick,
   shouldIgnoreAyahClick,
 }: MushafQcfPageProps) {
@@ -291,11 +379,14 @@ export function MushafQcfPage({
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [separators, setSeparators] = useState<LineSeparatorState>({ vbH: 0, ys: [] })
+  const [rangeBars, setRangeBars] = useState<RangeUnderlineBar[]>([])
+  const [activeAyahBars, setActiveAyahBars] = useState<HighlightBand[]>([])
 
   const pageRef = useRef<HTMLDivElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
 
   const isOpeningPage = pageNumber <= 2
+  const [fontTick, setFontTick] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -308,6 +399,12 @@ export function MushafQcfPage({
         if (!active) return
         setData(pageData)
         setLoading(false)
+        // Re-fit once Chromium finishes activating the QCF v2 font face metrics
+        if (typeof document !== 'undefined' && 'fonts' in document) {
+          void document.fonts.ready.then(() => {
+            if (active) setFontTick((t) => t + 1)
+          })
+        }
       })
       .catch(() => {
         if (!active) return
@@ -333,19 +430,28 @@ export function MushafQcfPage({
     const availW = pageEl.clientWidth - padX
     if (availH < 40 || availW < 40) return
 
-    const targetH = isOpeningPage ? availH * 0.88 : availH * 0.96
-    const maxW = innerEl.clientWidth
+    const targetH = isOpeningPage ? availH * 0.9 : availH * 0.97
+    const innerStyle = window.getComputedStyle(innerEl)
+    const innerPadX = parseFloat(innerStyle.paddingLeft) + parseFloat(innerStyle.paddingRight)
+    const maxW = Math.max(40, innerEl.clientWidth - innerPadX)
     let lo = 10
     let hi = isOpeningPage ? Math.min(68, maxW * 0.14) : Math.min(54, maxW * 0.1)
     let best = lo
 
     const rowEls = Array.from(innerEl.querySelectorAll<HTMLElement>('.mushaf-qcf-row'))
 
-    for (let i = 0; i < 14; i++) {
+    // Temporarily collapse min-height: 100% so scrollHeight reflects true content height during binary search
+    const prevMinHeight = innerEl.style.minHeight
+    const prevJustify = innerEl.style.justifyContent
+    innerEl.style.minHeight = '0'
+    innerEl.style.justifyContent = 'flex-start'
+
+    for (let i = 0; i < 16; i++) {
       const mid = (lo + hi) / 2
       innerEl.style.fontSize = `${mid}px`
       const fitsH = innerEl.scrollHeight <= targetH
-      const maxRowW = rowEls.reduce((acc, el) => Math.max(acc, el.scrollWidth), innerEl.scrollWidth)
+      // Measure true natural content width of each row (not flex-stretched container width)
+      const maxRowW = rowEls.reduce((acc, el) => Math.max(acc, el.scrollWidth), 0)
       const fitsW = maxRowW <= maxW + 1
       if (fitsH && fitsW) {
         best = mid
@@ -358,6 +464,8 @@ export function MushafQcfPage({
 
     const finalFs = Math.floor(best * 2) / 2
     innerEl.style.fontSize = `${finalFs}px`
+    innerEl.style.minHeight = prevMinHeight
+    innerEl.style.justifyContent = prevJustify
 
     const nextSep = measureQcfSeparators(pageEl, innerEl)
     setSeparators((prev) =>
@@ -372,7 +480,27 @@ export function MushafQcfPage({
   useLayoutEffect(() => {
     if (loading || failed || !data || data.rows.length === 0) return
     fitLinesToBox()
-  }, [data, failed, fitLinesToBox, loading])
+  }, [data, failed, fitLinesToBox, fontTick, loading])
+
+  useLayoutEffect(() => {
+    const pageEl = pageRef.current
+    const innerEl = innerRef.current
+    if (!selectedRange || loading || failed || !pageEl || !innerEl) {
+      setRangeBars((prev) => (prev.length === 0 ? prev : []))
+      return
+    }
+    setRangeBars(measureQcfRangeBars(pageEl, innerEl))
+  }, [data, failed, fontTick, loading, selectedRange])
+
+  useLayoutEffect(() => {
+    const pageEl = pageRef.current
+    const innerEl = innerRef.current
+    if (!activeAyahKey || loading || failed || !pageEl || !innerEl) {
+      setActiveAyahBars((prev) => (prev.length === 0 ? prev : []))
+      return
+    }
+    setActiveAyahBars(measureQcfActiveAyahBars(pageEl, innerEl))
+  }, [activeAyahKey, data, failed, fontTick, loading])
 
   useEffect(() => {
     if (loading || failed || !data || data.rows.length === 0) return
@@ -385,6 +513,10 @@ export function MushafQcfPage({
       rafId = window.requestAnimationFrame(() => {
         rafId = 0
         fitLinesToBox()
+        if (innerRef.current) {
+          setRangeBars(measureQcfRangeBars(pageEl, innerRef.current))
+          setActiveAyahBars(measureQcfActiveAyahBars(pageEl, innerRef.current))
+        }
       })
     })
     observer.observe(pageEl)
@@ -421,6 +553,8 @@ export function MushafQcfPage({
     )
   }
 
+  const isFullBodyPage = !isOpeningPage && pageNumber !== 604 && data.rows.length >= 12
+
   return (
     <div
       ref={pageRef}
@@ -439,7 +573,28 @@ export function MushafQcfPage({
         narrow={isOpeningPage}
       />
 
-      <div ref={innerRef} className="mushaf-qcf-inner">
+      {activeAyahBars.map((bar, idx) => (
+        <span
+          key={`ab-${idx}`}
+          className="mushaf-active-ayah-bar"
+          aria-hidden="true"
+          style={{ left: bar.left, top: bar.top, width: bar.width, height: bar.height }}
+        />
+      ))}
+
+      {rangeBars.map((bar, idx) => (
+        <span
+          key={`rb-${idx}`}
+          className="mushaf-range-underline"
+          aria-hidden="true"
+          style={{ left: bar.left, top: bar.top, width: bar.width }}
+        />
+      ))}
+
+      <div
+        ref={innerRef}
+        className={cn('mushaf-qcf-inner', isFullBodyPage && 'is-full-page')}
+      >
         {data.rows.map((row, rowIdx) => {
           if (row.kind === 'header') {
             return (
@@ -474,30 +629,54 @@ export function MushafQcfPage({
               style={{ fontFamily: `"${data.fontFamily}", "Amiri", serif` }}
             >
               {row.words.map((word) => {
+                const isAyahEnd = word.charType === 'end'
+                const isBookmarkedAyah = isAyahEnd && Boolean(bookmarkedAyahs?.includes(word.verseKey))
                 const isActiveAyah = activeAyahKey === word.verseKey
                 const isActiveWord =
                   isActiveAyah &&
                   isWordInHighlight(word.wordIdx, activeWordHighlight, word.verseKey)
+                const isSelectedWord =
+                  !isAyahEnd &&
+                  isWordInSelectionRange(word.verseKey, word.wordIdx, selectedRange)
+                const tip =
+                  isAyahEnd && interactive && onToggleAyahBookmark
+                    ? isBookmarkedAyah
+                      ? `Remove bookmark · Ayah ${word.verseKey}`
+                      : `Bookmark ayah ${word.verseKey}`
+                    : interactive && onAyahClick
+                      ? `Play ayah ${word.verseKey}`
+                      : undefined
                 return (
                   <span
                     key={word.id}
                     data-verse-key={word.verseKey}
-                    title={interactive && onAyahClick ? `Play ayah ${word.verseKey}` : undefined}
+                    data-word-idx={
+                      !isAyahEnd && word.wordIdx !== null ? word.wordIdx : undefined
+                    }
+                    data-mushaf-tip={tip}
                     className={cn(
                       'mushaf-qcf-word',
-                      word.charType === 'end' && 'is-ayah-end',
-                      interactive && onAyahClick && 'is-clickable',
+                      isAyahEnd && 'is-ayah-end',
+                      isBookmarkedAyah && 'is-bookmarked-ayah-end',
+                      interactive && (isAyahEnd ? onToggleAyahBookmark || onAyahClick : onAyahClick) && 'is-clickable',
                       isActiveAyah && 'is-active-ayah',
                       isActiveWord && 'is-active-word',
+                      isSelectedWord && 'is-range-selected',
                     )}
                     onClick={
-                      interactive && onAyahClick
+                      interactive && isAyahEnd && onToggleAyahBookmark
                         ? (e) => {
                             if (shouldIgnoreAyahClick?.()) return
                             e.stopPropagation()
-                            onAyahClick(word.verseKey, word.surahNumber, pageNumber)
+                            onToggleAyahBookmark(word.verseKey)
                           }
-                        : undefined
+                        : interactive && onAyahClick
+                          ? (e) => {
+                              if (shouldIgnoreAyahClick?.()) return
+                              e.stopPropagation()
+                              onAyahClick(word.verseKey, word.surahNumber, pageNumber)
+                            }
+                          : undefined
                     }
                   >
                     {word.codeV2}
