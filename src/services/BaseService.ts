@@ -43,7 +43,10 @@ BaseService.interceptors.response.use(
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       const requestUrl = String(error.config?.url || '')
       const isCredentialSubmit =
-        requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register')
+        requestUrl.includes('/auth/login') ||
+        requestUrl.includes('/auth/register') ||
+        requestUrl.includes('/auth/forgot-password') ||
+        requestUrl.includes('/auth/reset-password')
 
       sessionBridge?.clearSession()
       writeStoredTokenToStorage(null)

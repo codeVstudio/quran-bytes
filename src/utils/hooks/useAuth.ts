@@ -359,18 +359,38 @@ export function useAuth() {
     return `${base}${endpointConfig.authOAuthGoogle}`
   }, [])
 
+  const requestPasswordReset = useCallback(async (email: string): Promise<AuthResult> => {
+    try {
+      await BaseService.post(endpointConfig.authForgotPassword, {
+        email: email.trim().toLowerCase(),
+      })
+      return { ok: true }
+    } catch (err) {
+      return {
+        ok: false,
+        error: extractApiErrorMessage(err, 'Unable to send password reset link right now.'),
+      }
+    }
+  }, [])
+
   const resetAccountPassword = useCallback(
-    async ({ email, newPassword }: { email: string; newPassword: string }): Promise<AuthResult> => {
+    async ({
+      token: resetToken,
+      new_password,
+    }: {
+      token: string
+      new_password: string
+    }): Promise<AuthResult> => {
       try {
         await BaseService.post(endpointConfig.authResetPassword, {
-          email: email.trim().toLowerCase(),
-          password: newPassword,
+          token: resetToken.trim(),
+          new_password,
         })
         return { ok: true }
       } catch (err) {
         return {
           ok: false,
-          error: extractApiErrorMessage(err, 'Unable to update password right now.'),
+          error: extractApiErrorMessage(err, 'Invalid or expired password reset link.'),
         }
       }
     },
@@ -399,6 +419,7 @@ export function useAuth() {
     completeOAuthCallback,
     fetchOAuthProviders,
     getOAuthRedirectUrl,
+    requestPasswordReset,
     resetAccountPassword,
   }
 }
