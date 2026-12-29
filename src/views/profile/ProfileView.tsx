@@ -219,7 +219,7 @@ export function ProfileView() {
             </div>
 
             <nav
-              className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:mt-5 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0"
+              className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1 lg:mt-5 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0"
               aria-label="Profile sections"
             >
               {tabs.map((tab) => {
@@ -232,7 +232,7 @@ export function ProfileView() {
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      'shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2.5 text-left text-xs font-semibold transition lg:w-full lg:text-[13px]',
+                      'min-h-[40px] shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-left text-xs font-semibold transition lg:w-full lg:text-[13px]',
                       active
                         ? 'bg-[#0f3d2e] text-[#f6f1e7]'
                         : 'text-[#394238] hover:bg-[#eef2e6] hover:text-[#0f3d2e]',

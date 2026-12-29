@@ -224,7 +224,7 @@ export function SiteHelpWidget() {
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
             style={{ transformOrigin: 'bottom right' }}
-            className="fixed bottom-[calc(max(16px,env(safe-area-inset-bottom))+60px)] right-[max(16px,env(safe-area-inset-right))] z-[220] flex h-[540px] max-h-[80vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#103727]/15 bg-[#FAF6EE]/95 shadow-[0_24px_64px_-16px_rgba(16,55,39,0.34)] backdrop-blur-xl sm:w-[440px] md:w-[480px]"
+            className="fixed inset-x-3 bottom-[calc(max(16px,env(safe-area-inset-bottom))+56px)] z-[220] flex h-[72dvh] max-h-[540px] w-auto flex-col overflow-hidden rounded-2xl border border-[#103727]/15 bg-[#FAF6EE]/95 shadow-[0_24px_64px_-16px_rgba(16,55,39,0.34)] backdrop-blur-xl sm:inset-x-auto sm:bottom-[calc(max(16px,env(safe-area-inset-bottom))+60px)] sm:right-[max(16px,env(safe-area-inset-right))] sm:h-[540px] sm:w-[440px] md:w-[480px]"
           >
             {/* Compact Header */}
             <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#103727]/10 bg-[#FAF6EE]/90 px-4 py-3">
@@ -422,7 +422,7 @@ export function SiteHelpWidget() {
             {/* Suggestions & Composer */}
             <div className="shrink-0 border-t border-[#103727]/10 bg-[#FAF6EE]/90 px-3.5 pb-3 pt-2.5">
               <div
-                className="mb-2 flex flex-wrap gap-1.5"
+                className="no-scrollbar mb-2 flex flex-nowrap gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap"
                 id="help-suggestions"
                 aria-label="Suggested questions"
               >
@@ -433,7 +433,7 @@ export function SiteHelpWidget() {
                     data-question={suggestion}
                     disabled={loading}
                     onClick={() => void answer(suggestion)}
-                    className="rounded-full border border-[#103727]/15 bg-white/80 px-2.5 py-1 text-[11px] font-medium text-[#103727] transition-colors hover:border-[#103727]/35 hover:bg-white disabled:cursor-not-allowed disabled:opacity-55"
+                    className="shrink-0 whitespace-nowrap rounded-full border border-[#103727]/15 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-[#103727] transition-colors hover:border-[#103727]/35 hover:bg-white disabled:cursor-not-allowed disabled:opacity-55"
                   >
                     {suggestion}
                   </button>
@@ -470,7 +470,7 @@ export function SiteHelpWidget() {
                     el.style.height = `${Math.min(el.scrollHeight, 88)}px`
                   }}
                   onKeyDown={handleKeyDown}
-                  className="max-h-[88px] flex-1 resize-none bg-transparent py-1 text-[13.5px] text-[#171c18] outline-none placeholder:text-[#7c8476]"
+                  className="max-h-[88px] flex-1 resize-none bg-transparent py-1 text-base text-[#171c18] outline-none placeholder:text-[#7c8476] sm:text-[13.5px]"
                 />
                 <button
                   type="submit"

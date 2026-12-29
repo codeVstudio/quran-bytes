@@ -119,7 +119,7 @@ export function ChapterIndex() {
           <span className="journey-page-active-title">{activePage.title}</span>
         </div>
 
-        <ul className="journey-page-list">
+        <ul className="journey-page-list no-scrollbar">
           {CHAPTER_PAGES.map((page) => {
             const isActive = page.id === activeId
             return (

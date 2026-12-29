@@ -102,7 +102,7 @@ export function DuaHadithView() {
         </header>
 
         <section className="filter-toolbar" aria-label="Filter Dua and Hadith collection">
-          <div className="pill-toggle-group" role="tablist" aria-label="Collection category">
+          <div className="pill-toggle-group no-scrollbar" role="tablist" aria-label="Collection category">
             {[
               { id: 'all', label: `All (${DUA_HADITH_CATALOG.length})` },
               { id: 'dua', label: 'Duas' },
@@ -132,7 +132,7 @@ export function DuaHadithView() {
           />
         </section>
 
-        <div className="topic-chip-row" aria-label="Filter by topic">
+        <div className="topic-chip-row no-scrollbar" aria-label="Filter by topic">
           {TOPICS.map((topic) => (
             <button
               key={topic}

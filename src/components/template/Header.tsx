@@ -144,13 +144,13 @@ export function Header() {
           </MotionLink>
         )}
 
-        <nav className="main-nav flex items-center gap-2.5" aria-label="Main navigation">
+        <nav className="main-nav flex shrink-0 flex-nowrap items-center gap-2 sm:gap-2.5" aria-label="Main navigation">
           {!isExploreRoute && (
             <MotionLink
               whileHover={PILL_HOVER}
               whileTap={PILL_TAP}
               transition={APPLE_SNAPPY_SPRING}
-              className="nav-explore-btn inline-flex h-9 items-center justify-center rounded-full bg-[#103727] px-5 text-sm font-medium text-[#FAF6EE] transition-colors hover:bg-[#17523e]"
+              className="nav-explore-btn inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[#103727] px-4 text-sm font-medium text-[#FAF6EE] transition-colors hover:bg-[#17523e] sm:px-5"
               to="/get-started"
             >
               Explore
@@ -165,7 +165,7 @@ export function Header() {
                 whileHover={PILL_HOVER}
                 whileTap={PILL_TAP}
                 transition={APPLE_SNAPPY_SPRING}
-                className="nav-user-pill inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/80 px-3.5 py-1.5 text-sm font-medium leading-normal text-[#103727] shadow-sm transition-colors hover:bg-white"
+                className="nav-user-pill inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#1B4332]/15 bg-white/80 px-3 py-1.5 text-sm font-medium leading-normal text-[#103727] shadow-sm transition-colors hover:bg-white sm:gap-2 sm:px-3.5"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((prev) => !prev)}
@@ -174,7 +174,9 @@ export function Header() {
                   className="nav-user-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#1B4332]"
                   aria-hidden="true"
                 />
-                <span className="max-w-[160px] truncate py-0.5 leading-normal">{displayName}</span>
+                <span className="max-w-[130px] truncate py-0.5 leading-normal sm:max-w-[220px]">
+                  {displayName}
+                </span>
                 <svg
                   className={cn(
                     'h-3.5 w-3.5 shrink-0 text-[#1B4332]/70 transition-transform duration-150',
@@ -204,7 +206,7 @@ export function Header() {
                     exit={{ opacity: 0, scale: 0.96, y: -4 }}
                     transition={{ duration: 0.16, ease: APPLE_EASE }}
                     style={{ transformOrigin: 'top right' }}
-                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-xl border border-[#d6d0c0] bg-[#fcf9f2] py-1.5 shadow-[0_14px_34px_-12px_rgba(15,61,46,0.22)]"
+                    className="absolute right-0 top-[calc(100%+8px)] z-50 w-48 max-w-[calc(100vw-2rem)] origin-top-right overflow-hidden rounded-xl border border-[#d6d0c0] bg-[#fcf9f2] py-1.5 shadow-[0_14px_34px_-12px_rgba(15,61,46,0.22)]"
                   >
                     <button
                       type="button"
