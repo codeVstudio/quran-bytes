@@ -1,5 +1,8 @@
+import { API_BASE_URL } from '@/constants/api.constant'
+
 export type AppConfig = {
   apiPrefix: string
+  apiUrl: string
   authApiBaseUrl: string
   quranApiBaseUrl: string
   authenticatedEntryPath: string
@@ -9,11 +12,12 @@ export type AppConfig = {
 }
 
 const appConfig: AppConfig = {
-  apiPrefix: '/api',
-  authApiBaseUrl: import.meta.env.VITE_API_BASE_URL || '',
+  apiPrefix: API_BASE_URL,
+  apiUrl: API_BASE_URL,
+  authApiBaseUrl: API_BASE_URL,
   quranApiBaseUrl: 'https://api.alquran.cloud/v1',
   authenticatedEntryPath: '/get-started',
-  unAuthenticatedEntryPath: '/',
+  unAuthenticatedEntryPath: '/login',
   locale: 'en',
   enableMock: false,
 }
@@ -22,6 +26,8 @@ export const EXPLORE_WORKSPACE_ROUTES = new Set([
   '/read',
   '/translation',
   '/dua-hadith',
+  '/zikr',
+  '/yassarnal-quran',
   '/assistant',
 ])
 

@@ -1,29 +1,36 @@
 import axios from 'axios'
 import appConfig from '@/configs/app.config'
-import { API_TIMEOUT, REQUEST_HEADER_AUTH_KEY, TOKEN_TYPE } from '@/constants/api.constant'
-import { PERSIST_STORE_NAME } from '@/constants/app.constant'
+import {
+  API_BASE_URL,
+  API_TIMEOUT,
+  REQUEST_HEADER_AUTH_KEY,
+  TOKEN_TYPE,
+} from '@/constants/api.constant'
+import { readStoredTokenFromStorage, writeStoredTokenToStorage } from '@/utils/tokenStorage'
+
+export interface BaseServiceSessionBridge {
+  getToken: () => string | null
+  clearSession: () => void
+}
+
+let sessionBridge: BaseServiceSessionBridge | null = null
+
+export function bindBaseServiceSession(bridge: BaseServiceSessionBridge) {
+  sessionBridge = bridge
+}
 
 const BaseService = axios.create({
   timeout: API_TIMEOUT,
-  baseURL: appConfig.apiPrefix,
+  baseURL: appConfig.apiUrl || API_BASE_URL,
 })
 
 BaseService.interceptors.request.use(
   (config) => {
-    try {
-      const rawState = localStorage.getItem(`persist:${PERSIST_STORE_NAME}`)
-      if (rawState) {
-        const parsedRoot = JSON.parse(rawState) as { auth?: string }
-        if (parsedRoot.auth) {
-          const authState = JSON.parse(parsedRoot.auth) as { session?: { token?: string } }
-          const token = authState.session?.token
-          if (token) {
-            config.headers[REQUEST_HEADER_AUTH_KEY] = `${TOKEN_TYPE}${token}`
-          }
-        }
+    if (!config.headers[REQUEST_HEADER_AUTH_KEY]) {
+      const token = sessionBridge?.getToken() || readStoredTokenFromStorage()
+      if (token) {
+        config.headers[REQUEST_HEADER_AUTH_KEY] = `${TOKEN_TYPE}${token}`
       }
-    } catch {
-      /* Ignore malformed storage state */
     }
     return config
   },
@@ -32,7 +39,28 @@ BaseService.interceptors.request.use(
 
 BaseService.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error),
+  (error) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      const requestUrl = String(error.config?.url || '')
+      const isCredentialSubmit =
+        requestUrl.includes('/auth/login') ||
+        requestUrl.includes('/auth/register') ||
+        requestUrl.includes('/auth/forgot-password') ||
+        requestUrl.includes('/auth/reset-password')
+
+      sessionBridge?.clearSession()
+      writeStoredTokenToStorage(null)
+
+      if (
+        !isCredentialSubmit &&
+        typeof window !== 'undefined' &&
+        window.location.pathname !== '/login'
+      ) {
+        window.location.assign('/login')
+      }
+    }
+    return Promise.reject(error)
+  },
 )
 
 export default BaseService

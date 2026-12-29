@@ -1,0 +1,78 @@
+/* Inherit exact parchment, double-line illuminated frame, running headers,
+   bottom page medallions, and circular side arrows from readMushaf.css */
+.yassarnal-reader-shell .mushaf-page-slot,
+.yassarnal-reader-shell .mushaf-single-slot {
+  min-width: 0;
+  min-height: 0;
+}
+
+.yassarnal-reader-shell .mushaf-sheet {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.yassarnal-reader-shell .mushaf-running-header {
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.yassarnal-reader-shell .mushaf-header-juz,
+.yassarnal-reader-shell .mushaf-header-surah {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.yassarnal-reader-shell .mushaf-header-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Transparent PNG pages sit directly on the Mushaf parchment with zero box seam */
+.yassarnal-reader-shell .mushaf-page-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: normal;
+}
+
+/* Mobile / Phone: edge-to-edge single page with invisible left/right tap zones */
+.yassarnal-tap-zone {
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  width: 22%;
+  z-index: 6;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.yassarnal-tap-zone-left {
+  left: 0;
+}
+
+.yassarnal-tap-zone-right {
+  right: 0;
+}
+
+@media (max-width: 959px) {
+  .yassarnal-reader-shell .mushaf-stage {
+    padding: 0 2px 8px;
+  }
+
+  .yassarnal-reader-shell .mushaf-desk.is-single-mode .mushaf-cover {
+    width: min(100%, calc((100dvh - 140px) * 0.62), 560px);
+  }
+
+  .yassarnal-reader-shell.is-focus-mode .mushaf-desk.is-single-mode .mushaf-cover {
+    width: min(100%, calc((100dvh - 36px) * 0.62), 600px);
+  }
+}

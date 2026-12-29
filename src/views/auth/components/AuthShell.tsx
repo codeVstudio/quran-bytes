@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 
 export interface AuthShellProps {
@@ -72,12 +71,6 @@ export function AuthShell({ kicker, title, subtitle, children }: AuthShellProps)
     >
       <div className="auth-sanctuary-grid">
         <section className="auth-brand-col" aria-label="Quran Bytes platform overview">
-          <nav className="subpage-breadcrumb auth-sanctuary-breadcrumb" aria-label="Back navigation">
-            <Link to="/" className="back-link">
-              <span aria-hidden="true">←</span> Back to Home
-            </Link>
-          </nav>
-
           <p className="auth-tagline-pill">Learn &bull; Read &bull; Reflect &bull; Progress</p>
 
           <h2 className="auth-sanctuary-heading">

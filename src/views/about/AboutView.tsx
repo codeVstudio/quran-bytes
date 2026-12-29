@@ -122,10 +122,7 @@ const APPROACH_PRINCIPLES: ApproachPrinciple[] = [
 export function AboutView() {
   return (
     <SubpageLayout shellClassName="editorial-page-shell about-shell">
-      <div className="subpage-topbar">
-        <Link to="/" className="back-link">
-          <span aria-hidden="true">←</span> Back to Home
-        </Link>
+      <div className="subpage-topbar justify-end">
         <Link to="/get-started" className="topbar-secondary-link">
           Explore Quran Bytes ↗
         </Link>
