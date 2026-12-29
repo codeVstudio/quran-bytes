@@ -120,6 +120,11 @@ export interface DuaHadithEntry {
   translation: string
   source: string
   authenticity: string
+  sourceType?: 'quran' | 'hadith'
+  surahName?: string
+  ayahNumber?: string
+  juzNumber?: number
+  sourceUrl?: string
 }
 
 export interface AssistantCitationLink {

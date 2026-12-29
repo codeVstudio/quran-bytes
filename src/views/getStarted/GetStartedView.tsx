@@ -21,10 +21,10 @@ const EXPLORE_PATHS: ExplorePath[] = [
   {
     id: 'read',
     to: '/read',
-    kicker: '01 · Holy Qur’an',
+    kicker: '01 · Holy Qur’an & Primer',
     title: 'Read Quran',
     description:
-      'Read the Holy Quran with a beautiful, distraction-free reading experience.',
+      'Read the Madinah Mushaf, 7 Qira’at editions, and Qa‘idah Yassarnal-Qur’ān.',
     cta: 'Start Reading',
     icon: (
       <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
@@ -43,33 +43,6 @@ const EXPLORE_PATHS: ExplorePath[] = [
         <path d="M16.5 43V23.5c0-4.8 3.6-7.8 7.5-11 3.9 3.2 7.5 6.2 7.5 11V43" />
         <path d="M24 5v7.5M14 27h20" />
         <path d="m24 1 2 2-2 2-2-2Z" />
-      </svg>
-    ),
-  },
-  {
-    id: 'yassarnal-quran',
-    to: '/yassarnal-quran',
-    kicker: '01B · Qur’anic Primer',
-    title: 'Read Yassarnal Quran',
-    description:
-      'Read Qa‘idah Yassarnal-Qur’ān with Arabic verses, exercises, and English translation.',
-    cta: 'Open Primer',
-    icon: (
-      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <path
-          d="M14 7.5C11.5 5.8 7.5 5 4 5.5v15.8c3.5-.5 7.5.3 10 2.2 2.5-1.9 6.5-2.7 10-2.2V5.5c-3.5-.5-7.5.3-10 2Z"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinejoin="round"
-        />
-        <path d="M14 7.5v16" stroke="currentColor" strokeWidth="1.3" />
-      </svg>
-    ),
-    ornament: (
-      <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="18" />
-        <rect x="11.5" y="11.5" width="25" height="25" rx="2" transform="rotate(45 24 24)" />
-        <path d="M18 24h12M24 18v12" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -103,7 +76,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
   },
   {
     id: 'dua-hadith',
-    to: '/dua-hadith',
+    to: '/duas',
     kicker: '03 · Sunnah & Supplications',
     title: 'Duas',
     description:
@@ -150,6 +123,27 @@ const EXPLORE_PATHS: ExplorePath[] = [
         <circle cx="24" cy="24" r="17" strokeDasharray="2 3" />
         <circle cx="24" cy="24" r="9.5" />
         <circle cx="24" cy="24" r="2.5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'memorize',
+    to: '/memorize',
+    kicker: '03C · Active Recall',
+    title: 'Memorization',
+    description:
+      'Memorize authentic Duas and Zikr with 5 interactive methods, streaks, and spaced repetition.',
+    cta: 'Start Memorizing',
+    icon: (
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="5" y="5" width="18" height="18" rx="4" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M9.5 14.5l3 3 6-6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+    ornament: (
+      <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="17" />
+        <path d="M16 24.5l5.5 5.5L32.5 18" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },

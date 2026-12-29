@@ -23,7 +23,7 @@ const WELCOME_MSG: RichAssistantMessage = {
   links: [
     { label: 'Read Qur’an', to: '/read' },
     { label: 'Explore Translation', to: '/translation' },
-    { label: 'Dua & Hadith', to: '/dua-hadith' },
+    { label: 'Duas', to: '/duas' },
   ],
 }
 

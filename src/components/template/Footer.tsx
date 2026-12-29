@@ -24,8 +24,8 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Translations', to: '/translation' },
       { label: 'Prophets in Islam', to: '/prophets' },
       { label: 'Featured Prophets', to: '/prophets/featured' },
-      { label: 'Duas', to: '/dua-hadith?category=dua' },
-      { label: 'Hadith', to: '/dua-hadith?category=hadith' },
+      { label: 'Duas', to: '/duas' },
+      { label: 'Zikr', to: '/zikr' },
     ],
   },
   {
