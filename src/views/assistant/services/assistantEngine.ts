@@ -61,7 +61,7 @@ export async function resolveAssistantQuery(rawInput: string): Promise<Assistant
       text: 'Wa alaikum assalam. Ask for any Surah or ayah reference (like 2:255 or 73:4), a topic in the Qur’an (mercy, patience, gratitude), or an authentic dua and hadith.',
       links: [
         { label: 'Read Qur’an', to: '/read' },
-        { label: 'Dua & Hadith', to: '/dua-hadith' },
+        { label: 'Duas', to: '/duas' },
       ],
     }
   }
@@ -69,7 +69,7 @@ export async function resolveAssistantQuery(rawInput: string): Promise<Assistant
   if (/fatwa|halal|haram|permissib|ruling|divorce|inheritance|zakat amount/.test(normalized)) {
     return {
       text: 'I look up verified Qur’anic verses and cited Hadith/Dua texts rather than issuing religious rulings (fatwa). For personal fiqh or legal rulings, please consult a qualified scholar or local imam.',
-      links: [{ label: 'Explore Dua & Hadith', to: '/dua-hadith' }],
+      links: [{ label: 'Explore Duas', to: '/duas' }],
     }
   }
 
@@ -115,7 +115,7 @@ export async function resolveAssistantQuery(rawInput: string): Promise<Assistant
       text: `${duaMatch.title}: ${duaMatch.translation}`,
       arabic: duaMatch.arabic,
       reference: `${duaMatch.source} · ${duaMatch.authenticity}`,
-      links: [{ label: 'Open Dua & Hadith Library', to: '/dua-hadith' }],
+      links: [{ label: 'Open Duas Library', to: '/duas' }],
     }
   }
 

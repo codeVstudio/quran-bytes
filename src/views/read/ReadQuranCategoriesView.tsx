@@ -20,8 +20,8 @@ const READ_CATEGORIES: ReadCategoryCard[] = [
     arabicTitle: 'القرآن الكريم',
     title: 'Quran',
     description:
-      'Read the authentic Madinah Mushaf in a serene two-page spread with Surah/Juz navigation, translation, audio recitation, search, and bookmarks.',
-    meta: '114 Surahs · 30 Juz',
+      'Read the authentic Madinah Mushaf in a serene two-page spread with Mushaf editions (including Yassarnal Quran), Surah/Juz navigation, translation, audio recitation, search, and bookmarks.',
+    meta: '114 Surahs · 30 Juz · 8 Editions',
     cta: 'Open Quran →',
   },
   {

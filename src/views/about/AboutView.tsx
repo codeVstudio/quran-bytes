@@ -56,9 +56,9 @@ const EXPLORE_FEATURES: ExploreFeature[] = [
   },
   {
     number: '03',
-    title: 'Duas & Hadith',
-    description: 'Discover supplications and prophetic teachings.',
-    to: '/dua-hadith',
+    title: 'Duas',
+    description: 'Discover authentic Qur’anic and Prophetic supplications.',
+    to: '/duas',
     cta: 'Browse Collection',
     icon: (
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">

@@ -17,6 +17,8 @@ import { WordOrderMethod } from './components/WordOrderMethod'
 import { StepChunkMethod } from './components/StepChunkMethod'
 import { FirstLetterMethod } from './components/FirstLetterMethod'
 import { MeaningMatchMethod } from './components/MeaningMatchMethod'
+import { QuranAyahAudioBar } from './components/QuranAyahAudioBar'
+import { getQuranAudioTracksForItem } from './quranAudioHelper'
 import type { MemorizationMethod, MemorizationStore, MemorizeKind, ReviewRating } from './types'
 import './memorize.css'
 
@@ -34,6 +36,7 @@ export function MemorizationPracticeView() {
 
   const item = useMemo(() => getMemorizableById(kind, id), [kind, id])
   const pool = useMemo(() => getMemorizableItems(kind), [kind])
+  const audioTracks = useMemo(() => (item ? getQuranAudioTracksForItem(item) : []), [item])
 
   const [store, setStore] = useState<MemorizationStore>(() => loadMemorizationStore())
   const [activeMethod, setActiveMethod] = useState<MemorizationMethod>('hide-reveal')
@@ -147,6 +150,10 @@ export function MemorizationPracticeView() {
       </header>
 
       {/* Progress & Quick Actions */}
+      {audioTracks.length > 0 && (
+        <QuranAyahAudioBar tracks={audioTracks} label={item.title} />
+      )}
+
       <div className="mem-controls-row" style={{ marginBottom: 12 }}>
         <button
           type="button"

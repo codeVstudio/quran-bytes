@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import { TRANSLATION_EDITIONS } from '@/data/quranFallback'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
@@ -83,6 +83,7 @@ function readStoredLastPage(): number | null {
 
 export function ReadQuranView() {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const lastReadSurah = useAppSelector((state) => state.study.lastReadSurah)
   const bookmarkedAyahs = useAppSelector((state) => state.study.bookmarkedAyahs)
@@ -391,11 +392,11 @@ export function ReadQuranView() {
     >
       <div className="subpage-topbar">
         <Link
-          to="/read-quran"
+          to="/get-started"
           className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
         >
           <span aria-hidden="true">←</span>
-          <span>Back to Read Quran</span>
+          <span>Back to Explore</span>
         </Link>
 
         <div className="mushaf-action-pills" role="toolbar" aria-label="Mushaf reading tools">
@@ -621,6 +622,10 @@ export function ReadQuranView() {
                 value={mushafEditionId}
                 onChange={(e) => {
                   const next = e.target.value
+                  if (next === 'yassarnal-quran') {
+                    navigate('/yassarnal-quran')
+                    return
+                  }
                   if (isValidMushafEditionId(next)) {
                     handleSelectMushaf(next)
                   }
@@ -631,6 +636,7 @@ export function ReadQuranView() {
                     {ed.order}. {ed.title}
                   </option>
                 ))}
+                <option value="yassarnal-quran">8. Yassarnal Quran (Qa‘idah Primer)</option>
               </select>
             </div>
 

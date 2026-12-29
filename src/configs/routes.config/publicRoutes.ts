@@ -1,8 +1,11 @@
-import { lazy } from 'react'
+import { createElement, lazy } from 'react'
+import { Navigate } from 'react-router-dom'
 import type { Routes } from '@/@types/routes'
 import HomeView from '@/views/home/HomeView'
 
 const ForgotPasswordView = lazy(() => import('@/views/auth/ForgotPassword/ForgotPasswordView'))
+const ReadQuranRedirect = () => createElement(Navigate, { to: '/read', replace: true })
+const DuaHadithRedirect = () => createElement(Navigate, { to: '/duas', replace: true })
 
 const publicRoutes: Routes = [
   {
@@ -38,7 +41,7 @@ const publicRoutes: Routes = [
   {
     key: 'readQuranCategories',
     path: '/read-quran',
-    component: lazy(() => import('@/views/read/ReadQuranCategoriesView')),
+    component: ReadQuranRedirect,
     authority: [],
   },
   {
@@ -60,9 +63,15 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
-    key: 'duaHadith',
-    path: '/dua-hadith',
+    key: 'duas',
+    path: '/duas',
     component: lazy(() => import('@/views/practice/DuaHadithView')),
+    authority: [],
+  },
+  {
+    key: 'duaHadithRedirect',
+    path: '/dua-hadith',
+    component: DuaHadithRedirect,
     authority: [],
   },
   {

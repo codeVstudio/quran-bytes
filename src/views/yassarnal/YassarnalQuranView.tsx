@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import { cn } from '@/utils/classNames'
+import { isValidMushafEditionId, MUSHAF_EDITIONS } from '@/views/read/mushafEditions'
 import '@/views/read/readMushaf.css'
 import './yassarnalMushaf.css'
 import YassarnalBook from './components/YassarnalBook'
@@ -45,6 +46,7 @@ function readStoredLastPage(): number | null {
 }
 
 export function YassarnalQuranView() {
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
   const initialPage = useMemo(() => {
@@ -156,11 +158,7 @@ export function YassarnalQuranView() {
   }, [audioEl])
 
   const handleToggleListen = () => {
-    if (!activeAudioUrl) {
-      setAudioStatus('No audio track attached for this page yet.')
-      window.setTimeout(() => setAudioStatus(null), 2600)
-      return
-    }
+    if (!activeAudioUrl) return
     if (isPlayingAudio && audioEl) {
       audioEl.pause()
       setIsPlayingAudio(false)
@@ -264,11 +262,11 @@ export function YassarnalQuranView() {
     >
       <div className="subpage-topbar">
         <Link
-          to="/read-quran"
+          to="/get-started"
           className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
         >
           <span aria-hidden="true">←</span>
-          <span>Back to Read Quran</span>
+          <span>Back to Explore</span>
         </Link>
 
         <div className="mushaf-action-pills" role="toolbar" aria-label="Yassarnal reading tools">
@@ -282,14 +280,16 @@ export function YassarnalQuranView() {
             Translation
           </button>
 
-          <button
-            id="yassarnal-listen-btn"
-            type="button"
-            className={cn('pill-btn pill-btn-primary', isPlayingAudio && 'is-active')}
-            onClick={handleToggleListen}
-          >
-            {isPlayingAudio ? 'Pause Audio' : 'Listen'}
-          </button>
+          {activeAudioUrl && (
+            <button
+              id="yassarnal-listen-btn"
+              type="button"
+              className={cn('pill-btn pill-btn-primary', isPlayingAudio && 'is-active')}
+              onClick={handleToggleListen}
+            >
+              {isPlayingAudio ? 'Pause Audio' : 'Listen'}
+            </button>
+          )}
 
           <button
             id="yassarnal-bookmark-btn"
@@ -447,6 +447,35 @@ export function YassarnalQuranView() {
           </form>
 
           <div className="mushaf-primary-controls">
+            <div className="control-group">
+              <label className="sr-only" htmlFor="yassarnal-mushaf-select">
+                Choose Mushaf edition
+              </label>
+              <select
+                id="yassarnal-mushaf-select"
+                className="editorial-select mushaf-select mushaf-select-edition"
+                value="yassarnal-quran"
+                onChange={(e) => {
+                  const next = e.target.value
+                  if (isValidMushafEditionId(next)) {
+                    try {
+                      window.localStorage.setItem('qb_mushaf_edition_v1', next)
+                    } catch {
+                      // ignore storage failures
+                    }
+                    navigate(`/read?mushaf=${next}`)
+                  }
+                }}
+              >
+                {MUSHAF_EDITIONS.map((ed) => (
+                  <option key={ed.id} value={ed.id}>
+                    {ed.order}. {ed.title}
+                  </option>
+                ))}
+                <option value="yassarnal-quran">8. Yassarnal Quran (Qa‘idah Primer)</option>
+              </select>
+            </div>
+
             <div className="control-group">
               <label className="sr-only" htmlFor="yassarnal-lesson-select">
                 Choose Lesson

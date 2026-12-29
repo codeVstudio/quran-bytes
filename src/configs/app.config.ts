@@ -27,6 +27,7 @@ export const EXPLORE_WORKSPACE_ROUTES = new Set([
   '/read-quran',
   '/read',
   '/translation',
+  '/duas',
   '/dua-hadith',
   '/zikr',
   '/memorize',

@@ -23,7 +23,7 @@ const navigationConfig: NavigationTree[] = [
   },
   {
     key: 'read',
-    path: '/read-quran',
+    path: '/read',
     title: 'Read Quran',
     translateKey: 'nav.read',
     icon: 'explore',
@@ -43,7 +43,7 @@ const navigationConfig: NavigationTree[] = [
   },
   {
     key: 'practice',
-    path: '/dua-hadith',
+    path: '/duas',
     title: 'Duas',
     translateKey: 'nav.practice',
     icon: 'practice',

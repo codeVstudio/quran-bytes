@@ -20,12 +20,12 @@ interface ExplorePath {
 const EXPLORE_PATHS: ExplorePath[] = [
   {
     id: 'read',
-    to: '/read-quran',
+    to: '/read',
     kicker: '01 · Holy Qur’an & Primer',
     title: 'Read Quran',
     description:
-      'Choose between the complete Madinah Mushaf and Qa‘idah Yassarnal-Qur’ān.',
-    cta: 'Browse Categories',
+      'Read the Madinah Mushaf, 7 Qira’at editions, and Qa‘idah Yassarnal-Qur’ān.',
+    cta: 'Start Reading',
     icon: (
       <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
         <path
@@ -76,7 +76,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
   },
   {
     id: 'dua-hadith',
-    to: '/dua-hadith',
+    to: '/duas',
     kicker: '03 · Sunnah & Supplications',
     title: 'Duas',
     description:
