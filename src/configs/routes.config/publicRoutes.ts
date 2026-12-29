@@ -42,6 +42,12 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
+    key: 'yassarnalQuran',
+    path: '/yassarnal-quran',
+    component: lazy(() => import('@/views/yassarnal/YassarnalQuranView')),
+    authority: [],
+  },
+  {
     key: 'quranTranslation',
     path: '/translation',
     component: lazy(() => import('@/views/understand/QuranTranslationView')),
@@ -51,6 +57,12 @@ const publicRoutes: Routes = [
     key: 'duaHadith',
     path: '/dua-hadith',
     component: lazy(() => import('@/views/practice/DuaHadithView')),
+    authority: [],
+  },
+  {
+    key: 'zikr',
+    path: '/zikr',
+    component: lazy(() => import('@/views/practice/ZikrView')),
     authority: [],
   },
   {

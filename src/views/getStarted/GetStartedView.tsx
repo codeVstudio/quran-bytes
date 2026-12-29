@@ -47,6 +47,33 @@ const EXPLORE_PATHS: ExplorePath[] = [
     ),
   },
   {
+    id: 'yassarnal-quran',
+    to: '/yassarnal-quran',
+    kicker: '01B · Qur’anic Primer',
+    title: 'Read Yassarnal Quran',
+    description:
+      'Read Qa‘idah Yassarnal-Qur’ān with Arabic verses, exercises, and English translation.',
+    cta: 'Open Primer',
+    icon: (
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path
+          d="M14 7.5C11.5 5.8 7.5 5 4 5.5v15.8c3.5-.5 7.5.3 10 2.2 2.5-1.9 6.5-2.7 10-2.2V5.5c-3.5-.5-7.5.3-10 2Z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <path d="M14 7.5v16" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    ),
+    ornament: (
+      <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="18" />
+        <rect x="11.5" y="11.5" width="25" height="25" rx="2" transform="rotate(45 24 24)" />
+        <path d="M18 24h12M24 18v12" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
     id: 'translation',
     to: '/translation',
     kicker: '02 · Meanings & Context',
@@ -78,7 +105,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
     id: 'dua-hadith',
     to: '/dua-hadith',
     kicker: '03 · Sunnah & Supplications',
-    title: 'Dua & Hadith',
+    title: 'Duas',
     description:
       'Explore authentic daily duas, supplications, and Hadith collections.',
     cta: 'Explore',
@@ -101,6 +128,28 @@ const EXPLORE_PATHS: ExplorePath[] = [
         />
         <path d="m32 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" />
         <path d="m14 33 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'zikr',
+    to: '/zikr',
+    kicker: '03B · Daily Remembrance',
+    title: 'Read Zikr',
+    description:
+      'Recite authentic Tasbih, Tahmid, Tahlil, Istighfar, and daily Adhkar with counters.',
+    cta: 'Open Zikr',
+    icon: (
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="8.5" stroke="currentColor" strokeWidth="1.4" strokeDasharray="2.5 2.5" />
+        <circle cx="14" cy="14" r="3" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    ),
+    ornament: (
+      <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="17" strokeDasharray="2 3" />
+        <circle cx="24" cy="24" r="9.5" />
+        <circle cx="24" cy="24" r="2.5" />
       </svg>
     ),
   },
@@ -210,7 +259,7 @@ export function GetStartedView() {
   }
 
   return (
-    <SubpageLayout shellClassName="get-started-shell">
+    <SubpageLayout shellClassName="get-started-shell" hideFooter>
       <motion.header
         className="get-started-header"
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
