@@ -2,6 +2,8 @@ import { lazy } from 'react'
 import type { Routes } from '@/@types/routes'
 import HomeView from '@/views/home/HomeView'
 
+const ForgotPasswordView = lazy(() => import('@/views/auth/ForgotPassword/ForgotPasswordView'))
+
 const publicRoutes: Routes = [
   {
     key: 'home',
@@ -96,7 +98,13 @@ const publicRoutes: Routes = [
   {
     key: 'forgotPassword',
     path: '/forgot-password',
-    component: lazy(() => import('@/views/auth/ForgotPassword/ForgotPasswordView')),
+    component: ForgotPasswordView,
+    authority: [],
+  },
+  {
+    key: 'forgotPasswordUnderscore',
+    path: '/forgot_password',
+    component: ForgotPasswordView,
     authority: [],
   },
   {
