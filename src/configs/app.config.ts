@@ -20,17 +20,21 @@ const appConfig: AppConfig = {
 
 export const EXPLORE_WORKSPACE_ROUTES = new Set([
   '/get-started',
+  '/read-quran',
   '/read',
   '/translation',
   '/dua-hadith',
   '/zikr',
+  '/memorize',
+  '/memorize/duas',
+  '/memorize/zikr',
   '/yassarnal-quran',
   '/assistant',
 ])
 
 export function isExploreWorkspacePath(pathname: string): boolean {
   const normalized = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/'
-  return EXPLORE_WORKSPACE_ROUTES.has(normalized)
+  return EXPLORE_WORKSPACE_ROUTES.has(normalized) || normalized.startsWith('/memorize/')
 }
 
 export default appConfig

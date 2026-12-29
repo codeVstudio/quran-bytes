@@ -263,8 +263,8 @@ export function YassarnalQuranView() {
       hideFooter
     >
       <div className="subpage-topbar">
-        <Link to="/get-started" className="back-link">
-          <span aria-hidden="true">←</span> Back to Explore
+        <Link to="/read-quran" className="back-link">
+          <span aria-hidden="true">←</span> Back to Read Quran
         </Link>
 
         <div className="mushaf-action-pills" role="toolbar" aria-label="Yassarnal reading tools">

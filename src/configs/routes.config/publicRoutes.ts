@@ -34,6 +34,12 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
+    key: 'readQuranCategories',
+    path: '/read-quran',
+    component: lazy(() => import('@/views/read/ReadQuranCategoriesView')),
+    authority: [],
+  },
+  {
     key: 'readQuran',
     path: '/read',
     component: lazy(() => import('@/views/read/ReadQuranView')),
@@ -61,6 +67,38 @@ const publicRoutes: Routes = [
     key: 'zikr',
     path: '/zikr',
     component: lazy(() => import('@/views/practice/ZikrView')),
+    authority: [],
+  },
+  {
+    key: 'memorize',
+    path: '/memorize',
+    component: lazy(() => import('@/views/memorize/MemorizationHomeView')),
+    authority: [],
+  },
+  {
+    key: 'memorizeDuas',
+    path: '/memorize/duas',
+    component: lazy(() =>
+      import('@/views/memorize/MemorizationListView').then((m) => ({
+        default: m.MemorizationDuasListView,
+      })),
+    ),
+    authority: [],
+  },
+  {
+    key: 'memorizeZikr',
+    path: '/memorize/zikr',
+    component: lazy(() =>
+      import('@/views/memorize/MemorizationListView').then((m) => ({
+        default: m.MemorizationZikrListView,
+      })),
+    ),
+    authority: [],
+  },
+  {
+    key: 'memorizePractice',
+    path: '/memorize/:kind/:id',
+    component: lazy(() => import('@/views/memorize/MemorizationPracticeView')),
     authority: [],
   },
   {
