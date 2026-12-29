@@ -23,7 +23,6 @@ const appConfig: AppConfig = {
 }
 
 export const EXPLORE_WORKSPACE_ROUTES = new Set([
-  '/get-started',
   '/read',
   '/translation',
   '/dua-hadith',

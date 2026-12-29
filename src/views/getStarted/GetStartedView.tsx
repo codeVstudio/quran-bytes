@@ -259,7 +259,7 @@ export function GetStartedView() {
   }
 
   return (
-    <SubpageLayout shellClassName="get-started-shell" hideFooter>
+    <SubpageLayout shellClassName="get-started-shell">
       <motion.header
         className="get-started-header"
         initial={reducedMotion ? false : { opacity: 0, y: 10 }}
