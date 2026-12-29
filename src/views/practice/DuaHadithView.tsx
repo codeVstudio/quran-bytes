@@ -6,7 +6,6 @@ import { DUA_HADITH_CATALOG } from '@/data/duaHadithCatalog'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
 import { toggleEntryBookmark } from '@/store/slices/base/studySlice'
 import { cn } from '@/utils/classNames'
-import { getQuranAudioTracksForItem, useQuranAudioPlayer } from '@/views/memorize/quranAudioHelper'
 
 const TOPICS: DuaHadithTopic[] = [
   'Forgiveness and Repentance',
@@ -47,7 +46,6 @@ export function DuaHadithView() {
   const [selectedTopic, setSelectedTopic] = useState<DuaHadithTopic | null>(null)
   const [search, setSearch] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const { playingId, toggleItem: toggleAudio } = useQuranAudioPlayer()
 
   useEffect(() => {
     setCategoryFilter(urlCategory)
@@ -368,37 +366,17 @@ export function DuaHadithView() {
         <ul className="dua-grid">
           {filteredItems.map((item) => {
             const saved = bookmarkedIds.includes(item.id)
-            const hasAudio = getQuranAudioTracksForItem(item).length > 0
-            const isPlaying = playingId === item.id
             return (
-              <li
-                key={item.id}
-                className={cn('dua-card', hasAudio && 'cursor-pointer', isPlaying && 'ring-2 ring-[#103727]/40')}
-                onClick={hasAudio ? () => toggleAudio(item.id, item) : undefined}
-              >
+              <li key={item.id} className="dua-card">
                 <div className="ayah-card-meta">
                   <span className="ayah-ref-pill">
                     {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
                   </span>
                   <div className="ayah-card-actions">
-                    {hasAudio && (
-                      <button
-                        type="button"
-                        className={cn('mini-action-btn', isPlaying && 'is-saved')}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleAudio(item.id, item)
-                        }}
-                        aria-pressed={isPlaying}
-                      >
-                        {isPlaying ? '❚❚ Pause' : '▶ Listen'}
-                      </button>
-                    )}
                     <button
                       type="button"
                       className="mini-action-btn"
-                      onClick={(e) => {
-                        e.stopPropagation()
+                      onClick={() =>
                         void handleCopy(
                           item.id,
                           item.title,
@@ -406,17 +384,14 @@ export function DuaHadithView() {
                           item.translation,
                           item.source,
                         )
-                      }}
+                      }
                     >
                       {copiedId === item.id ? 'Copied' : 'Copy'}
                     </button>
                     <button
                       type="button"
                       className={cn('mini-action-btn', saved && 'is-saved')}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        dispatch(toggleEntryBookmark(item.id))
-                      }}
+                      onClick={() => dispatch(toggleEntryBookmark(item.id))}
                       aria-pressed={saved}
                     >
                       {saved ? 'Saved' : 'Save'}
@@ -432,10 +407,7 @@ export function DuaHadithView() {
                 <p className="dua-card-translation">{item.translation}</p>
 
                 <div className="dua-card-footer">
-                  <span className="source-label">
-                    {item.source}
-                    {hasAudio ? ' · Tap card to listen' : ''}
-                  </span>
+                  <span className="source-label">{item.source}</span>
                   <span className="authenticity-tag">{item.authenticity}</span>
                 </div>
               </li>

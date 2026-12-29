@@ -5,7 +5,6 @@ import { ZIKR_CATALOG, ZIKR_TOPICS, type ZikrTopic } from '@/data/zikrCatalog'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
 import { toggleEntryBookmark } from '@/store/slices/base/studySlice'
 import { cn } from '@/utils/classNames'
-import { getQuranAudioTracksForItem, useQuranAudioPlayer } from '@/views/memorize/quranAudioHelper'
 
 export function ZikrView() {
   const dispatch = useAppDispatch()
@@ -16,7 +15,6 @@ export function ZikrView() {
   const [search, setSearch] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [counts, setCounts] = useState<Record<string, number>>({})
-  const { playingId, toggleItem: toggleAudio } = useQuranAudioPlayer()
 
   const savedZikrIds = useMemo(
     () => bookmarkedIds.filter((id) => id.startsWith('zikr-')),
@@ -152,19 +150,6 @@ export function ZikrView() {
                 Reset
               </button>
             )}
-            {getQuranAudioTracksForItem(item).length > 0 && (
-              <button
-                type="button"
-                className={cn('mini-action-btn', playingId === item.id && 'is-saved')}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggleAudio(item.id, item)
-                }}
-                aria-pressed={playingId === item.id}
-              >
-                {playingId === item.id ? '❚❚ Pause' : '▶ Listen'}
-              </button>
-            )}
             <button
               type="button"
               className="mini-action-btn"
@@ -237,7 +222,7 @@ export function ZikrView() {
             <span>Back to Explore</span>
           </Link>
         )}
-        <Link to="/duas" className="topbar-secondary-link">
+        <Link to="/dua-hadith" className="topbar-secondary-link">
           Open Duas ↗
         </Link>
       </div>

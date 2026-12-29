@@ -1,11 +1,8 @@
-import { createElement, lazy } from 'react'
-import { Navigate } from 'react-router-dom'
+import { lazy } from 'react'
 import type { Routes } from '@/@types/routes'
 import HomeView from '@/views/home/HomeView'
 
 const ForgotPasswordView = lazy(() => import('@/views/auth/ForgotPassword/ForgotPasswordView'))
-const ReadQuranRedirect = () => createElement(Navigate, { to: '/read', replace: true })
-const DuaHadithRedirect = () => createElement(Navigate, { to: '/duas', replace: true })
 
 const publicRoutes: Routes = [
   {
@@ -39,12 +36,6 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
-    key: 'readQuranCategories',
-    path: '/read-quran',
-    component: ReadQuranRedirect,
-    authority: [],
-  },
-  {
     key: 'readQuran',
     path: '/read',
     component: lazy(() => import('@/views/read/ReadQuranView')),
@@ -63,53 +54,15 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
-    key: 'duas',
-    path: '/duas',
-    component: lazy(() => import('@/views/practice/DuaHadithView')),
-    authority: [],
-  },
-  {
-    key: 'duaHadithRedirect',
+    key: 'duaHadith',
     path: '/dua-hadith',
-    component: DuaHadithRedirect,
+    component: lazy(() => import('@/views/practice/DuaHadithView')),
     authority: [],
   },
   {
     key: 'zikr',
     path: '/zikr',
     component: lazy(() => import('@/views/practice/ZikrView')),
-    authority: [],
-  },
-  {
-    key: 'memorize',
-    path: '/memorize',
-    component: lazy(() => import('@/views/memorize/MemorizationHomeView')),
-    authority: [],
-  },
-  {
-    key: 'memorizeDuas',
-    path: '/memorize/duas',
-    component: lazy(() =>
-      import('@/views/memorize/MemorizationListView').then((m) => ({
-        default: m.MemorizationDuasListView,
-      })),
-    ),
-    authority: [],
-  },
-  {
-    key: 'memorizeZikr',
-    path: '/memorize/zikr',
-    component: lazy(() =>
-      import('@/views/memorize/MemorizationListView').then((m) => ({
-        default: m.MemorizationZikrListView,
-      })),
-    ),
-    authority: [],
-  },
-  {
-    key: 'memorizePractice',
-    path: '/memorize/:kind/:id',
-    component: lazy(() => import('@/views/memorize/MemorizationPracticeView')),
     authority: [],
   },
   {

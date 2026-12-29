@@ -10,12 +10,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana zalamna anfusana wa il-lam taghfir lana wa tarhamna lanakoonanna minal-khasireen.",
     "translation": "“Our Lord, we have wronged ourselves. If You do not forgive us and have mercy upon us, we will surely be among the losers.”",
     "source": "Qur'an 7:23",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-A'raf",
-    "ayahNumber": "23",
-    "juzNumber": 8,
-    "sourceUrl": "https://quran.com/7/23"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-2",
@@ -26,12 +21,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana innana amanna faghfir lana dhunoobana wa qina 'adhaban-nar.",
     "translation": "“Our Lord, we have believed, so forgive our sins and protect us from the punishment of the Fire.”",
     "source": "Qur'an 3:16",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ali 'Imran",
-    "ayahNumber": "16",
-    "juzNumber": 3,
-    "sourceUrl": "https://quran.com/3/16"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-3",
@@ -42,12 +32,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi inni zalamtu nafsi faghfir li.",
     "translation": "“My Lord, I have wronged myself, so forgive me.”",
     "source": "Qur'an 28:16",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Qasas",
-    "ayahNumber": "16",
-    "juzNumber": 20,
-    "sourceUrl": "https://quran.com/28/16"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-4",
@@ -58,12 +43,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana-ghfir lana dhunoobana wa israfana fi amrina.",
     "translation": "“Our Lord, forgive our sins and our excesses in our affairs.”",
     "source": "Qur'an 3:147 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ali 'Imran",
-    "ayahNumber": "147",
-    "juzNumber": 4,
-    "sourceUrl": "https://quran.com/3/147"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-5",
@@ -72,11 +52,9 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "title": "5. Sayyid al-Istighfar",
     "arabic": "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
     "transliteration": "Allahumma anta Rabbi la ilaha illa anta, khalaqtani wa ana 'abduka, wa ana 'ala 'ahdika wa wa'dika mastata'tu. A'oodhu bika min sharri ma sana'tu. Abu'u laka bini'matika 'alayya wa abu'u laka bidhanbi, faghfir li fa innahu la yaghfirudh-dhunooba illa anta.",
-    "translation": "“O Allah, You are my Lord; none has the right to be worshipped except You. You created me and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me and I acknowledge my sins, so forgive me, for none forgives sins except You.”",
+    "translation": "“O Allah, You are my Lord; none has the right to be worshipped except You. You created me and I am Your servant... I acknowledge Your blessings and my sins, so forgive me; none forgives sins except You.”",
     "source": "Sahih al-Bukhari 6306",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6306"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-6",
@@ -87,9 +65,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Astaghfirullaha wa atoobu ilayh.",
     "translation": "“I seek Allah's forgiveness and repent to Him.”",
     "source": "Sahih Muslim 2702",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2702"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-7",
@@ -100,9 +76,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahummaghfir li khatee'ati wa jahli wa israfi fi amri.",
     "translation": "“O Allah, forgive my mistakes, ignorance and excesses in my affairs.”",
     "source": "Sahih al-Bukhari 6398; Sahih Muslim 2719 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6398"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-8",
@@ -113,12 +87,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana la tu'akhidhna in naseena aw akhta'na.",
     "translation": "“Our Lord, do not hold us accountable if we forget or make a mistake.”",
     "source": "Qur'an 2:286",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Baqarah",
-    "ayahNumber": "286",
-    "juzNumber": 3,
-    "sourceUrl": "https://quran.com/2/286"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-9",
@@ -129,12 +98,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana-ghfir li wa liwalidayya wa lil-mu'mineena yawma yaqoomul-hisab.",
     "translation": "“Our Lord, forgive me, my parents and the believers on the Day of Reckoning.”",
     "source": "Qur'an 14:41",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ibrahim",
-    "ayahNumber": "41",
-    "juzNumber": 13,
-    "sourceUrl": "https://quran.com/14/41"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-10",
@@ -145,12 +109,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Ihdinas-siratal-mustaqeem.",
     "translation": "“Guide us to the straight path.”",
     "source": "Qur'an 1:6",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Fatihah",
-    "ayahNumber": "6",
-    "juzNumber": 1,
-    "sourceUrl": "https://quran.com/1/6"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-11",
@@ -161,12 +120,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana la tuzigh quloobana ba'da idh hadaytana wa hab lana min ladunka rahmah, innaka antal-Wahhab.",
     "translation": "“Our Lord, do not let our hearts deviate after You have guided us; grant us mercy.”",
     "source": "Qur'an 3:8",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ali 'Imran",
-    "ayahNumber": "8",
-    "juzNumber": 3,
-    "sourceUrl": "https://quran.com/3/8"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-12",
@@ -177,9 +131,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'alukal-huda wat-tuqa wal-'afafa wal-ghina.",
     "translation": "“O Allah, I ask You for guidance, piety, chastity and contentment.”",
     "source": "Sahih Muslim 2721",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2721"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-13",
@@ -190,9 +142,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma ati nafsi taqwaha wa zakkiha anta khayru man zakkaha.",
     "translation": "“O Allah, grant my soul its piety and purify it; You are the best to purify it.”",
     "source": "Sahih Muslim 2722 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2722"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-14",
@@ -203,12 +153,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana atina min ladunka rahmatan wa hayyi' lana min amrina rashada.",
     "translation": "“Our Lord, grant us mercy from Yourself and guide us rightly in our affairs.”",
     "source": "Qur'an 18:10",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Kahf",
-    "ayahNumber": "10",
-    "juzNumber": 15,
-    "sourceUrl": "https://quran.com/18/10"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-15",
@@ -219,12 +164,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi hab li hukman wa alhiqni bis-saliheen.",
     "translation": "“My Lord, grant me wisdom and join me with the righteous.”",
     "source": "Qur'an 26:83",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ash-Shu'ara",
-    "ayahNumber": "83",
-    "juzNumber": 19,
-    "sourceUrl": "https://quran.com/26/83"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-16",
@@ -235,9 +175,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Ya Muqallibal-quloob, thabbit qalbi 'ala deenik.",
     "translation": "“O Turner of hearts, keep my heart firm upon Your religion.”",
     "source": "Jami' at-Tirmidhi 2140",
-    "authenticity": "Authentic (Hasan)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/tirmidhi:2140"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-17",
@@ -248,12 +186,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana waj'alna muslimayni laka wa min dhurriyyatina ummatan muslimatan lak.",
     "translation": "“Our Lord, make us submissive to You, and from our descendants a community submissive to You.”",
     "source": "Qur'an 2:128 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Baqarah",
-    "ayahNumber": "128",
-    "juzNumber": 1,
-    "sourceUrl": "https://quran.com/2/128"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-18",
@@ -264,9 +197,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma aslih li deeni alladhi huwa 'ismatu amri.",
     "translation": "“O Allah, set right my religion, which is the safeguard of my affairs.”",
     "source": "Sahih Muslim 2720 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2720"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-19",
@@ -277,12 +208,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Qul a'oodhu bi rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.",
     "translation": "“I seek refuge in the Lord of daybreak from the evil of what He created, the darkness, harmful magic and the envier when they envy.”",
     "source": "Qur'an 113:1–5",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Falaq",
-    "ayahNumber": "1-5",
-    "juzNumber": 30,
-    "sourceUrl": "https://quran.com/113/1-5"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-20",
@@ -293,12 +219,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Qul a'oodhu bi rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudoorin-nas. Minal-jinnati wan-nas.",
     "translation": "“I seek refuge in the Lord, King and God of mankind from the whisperer's evil, from among jinn and mankind.”",
     "source": "Qur'an 114:1–6",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "An-Nas",
-    "ayahNumber": "1-6",
-    "juzNumber": 30,
-    "sourceUrl": "https://quran.com/114/1-6"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-21",
@@ -309,12 +230,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi a'oodhu bika min hamazatish-shayateen. Wa a'oodhu bika rabbi an yahduroon.",
     "translation": "“My Lord, I seek refuge in You from the whispers of devils and from their presence.”",
     "source": "Qur'an 23:97–98",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Mu'minun",
-    "ayahNumber": "97-98",
-    "juzNumber": 18,
-    "sourceUrl": "https://quran.com/23/97-98"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-22",
@@ -325,9 +241,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Bismillahilladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i wa huwas-Samee'ul-'Aleem.",
     "translation": "“In Allah's name, with whose name nothing in earth or heaven can cause harm; He is the All-Hearing, All-Knowing.”",
     "source": "Sunan Abi Dawud 5088; Jami' at-Tirmidhi 3388",
-    "authenticity": "Hadith Supplication",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:5088"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-23",
@@ -338,9 +252,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "A'oodhu bikalimatillahit-tammati min sharri ma khalaq.",
     "translation": "“I seek refuge in the perfect words of Allah from the evil of what He created.”",
     "source": "Sahih Muslim 2708",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2708"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-24",
@@ -351,12 +263,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana la taj'alna fitnatan lil-qawmiz-zalimeen. Wa najjina birahmatika minal-qawmil-kafireen.",
     "translation": "“Our Lord, do not make us a trial for wrongdoing people, and save us by Your mercy.”",
     "source": "Qur'an 10:85–86",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Yunus",
-    "ayahNumber": "85-86",
-    "juzNumber": 11,
-    "sourceUrl": "https://quran.com/10/85-86"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-25",
@@ -367,9 +274,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika min jahdil-bala'i wa darakish-shaqa'i wa soo'il-qada'i wa shamatatil-a'da'.",
     "translation": "“O Allah, I seek refuge in You from severe trials, misery, evil decrees and enemies rejoicing at my misfortune.”",
     "source": "Sahih al-Bukhari 6347; Sahih Muslim 2707a",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6347"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-26",
@@ -380,12 +285,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbij'al hadhal-balada aminan wajnubni wa baniyya an na'budal-asnam.",
     "translation": "“My Lord, make this city secure and keep me and my children away from idol worship.”",
     "source": "Qur'an 14:35",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ibrahim",
-    "ayahNumber": "35",
-    "juzNumber": 13,
-    "sourceUrl": "https://quran.com/14/35"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-27",
@@ -396,9 +296,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika min fitnatil-mahya wal-mamat.",
     "translation": "“O Allah, I seek refuge in You from the trials of life and death.”",
     "source": "Sahih Muslim 588",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:588"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-28",
@@ -409,12 +307,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi zidni 'ilma.",
     "translation": "“My Lord, increase me in knowledge.”",
     "source": "Qur'an 20:114",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Taha",
-    "ayahNumber": "114",
-    "juzNumber": 16,
-    "sourceUrl": "https://quran.com/20/114"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-29",
@@ -425,12 +318,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbishrah li sadri, wa yassir li amri.",
     "translation": "“My Lord, expand my chest and make my task easy.”",
     "source": "Qur'an 20:25–26",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Taha",
-    "ayahNumber": "25-26",
-    "juzNumber": 16,
-    "sourceUrl": "https://quran.com/20/25-26"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-30",
@@ -441,12 +329,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Wahlul 'uqdatan min lisani, yafqahu qawli.",
     "translation": "“Remove the difficulty from my tongue so they may understand my speech.”",
     "source": "Qur'an 20:27–28",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Taha",
-    "ayahNumber": "27-28",
-    "juzNumber": 16,
-    "sourceUrl": "https://quran.com/20/27-28"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-31",
@@ -457,9 +340,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'aluka 'ilman nafi'an.",
     "translation": "“O Allah, I ask You for beneficial knowledge.”",
     "source": "Sunan Ibn Majah 925",
-    "authenticity": "Hadith Supplication",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/ibnmajah:925"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-32",
@@ -470,9 +351,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika min 'ilmin la yanfa'.",
     "translation": "“O Allah, I seek refuge in You from knowledge that does not benefit.”",
     "source": "Sahih Muslim 2722 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2722"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-33",
@@ -483,12 +362,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi adkhilni mudkhala sidqin wa akhrijni mukhraja sidqin waj'al li min ladunka sultanan naseera.",
     "translation": "“My Lord, let me enter and leave in a truthful manner, and grant me supporting authority.”",
     "source": "Qur'an 17:80",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Isra",
-    "ayahNumber": "80",
-    "juzNumber": 15,
-    "sourceUrl": "https://quran.com/17/80"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-34",
@@ -499,9 +373,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika min qalbin la yakhsha'.",
     "translation": "“O Allah, I seek refuge in You from a heart that is not humble.”",
     "source": "Sahih Muslim 2722 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2722"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-35",
@@ -512,9 +384,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'alukal-huda was-sadad.",
     "translation": "“O Allah, I ask You for guidance and correctness.”",
     "source": "Sahih Muslim 2725 (wording reported in hadith)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2725"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-36",
@@ -525,12 +395,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi inni lima anzalta ilayya min khayrin faqeer.",
     "translation": "“My Lord, I am in need of whatever good You send down to me.”",
     "source": "Qur'an 28:24",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Qasas",
-    "ayahNumber": "24",
-    "juzNumber": 20,
-    "sourceUrl": "https://quran.com/28/24"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-37",
@@ -541,12 +406,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar.",
     "translation": "“Our Lord, grant us good in this world and the Hereafter, and protect us from the Fire.”",
     "source": "Qur'an 2:201",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Baqarah",
-    "ayahNumber": "201",
-    "juzNumber": 2,
-    "sourceUrl": "https://quran.com/2/201"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-38",
@@ -557,9 +417,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahummak-fini bihalalika 'an haramika wa aghnini bifadlika 'amman siwak.",
     "translation": "“O Allah, suffice me with what You made lawful instead of unlawful, and enrich me by Your favour.”",
     "source": "Jami' at-Tirmidhi 3563",
-    "authenticity": "Hasan (at-Tirmidhi)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/tirmidhi:3563"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-39",
@@ -570,9 +428,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahummaghfir li, warhamni, wahdini, wa 'afini, warzuqni.",
     "translation": "“O Allah, forgive me, have mercy on me, guide me, grant me well-being and provide for me.”",
     "source": "Sahih Muslim 2697c",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2697c"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-40",
@@ -583,9 +439,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dala'id-dayni wa ghalabatir-rijal.",
     "translation": "“O Allah, I seek refuge from anxiety, sorrow, helplessness, laziness, miserliness, cowardice, debt and being overpowered by people.”",
     "source": "Sahih al-Bukhari 6369",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6369"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-41",
@@ -596,12 +450,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi awzi'ni an ashkura ni'matakallati an'amta 'alayya wa 'ala walidayya wa an a'mala salihan tardah.",
     "translation": "“My Lord, inspire me to be grateful for Your blessings and to do righteous deeds pleasing to You.”",
     "source": "Qur'an 27:19",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "An-Naml",
-    "ayahNumber": "19",
-    "juzNumber": 19,
-    "sourceUrl": "https://quran.com/27/19"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-42",
@@ -612,9 +461,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'aluka rizqan tayyiba.",
     "translation": "“O Allah, I ask You for good and wholesome provision.”",
     "source": "Sunan Ibn Majah 925 (part of morning supplication)",
-    "authenticity": "Hadith Supplication",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/ibnmajah:925"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-43",
@@ -625,12 +472,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbirhamhuma kama rabbayani sagheera.",
     "translation": "“My Lord, have mercy on them as they raised me when I was young.”",
     "source": "Qur'an 17:24",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Isra",
-    "ayahNumber": "24",
-    "juzNumber": 15,
-    "sourceUrl": "https://quran.com/17/24"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-44",
@@ -641,12 +483,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi hab li minas-saliheen.",
     "translation": "“My Lord, grant me righteous offspring.”",
     "source": "Qur'an 37:100",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "As-Saffat",
-    "ayahNumber": "100",
-    "juzNumber": 23,
-    "sourceUrl": "https://quran.com/37/100"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-45",
@@ -657,12 +494,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqeena imama.",
     "translation": "“Our Lord, grant us comfort in our spouses and children and make us examples for the righteous.”",
     "source": "Qur'an 25:74",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Furqan",
-    "ayahNumber": "74",
-    "juzNumber": 19,
-    "sourceUrl": "https://quran.com/25/74"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-46",
@@ -673,12 +505,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi hab li min ladunka dhurriyyatan tayyibah, innaka samee'ud-du'a.",
     "translation": "“My Lord, grant me good offspring from Yourself; You hear supplication.”",
     "source": "Qur'an 3:38",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ali 'Imran",
-    "ayahNumber": "38",
-    "juzNumber": 3,
-    "sourceUrl": "https://quran.com/3/38"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-47",
@@ -689,12 +516,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbighfir li wa liwalidayya wa liman dakhala baytiya mu'minan wa lil-mu'mineena wal-mu'minat.",
     "translation": "“My Lord, forgive me, my parents, believing visitors to my home and all believing men and women.”",
     "source": "Qur'an 71:28",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Nuh",
-    "ayahNumber": "28",
-    "juzNumber": 29,
-    "sourceUrl": "https://quran.com/71/28"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-48",
@@ -705,12 +527,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi awzi'ni an ashkura ni'matakallati an'amta 'alayya wa 'ala walidayya wa an a'mala salihan tardahu wa aslih li fi dhurriyyati.",
     "translation": "“My Lord, inspire me to be grateful, do righteous deeds and make my descendants righteous.”",
     "source": "Qur'an 46:15 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Ahqaf",
-    "ayahNumber": "15",
-    "juzNumber": 26,
-    "sourceUrl": "https://quran.com/46/15"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-49",
@@ -721,12 +538,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbij'alni muqeemas-salati wa min dhurriyyati Rabbana wa taqabbal du'a.",
     "translation": "“My Lord, make me and my descendants establish prayer; accept my supplication.”",
     "source": "Qur'an 14:40",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ibrahim",
-    "ayahNumber": "40",
-    "juzNumber": 13,
-    "sourceUrl": "https://quran.com/14/40"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-50",
@@ -737,12 +549,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana-ghfir lana wa li-ikhwaninalladhina sabaqoona bil-iman.",
     "translation": "“Our Lord, forgive us and our brothers and sisters who preceded us in faith.”",
     "source": "Qur'an 59:10 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Hashr",
-    "ayahNumber": "10",
-    "juzNumber": 28,
-    "sourceUrl": "https://quran.com/59/10"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-51",
@@ -753,9 +560,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma aslih li deeni wa aslih li dunyaya.",
     "translation": "“O Allah, set right my religion and my worldly affairs.”",
     "source": "Sahih Muslim 2720 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2720"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-52",
@@ -766,12 +571,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Anni massaniyad-durru wa anta arhamur-rahimeen.",
     "translation": "“Adversity has touched me, and You are the Most Merciful of those who show mercy.”",
     "source": "Qur'an 21:83",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Anbya",
-    "ayahNumber": "83",
-    "juzNumber": 17,
-    "sourceUrl": "https://quran.com/21/83"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-53",
@@ -782,9 +582,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma Rabban-nas, adhhib al-ba's, ishfi antash-Shafi, la shifa'a illa shifa'uka, shifa'an la yughadiru saqama.",
     "translation": "“O Allah, Lord of mankind, remove the suffering and cure; You are the Healer.”",
     "source": "Sahih al-Bukhari 5743",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:5743"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-54",
@@ -795,9 +593,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'alukal-'afwa wal-'afiyata fid-dunya wal-akhirah.",
     "translation": "“O Allah, I ask You for pardon and well-being in this world and the Hereafter.”",
     "source": "Sunan Abi Dawud 5074",
-    "authenticity": "Authentic (Sahih — Al-Albani)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:5074"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-55",
@@ -808,9 +604,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika minal-barasi wal-junooni wal-judhami wa min sayyi'il-asqam.",
     "translation": "“O Allah, I seek refuge in You from severe and harmful illnesses.”",
     "source": "Sunan Abi Dawud 1554; also reported in other collections",
-    "authenticity": "Authentic (Sahih — Al-Albani)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:1554"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-56",
@@ -821,9 +615,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma 'afini fi badani.",
     "translation": "“O Allah, grant well-being to my body.”",
     "source": "Sunan Abi Dawud 5090 (part of longer supplication)",
-    "authenticity": "Hasan chain (Al-Albani)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:5090"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-57",
@@ -834,9 +626,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma 'afini fi sam'i wa 'afini fi basari.",
     "translation": "“O Allah, grant well-being to my hearing and sight.”",
     "source": "Sunan Abi Dawud 5090 (part of longer supplication)",
-    "authenticity": "Hasan chain (Al-Albani)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:5090"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-58",
@@ -847,9 +637,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika minal-'ajzi wal-kasal.",
     "translation": "“O Allah, I seek refuge in You from helplessness and laziness.”",
     "source": "Sahih Muslim 2706 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2706"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-59",
@@ -860,9 +648,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika min zawali ni'matika wa tahawwuli 'afiyatik.",
     "translation": "“O Allah, I seek refuge from the disappearance of Your blessings and the loss of well-being.”",
     "source": "Sahih Muslim 2739",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:2739"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-60",
@@ -873,9 +659,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika min 'adhabil-qabr.",
     "translation": "“O Allah, I seek refuge in You from the punishment of the grave.”",
     "source": "Sahih al-Bukhari 1377; Sahih Muslim 588",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:1377"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-61",
@@ -886,12 +670,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "La ilaha illa anta subhanaka inni kuntu minaz-zalimeen.",
     "translation": "“There is no deity except You; glory be to You. I was indeed among the wrongdoers.”",
     "source": "Qur'an 21:87",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Anbya",
-    "ayahNumber": "87",
-    "juzNumber": 17,
-    "sourceUrl": "https://quran.com/21/87"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-62",
@@ -902,12 +681,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana afrigh 'alayna sabran wa thabbit aqdamana.",
     "translation": "“Our Lord, pour upon us patience and make our feet firm.”",
     "source": "Qur'an 2:250",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Baqarah",
-    "ayahNumber": "250",
-    "juzNumber": 2,
-    "sourceUrl": "https://quran.com/2/250"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-63",
@@ -918,12 +692,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Hasbunallahu wa ni'mal-wakeel.",
     "translation": "“Allah is sufficient for us, and He is the best disposer of affairs.”",
     "source": "Qur'an 3:173",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ali 'Imran",
-    "ayahNumber": "173",
-    "juzNumber": 4,
-    "sourceUrl": "https://quran.com/3/173"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-64",
@@ -934,9 +703,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika minal-hammi wal-hazan.",
     "translation": "“O Allah, I seek refuge in You from anxiety and sorrow.”",
     "source": "Sahih al-Bukhari 6369 (excerpt)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6369"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-65",
@@ -947,9 +714,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "La ilaha illallahul-'Azeemul-Haleem.",
     "translation": "“There is no deity except Allah, the Magnificent, the Forbearing.”",
     "source": "Sahih al-Bukhari 6345 (opening)",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6345"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-66",
@@ -960,12 +725,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana wa la tuhammilna ma la taqata lana bih.",
     "translation": "“Our Lord, do not burden us with what we cannot bear.”",
     "source": "Qur'an 2:286",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Baqarah",
-    "ayahNumber": "286",
-    "juzNumber": 3,
-    "sourceUrl": "https://quran.com/2/286"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-67",
@@ -976,12 +736,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Hasbiyallahu la ilaha illa Huwa, 'alayhi tawakkaltu.",
     "translation": "“Allah is sufficient for me; there is no deity except Him. In Him I put my trust.”",
     "source": "Qur'an 9:129 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "At-Tawbah",
-    "ayahNumber": "129",
-    "juzNumber": 11,
-    "sourceUrl": "https://quran.com/9/129"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-68",
@@ -992,9 +747,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Ya Hayyu ya Qayyum, bi rahmatika astagheeth.",
     "translation": "“O Ever-Living, O Sustainer, by Your mercy I seek help.”",
     "source": "Jami' at-Tirmidhi 3524",
-    "authenticity": "Hadith Supplication",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/tirmidhi:3524"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-69",
@@ -1005,12 +758,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana afrigh 'alayna sabran wa tawaffana muslimeen.",
     "translation": "“Our Lord, pour upon us patience and let us die as Muslims.”",
     "source": "Qur'an 7:126",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-A'raf",
-    "ayahNumber": "126",
-    "juzNumber": 9,
-    "sourceUrl": "https://quran.com/7/126"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-70",
@@ -1021,12 +769,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana-srif 'anna 'adhaba Jahannam, inna 'adhabaha kana gharama.",
     "translation": "“Our Lord, turn away from us the punishment of Hell.”",
     "source": "Qur'an 25:65",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Furqan",
-    "ayahNumber": "65",
-    "juzNumber": 19,
-    "sourceUrl": "https://quran.com/25/65"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-71",
@@ -1037,12 +780,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Tawaffani musliman wa alhiqni bis-saliheen.",
     "translation": "“Let me die as a Muslim and join me with the righteous.”",
     "source": "Qur'an 12:101 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Yusuf",
-    "ayahNumber": "101",
-    "juzNumber": 13,
-    "sourceUrl": "https://quran.com/12/101"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-72",
@@ -1053,9 +791,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'alukal-Jannah wa a'oodhu bika minan-nar.",
     "translation": "“O Allah, I ask You for Paradise and seek refuge in You from the Fire.”",
     "source": "Sunan Abi Dawud 792 (reported wording)",
-    "authenticity": "Authentic (Sahih — Al-Albani)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:792"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-73",
@@ -1066,12 +802,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana wa atina ma wa'adtana 'ala rusulika wa la tukhzina yawmal-qiyamah, innaka la tukhliful-mi'ad.",
     "translation": "“Our Lord, grant what You promised through Your messengers and do not disgrace us on Resurrection Day.”",
     "source": "Qur'an 3:194",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ali 'Imran",
-    "ayahNumber": "194",
-    "juzNumber": 4,
-    "sourceUrl": "https://quran.com/3/194"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-74",
@@ -1082,12 +813,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Waj'alni min warathati Jannatin-Na'eem.",
     "translation": "“Make me among the inheritors of the Garden of Bliss.”",
     "source": "Qur'an 26:85",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ash-Shu'ara",
-    "ayahNumber": "85",
-    "juzNumber": 19,
-    "sourceUrl": "https://quran.com/26/85"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-75",
@@ -1098,9 +824,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni a'oodhu bika min fitnatil-Masihid-Dajjal.",
     "translation": "“O Allah, I seek refuge in You from the trial of the False Messiah.”",
     "source": "Sahih Muslim 588",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:588"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-76",
@@ -1111,9 +835,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Bismillahi tawakkaltu 'alallah, la hawla wa la quwwata illa billah.",
     "translation": "“In Allah's name; I place my trust in Allah. There is no power or strength except through Allah.”",
     "source": "Sunan Abi Dawud 5095; Jami' at-Tirmidhi 3426",
-    "authenticity": "Authentic (Sahih — Al-Albani)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:5095"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-77",
@@ -1124,12 +846,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Subhanalladhi sakhkhara lana hadha wa ma kunna lahu muqrineen. Wa inna ila Rabbina lamunqaliboon.",
     "translation": "“Glory be to the One who subjected this to us; surely to our Lord we will return.”",
     "source": "Qur'an 43:13–14",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Az-Zukhruf",
-    "ayahNumber": "13-14",
-    "juzNumber": 25,
-    "sourceUrl": "https://quran.com/43/13-14"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-78",
@@ -1140,9 +857,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Bismika Allahumma amootu wa ahya.",
     "translation": "“In Your name, O Allah, I die and I live.”",
     "source": "Sahih al-Bukhari 6324",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6324"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-79",
@@ -1153,9 +868,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Alhamdulillahil-ladhi ahyana ba'da ma amatana wa ilayhin-nushoor.",
     "translation": "“Praise be to Allah who gave us life after causing us to die; to Him is the resurrection.”",
     "source": "Sahih al-Bukhari 6312",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/bukhari:6312"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-80",
@@ -1166,9 +879,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Bismillah.",
     "translation": "“In the name of Allah.”",
     "source": "Sunan Abi Dawud 3767",
-    "authenticity": "Authentic (Sahih — Al-Albani)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/abudawud:3767"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-81",
@@ -1179,9 +890,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Alhamdulillahil-ladhi at'amani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah.",
     "translation": "“Praise be to Allah who fed me and provided this for me without any power or strength of my own.”",
     "source": "Jami' at-Tirmidhi 3458 (also reported in other collections)",
-    "authenticity": "Hasan Gharib (at-Tirmidhi)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/tirmidhi:3458"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-82",
@@ -1192,9 +901,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma-ftah li abwaba rahmatik.",
     "translation": "“O Allah, open for me the gates of Your mercy.”",
     "source": "Sahih Muslim 713",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:713"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-83",
@@ -1205,9 +912,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'aluka min fadlik.",
     "translation": "“O Allah, I ask You for Your bounty.”",
     "source": "Sahih Muslim 713",
-    "authenticity": "Authentic (Sahih)",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/muslim:713"
+    "authenticity": "Authentic (Sahih)"
   },
   {
     "id": "pdf-dua-84",
@@ -1218,12 +923,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana taqabbal minna innaka antas-Samee'ul-'Aleem.",
     "translation": "“Our Lord, accept this from us; You are the All-Hearing, All-Knowing.”",
     "source": "Qur'an 2:127",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Baqarah",
-    "ayahNumber": "127",
-    "juzNumber": 1,
-    "sourceUrl": "https://quran.com/2/127"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-85",
@@ -1234,12 +934,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana la taj'alna ma'al-qawmiz-zalimeen.",
     "translation": "“Our Lord, do not place us with the wrongdoing people.”",
     "source": "Qur'an 7:47",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-A'raf",
-    "ayahNumber": "47",
-    "juzNumber": 8,
-    "sourceUrl": "https://quran.com/7/47"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-86",
@@ -1250,12 +945,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana-ftah baynana wa bayna qawmina bil-haqqi wa anta khayrul-fatihin.",
     "translation": "“Our Lord, decide between us and our people in truth; You are the best of those who decide.”",
     "source": "Qur'an 7:89",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-A'raf",
-    "ayahNumber": "89",
-    "juzNumber": 9,
-    "sourceUrl": "https://quran.com/7/89"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-87",
@@ -1266,12 +956,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana innaka atayta Fir'awna wa mala'ahu zeenatan wa amwalan fil-hayatid-dunya. Rabbana liyudillu 'an sabeelik. Rabbana-tmis 'ala amwalihim washdud 'ala quloobihim fala yu'minoo hatta yarawul-'adhabal-aleem.",
     "translation": "“Our Lord, You gave Pharaoh and his chiefs splendour and wealth in worldly life, which they use to lead people away from Your path. Our Lord, obliterate their wealth and harden their hearts until they see the painful punishment.”",
     "source": "Qur'an 10:88",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Yunus",
-    "ayahNumber": "88",
-    "juzNumber": 11,
-    "sourceUrl": "https://quran.com/10/88"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-88",
@@ -1282,12 +967,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana amanna faghfir lana warhamna wa anta khayrur-rahimeen.",
     "translation": "“Our Lord, we have believed, so forgive us and have mercy on us; You are the best of those who show mercy.”",
     "source": "Qur'an 23:109",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Mu'minun",
-    "ayahNumber": "109",
-    "juzNumber": 18,
-    "sourceUrl": "https://quran.com/23/109"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-89",
@@ -1298,12 +978,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana wa adkhilhum jannati 'adninillati wa'adtahum wa man salaha min aba'ihim wa azwajihim wa dhurriyyatihim innaka antal-'Azizul-Hakeem.",
     "translation": "“Our Lord, admit them into the Gardens of lasting residence which You have promised them, along with the righteous among their parents, spouses and descendants.”",
     "source": "Qur'an 40:8",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ghafir",
-    "ayahNumber": "8",
-    "juzNumber": 24,
-    "sourceUrl": "https://quran.com/40/8"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-90",
@@ -1314,12 +989,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Wa qihimus-sayyi'at, wa man taqis-sayyi'ati yawma'idhin faqad rahimtah.",
     "translation": "“Protect them from evil deeds; whoever You protect from evil deeds on that Day, You have shown mercy.”",
     "source": "Qur'an 40:9 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ghafir",
-    "ayahNumber": "9",
-    "juzNumber": 24,
-    "sourceUrl": "https://quran.com/40/9"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-91",
@@ -1330,25 +1000,18 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Allahumma inni as'alukath-thabata fil-amri wal-'azimata 'alar-rushd.",
     "translation": "“O Allah, I ask You for steadfastness in the matter and determination upon right guidance.”",
     "source": "Jami' at-Tirmidhi 3407 (opening; longer supplication)",
-    "authenticity": "Hadith Supplication",
-    "sourceType": "hadith",
-    "sourceUrl": "https://sunnah.com/tirmidhi:3407"
+    "authenticity": "Hadith Supplication"
   },
   {
     "id": "pdf-dua-92",
     "category": "dua",
     "topic": "Further Supplications from the Qur'an",
     "title": "92. Musa's prayer for forgiveness and mercy",
-    "arabic": "رَبِّ اغْفِرْ لِي وَلِأَخِي وَأَدْخِلْنَا فِي رَحْمَتِكَ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ",
-    "transliteration": "Rabbighfir li wa li-akhi wa adkhilna fi rahmatika wa anta arhamur-rahimeen.",
-    "translation": "“My Lord, forgive me and my brother, and admit us into Your mercy; You are the Most Merciful of the merciful.”",
-    "source": "Qur'an 7:151 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-A'raf",
-    "ayahNumber": "151",
-    "juzNumber": 9,
-    "sourceUrl": "https://quran.com/7/151"
+    "arabic": "قَالَ رَبِّ اغْفِرْ لِي وَلِأَخِي وَأَدْخِلْنَا فِي رَحْمَتِكَ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ",
+    "transliteration": "Qala rabbighfir li wa li-akhi wa adkhilna fi rahmatika wa anta arhamur-rahimeen.",
+    "translation": "“Moses said: My Lord, forgive me and my brother, and admit us into Your mercy; You are the Most Merciful.”",
+    "source": "Qur'an 7:151",
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-93",
@@ -1359,12 +1022,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana innana nakhafu an yafruta 'alayna aw an yatgha.",
     "translation": "“Our Lord, we fear that he may act hastily against us or exceed all bounds.”",
     "source": "Qur'an 20:45",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Taha",
-    "ayahNumber": "45",
-    "juzNumber": 16,
-    "sourceUrl": "https://quran.com/20/45"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-94",
@@ -1375,12 +1033,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana atmim lana noorana waghfir lana innaka 'ala kulli shay'in qadeer.",
     "translation": "“Our Lord, perfect our light for us and forgive us. You are capable of all things.”",
     "source": "Qur'an 66:8",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "At-Tahrim",
-    "ayahNumber": "8",
-    "juzNumber": 28,
-    "sourceUrl": "https://quran.com/66/8"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-95",
@@ -1391,12 +1044,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana innana sami'na munadiyan yunadi lil-imani an aminu birabbikum fa amanna. Rabbana faghfir lana dhunubana wa kaffir 'anna sayyiatina wa tawaffana ma'al-abrar.",
     "translation": "“Our Lord, we heard a caller inviting to faith, so we believed. Our Lord, forgive our sins, erase our bad deeds and let us die among the righteous.”",
     "source": "Qur'an 3:193",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ali 'Imran",
-    "ayahNumber": "193",
-    "juzNumber": 4,
-    "sourceUrl": "https://quran.com/3/193"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-96",
@@ -1407,12 +1055,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Waktub lana fi hadhihid-dunya hasanatan wa fil-akhirati inna hudna ilayk.",
     "translation": "“Ordain for us what is good in this world and the Hereafter; indeed, we have turned to You.”",
     "source": "Qur'an 7:156 (excerpt)",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-A'raf",
-    "ayahNumber": "156",
-    "juzNumber": 9,
-    "sourceUrl": "https://quran.com/7/156"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-97",
@@ -1423,12 +1066,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbi najjini wa ahli mimma ya'maloon.",
     "translation": "“My Lord, save me and my family from what they do.”",
     "source": "Qur'an 26:169",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Ash-Shu'ara",
-    "ayahNumber": "169",
-    "juzNumber": 19,
-    "sourceUrl": "https://quran.com/26/169"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-98",
@@ -1439,12 +1077,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana 'alayka tawakkalna wa ilayka anabna wa ilaykal-maseer.",
     "translation": "“Our Lord, in You we place our trust, to You we turn, and to You is the final return.”",
     "source": "Qur'an 60:4",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Mumtahanah",
-    "ayahNumber": "4",
-    "juzNumber": 28,
-    "sourceUrl": "https://quran.com/60/4"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-99",
@@ -1455,12 +1088,7 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana la taj'alna fitnatan lilladhina kafaroo waghfir lana Rabbana innaka antal-'Azizul-Hakeem.",
     "translation": "“Our Lord, do not make us a trial for those who disbelieve, and forgive us. You are the Almighty, the All-Wise.”",
     "source": "Qur'an 60:5",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Mumtahanah",
-    "ayahNumber": "5",
-    "juzNumber": 28,
-    "sourceUrl": "https://quran.com/60/5"
+    "authenticity": "Qur’anic Supplication"
   },
   {
     "id": "pdf-dua-100",
@@ -1471,11 +1099,6 @@ export const PDF_DUAS_CATALOG: DuaHadithEntry[] = [
     "transliteration": "Rabbana wab'ath feehim rasoolan minhum yatloo 'alayhim ayatika wa yu'allimuhumul-kitaba wal-hikmata wa yuzakkeehim innaka antal-'Azizul-Hakeem.",
     "translation": "“Our Lord, send among them a messenger from themselves who will recite Your revelations, teach the Book and wisdom, and purify them.”",
     "source": "Qur'an 2:129",
-    "authenticity": "Qur’anic Supplication",
-    "sourceType": "quran",
-    "surahName": "Al-Baqarah",
-    "ayahNumber": "129",
-    "juzNumber": 1,
-    "sourceUrl": "https://quran.com/2/129"
+    "authenticity": "Qur’anic Supplication"
   }
 ]

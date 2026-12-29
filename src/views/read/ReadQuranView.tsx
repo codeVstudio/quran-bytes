@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import { TRANSLATION_EDITIONS } from '@/data/quranFallback'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
@@ -83,7 +83,6 @@ function readStoredLastPage(): number | null {
 
 export function ReadQuranView() {
   const dispatch = useAppDispatch()
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const lastReadSurah = useAppSelector((state) => state.study.lastReadSurah)
   const bookmarkedAyahs = useAppSelector((state) => state.study.bookmarkedAyahs)
@@ -622,10 +621,6 @@ export function ReadQuranView() {
                 value={mushafEditionId}
                 onChange={(e) => {
                   const next = e.target.value
-                  if (next === 'yassarnal-quran') {
-                    navigate('/yassarnal-quran')
-                    return
-                  }
                   if (isValidMushafEditionId(next)) {
                     handleSelectMushaf(next)
                   }
@@ -636,7 +631,6 @@ export function ReadQuranView() {
                     {ed.order}. {ed.title}
                   </option>
                 ))}
-                <option value="yassarnal-quran">8. Yassarnal Quran (Qa‘idah Primer)</option>
               </select>
             </div>
 
