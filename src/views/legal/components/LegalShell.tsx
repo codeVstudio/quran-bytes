@@ -29,9 +29,6 @@ export function LegalShell({
   return (
     <SubpageLayout shellClassName="legal-shell" containerClassName="legal-container">
       <div className="subpage-topbar">
-        <Link to="/" className="back-link">
-          <span aria-hidden="true">←</span> Back to Home
-        </Link>
         <nav className="legal-tab-nav" aria-label="Legal documents">
           {LEGAL_TABS.map((tab) => (
             <Link

@@ -10,6 +10,7 @@ import {
 } from '@/store/slices/base/studySlice'
 import { cn } from '@/utils/classNames'
 import MushafBook from './components/MushafBook'
+import QuranAudioPlayer, { type AudioPlayRequest } from './components/QuranAudioPlayer'
 import {
   clampMushafPage,
   getJuzForPage,
@@ -27,11 +28,33 @@ import {
   type MushafPageVerse,
   type MushafSearchResult,
 } from './api/mushafService'
+import {
+  DEFAULT_MUSHAF_EDITION_ID,
+  getMushafEdition,
+  isValidMushafEditionId,
+  MUSHAF_EDITIONS,
+  type MushafEditionId,
+} from './mushafEditions'
+import {
+  isWordInHighlight,
+  tokenizeArabicWords,
+  type ActiveWordHighlight,
+} from './utils/arabicWordTokens'
 import './readMushaf.css'
 
 const PAGE_BOOKMARKS_KEY = 'qb_mushaf_page_bookmarks_v1'
 const LAST_PAGE_KEY = 'qb_mushaf_last_page_v1'
+const MUSHAF_EDITION_KEY = 'qb_mushaf_edition_v1'
 const SPREAD_MIN_WIDTH = 960
+
+function readStoredMushafEdition(): MushafEditionId {
+  try {
+    const raw = window.localStorage.getItem(MUSHAF_EDITION_KEY)
+    return isValidMushafEditionId(raw) ? raw : DEFAULT_MUSHAF_EDITION_ID
+  } catch {
+    return DEFAULT_MUSHAF_EDITION_ID
+  }
+}
 
 function readStoredPageBookmarks(): number[] {
   try {
@@ -99,6 +122,13 @@ export function ReadQuranView() {
     typeof window !== 'undefined' ? readStoredPageBookmarks() : [],
   )
 
+  const [mushafEditionId, setMushafEditionId] = useState<MushafEditionId>(() => {
+    const param = searchParams.get('mushaf')
+    if (isValidMushafEditionId(param)) return param
+    return typeof window !== 'undefined' ? readStoredMushafEdition() : DEFAULT_MUSHAF_EDITION_ID
+  })
+  const activeMushaf = useMemo(() => getMushafEdition(mushafEditionId), [mushafEditionId])
+
   const [editionId, setEditionId] = useState<string>(preferredEdition || 'en.sahih')
   const [pageVersesMap, setPageVersesMap] = useState<Record<number, MushafPageData>>({})
   const [companionLoading, setCompanionLoading] = useState(false)
@@ -109,10 +139,13 @@ export function ReadQuranView() {
   const [searching, setSearching] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
 
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const autoAdvanceAfterPlayRef = useRef(false)
-  const [activeAudioKey, setActiveAudioKey] = useState<string | null>(null)
-  const [audioStatus, setAudioStatus] = useState<string | null>(null)
+  const audioNonceRef = useRef(0)
+  const [audioOpen, setAudioOpen] = useState(false)
+  const [audioPlaying, setAudioPlaying] = useState(false)
+  const [activeAyahKey, setActiveAyahKey] = useState<string | null>(null)
+  const [activeWordHighlight, setActiveWordHighlight] =
+    useState<ActiveWordHighlight | null>(null)
+  const [audioPlayRequest, setAudioPlayRequest] = useState<AudioPlayRequest | null>(null)
 
   // Track responsive layout switch automatically (Desktop/Laptop/Landscape Tablet vs Portrait Tablet/Mobile)
   useEffect(() => {
@@ -132,6 +165,8 @@ export function ReadQuranView() {
     () => (isSpread ? [rightPage, leftPage] : [currentPage]),
     [currentPage, isSpread, leftPage, rightPage],
   )
+  const visiblePagesRef = useRef<number[]>(visiblePages)
+  visiblePagesRef.current = visiblePages
 
   const goToPage = useCallback(
     (targetPage: number, highlightKey?: string) => {
@@ -146,9 +181,32 @@ export function ReadQuranView() {
       } catch {
         // Ignore storage quota issues
       }
-      setSearchParams({ page: String(safe), surah: String(surah.number) }, { replace: true })
+      setSearchParams(
+        { page: String(safe), surah: String(surah.number), mushaf: mushafEditionId },
+        { replace: true },
+      )
     },
-    [dispatch, setSearchParams],
+    [dispatch, mushafEditionId, setSearchParams],
+  )
+
+  const handleSelectMushaf = useCallback(
+    (nextId: MushafEditionId) => {
+      setMushafEditionId(nextId)
+      try {
+        window.localStorage.setItem(MUSHAF_EDITION_KEY, nextId)
+      } catch {
+        // Ignore storage quota issues
+      }
+      setSearchParams(
+        {
+          page: String(currentPage),
+          surah: String(currentSurah.number),
+          mushaf: nextId,
+        },
+        { replace: true },
+      )
+    },
+    [currentPage, currentSurah.number, setSearchParams],
   )
 
   // Persist page bookmarks
@@ -191,10 +249,10 @@ export function ReadQuranView() {
   )
 
   useEffect(() => {
-    if (showTranslation || activeAudioKey !== null) {
+    if (showTranslation) {
       void loadVisibleVerses(visiblePages, editionId)
     }
-  }, [activeAudioKey, editionId, loadVisibleVerses, showTranslation, visiblePages])
+  }, [editionId, loadVisibleVerses, showTranslation, visiblePages])
 
   // Keyboard navigation when typing is not active inside an input
   useEffect(() => {
@@ -224,112 +282,87 @@ export function ReadQuranView() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [currentPage, goToPage, handleTogglePageBookmark, isSpread, rightPage])
 
-  useEffect(() => {
-    return () => {
-      audioRef.current?.pause()
-    }
-  }, [])
-
   const visibleVerses = useMemo(
     () => visiblePages.flatMap((p) => pageVersesMap[p]?.verses ?? []),
     [pageVersesMap, visiblePages],
   )
 
-  const playVerseListAt = useCallback(
-    async (queue: MushafPageVerse[], index: number, queuePages: number[]) => {
-      const target = queue[index]
-      if (!target) {
-        setActiveAudioKey(null)
-        setAudioStatus('Recitation paused.')
-        return
-      }
+  const handleOpenSurahAudio = useCallback(() => {
+    const surah = getPrimarySurahForPage(currentPage)
+    audioNonceRef.current += 1
+    setAudioOpen(true)
+    setAudioPlayRequest({
+      surahNumber: surah.number,
+      nonce: audioNonceRef.current,
+    })
+  }, [currentPage])
 
-      if (!audioRef.current) {
-        audioRef.current = new Audio()
-      }
+  const handlePlaySpecificAyah = useCallback((verse: MushafPageVerse) => {
+    audioNonceRef.current += 1
+    setAudioOpen(true)
+    setActiveAyahKey(verse.verseKey)
+    setAudioPlayRequest({
+      surahNumber: verse.surahNumber,
+      mode: 'ayah',
+      ayahKey: verse.verseKey,
+      nonce: audioNonceRef.current,
+    })
+  }, [])
 
-      const player = audioRef.current
-      player.src = target.audioUrl
-      player.onended = () => {
-        if (index + 1 < queue.length) {
-          void playVerseListAt(queue, index + 1, queuePages)
-          return
-        }
-        const lastVisiblePage = queuePages[queuePages.length - 1]
-        if (lastVisiblePage < TOTAL_MUSHAF_PAGES) {
-          const nextTargetPage = lastVisiblePage + 1
-          autoAdvanceAfterPlayRef.current = true
-          goToPage(nextTargetPage)
-          const nextPages = isSpread
-            ? [getSpreadPages(nextTargetPage).rightPage, getSpreadPages(nextTargetPage).leftPage]
-            : [nextTargetPage]
-          void loadVisibleVerses(nextPages, editionId).then((nextQueue) => {
-            if (autoAdvanceAfterPlayRef.current && nextQueue.length > 0) {
-              void playVerseListAt(nextQueue, 0, nextPages)
-            } else {
-              setActiveAudioKey(null)
-              setAudioStatus('End of visible page recitation.')
-            }
-          })
-        } else {
-          setActiveAudioKey(null)
-          setAudioStatus('Mushaf recitation complete.')
-        }
-      }
-      player.onerror = () => {
-        setActiveAudioKey(null)
-        setAudioStatus('Audio stream unavailable right now.')
-      }
+  const handleMushafAyahClick = useCallback((ayahKey: string, surahNumber: number) => {
+    audioNonceRef.current += 1
+    setAudioOpen(true)
+    setActiveAyahKey(ayahKey)
+    setAudioPlayRequest({
+      surahNumber,
+      mode: 'ayah',
+      ayahKey,
+      nonce: audioNonceRef.current,
+    })
+  }, [])
 
-      try {
-        await player.play()
-        setActiveAudioKey(target.verseKey)
-        setAudioStatus(
-          `Reciting ${target.surahEnglishName} ${target.verseKey} · Page ${target.pageNumber} (Mishary Alafasy)`,
-        )
-      } catch {
-        setActiveAudioKey(null)
-        setAudioStatus('Unable to start audio playback in this browser.')
+  const handleActiveAyahChange = useCallback(
+    (verseKey: string | null, pageNumber?: number) => {
+      setActiveAyahKey(verseKey)
+      if (
+        typeof pageNumber === 'number' &&
+        pageNumber >= 1 &&
+        pageNumber <= TOTAL_MUSHAF_PAGES &&
+        !visiblePagesRef.current.includes(pageNumber)
+      ) {
+        goToPage(pageNumber, verseKey ?? undefined)
       }
     },
-    [editionId, goToPage, isSpread, loadVisibleVerses],
+    [goToPage],
   )
 
-  const handleToggleRecitation = async (specificVerse?: MushafPageVerse) => {
-    if (specificVerse && activeAudioKey === specificVerse.verseKey) {
-      autoAdvanceAfterPlayRef.current = false
-      audioRef.current?.pause()
-      setActiveAudioKey(null)
-      setAudioStatus(null)
-      return
-    }
+  const handleActiveSurahChange = useCallback(
+    (surahNumber: number, startPage: number) => {
+      const meta = getSurahByNumber(surahNumber)
+      const isVisible = visiblePagesRef.current.some(
+        (p) => p >= meta.startPage && p <= meta.endPage,
+      )
+      if (!isVisible) {
+        goToPage(startPage)
+      }
+    },
+    [goToPage],
+  )
 
-    if (!specificVerse && activeAudioKey !== null) {
-      autoAdvanceAfterPlayRef.current = false
-      audioRef.current?.pause()
-      setActiveAudioKey(null)
-      setAudioStatus(null)
-      return
-    }
+  // Keep the companion translation panel scrolled to the actively recited ayah while playing
+  useEffect(() => {
+    if (!showTranslation || !audioPlaying || !activeAyahKey) return
+    const card = document.querySelector<HTMLElement>(
+      `#mushaf-translation-panel .mushaf-ayah-card[data-verse-key="${activeAyahKey}"]`,
+    )
+    if (!card) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' })
+  }, [activeAyahKey, audioPlaying, pageVersesMap, showTranslation])
 
-    setAudioStatus(`Preparing recitation audio for Page ${visiblePages[0]}…`)
-    const queue =
-      visibleVerses.length > 0 ? visibleVerses : await loadVisibleVerses(visiblePages, editionId)
-
-    if (queue.length === 0) {
-      setAudioStatus('Audio unavailable offline for this page.')
-      return
-    }
-
-    const startIndex = specificVerse
-      ? Math.max(
-          0,
-          queue.findIndex((v) => v.verseKey === specificVerse.verseKey),
-        )
-      : 0
-
-    await playVerseListAt(queue, startIndex, visiblePages)
-  }
+  const handlePlaybackChange = useCallback((playing: boolean) => {
+    setAudioPlaying(playing)
+  }, [])
 
   const handleSearchSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -357,8 +390,12 @@ export function ReadQuranView() {
       shellClassName={cn('reader-shell mushaf-reader-shell', focusMode && 'is-focus-mode')}
     >
       <div className="subpage-topbar">
-        <Link to="/read-quran" className="back-link">
-          <span aria-hidden="true">←</span> Back to Read Quran
+        <Link
+          to="/read-quran"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back to Read Quran</span>
         </Link>
 
         <div className="mushaf-action-pills" role="toolbar" aria-label="Mushaf reading tools">
@@ -375,10 +412,10 @@ export function ReadQuranView() {
           <button
             id="mushaf-listen-btn"
             type="button"
-            className={cn('pill-btn pill-btn-primary', activeAudioKey !== null && 'is-active')}
-            onClick={() => void handleToggleRecitation()}
+            className={cn('pill-btn pill-btn-primary', (audioOpen || audioPlaying) && 'is-active')}
+            onClick={handleOpenSurahAudio}
           >
-            {activeAudioKey !== null ? 'Pause Audio' : 'Listen'}
+            {audioPlaying ? 'Audio Playing' : 'Listen'}
           </button>
 
           <button
@@ -488,7 +525,7 @@ export function ReadQuranView() {
 
       <header className="mushaf-header">
         <div className="mushaf-title-block">
-          <p className="label subpage-kicker">Madinah Mushaf</p>
+          <p className="label subpage-kicker">{activeMushaf.kicker}</p>
           <h1 className="subpage-title">
             {currentSurah.englishName}{' '}
             <em>— {currentSurah.englishNameTranslation}</em>
@@ -575,6 +612,29 @@ export function ReadQuranView() {
 
           <div className="mushaf-primary-controls">
             <div className="control-group">
+              <label className="sr-only" htmlFor="reader-mushaf-select">
+                Choose Mushaf edition
+              </label>
+              <select
+                id="reader-mushaf-select"
+                className="editorial-select mushaf-select mushaf-select-edition"
+                value={mushafEditionId}
+                onChange={(e) => {
+                  const next = e.target.value
+                  if (isValidMushafEditionId(next)) {
+                    handleSelectMushaf(next)
+                  }
+                }}
+              >
+                {MUSHAF_EDITIONS.map((ed) => (
+                  <option key={ed.id} value={ed.id}>
+                    {ed.order}. {ed.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="control-group">
               <label className="sr-only" htmlFor="reader-surah-select">
                 Choose Surah
               </label>
@@ -651,53 +711,16 @@ export function ReadQuranView() {
         </div>
       </header>
 
-      {audioStatus && (
-        <div className="mushaf-audio-bar" role="status">
-          <span>{audioStatus}</span>
-          {activeAudioKey && (
-            <div className="mushaf-audio-actions">
-              <button
-                type="button"
-                className="mini-action-btn"
-                onClick={() => {
-                  const idx = visibleVerses.findIndex((v) => v.verseKey === activeAudioKey)
-                  if (idx > 0) {
-                    void playVerseListAt(visibleVerses, idx - 1, visiblePages)
-                  }
-                }}
-              >
-                Prev Ayah
-              </button>
-              <button
-                type="button"
-                className="mini-action-btn"
-                onClick={() => {
-                  const idx = visibleVerses.findIndex((v) => v.verseKey === activeAudioKey)
-                  if (idx >= 0 && idx + 1 < visibleVerses.length) {
-                    void playVerseListAt(visibleVerses, idx + 1, visiblePages)
-                  }
-                }}
-              >
-                Next Ayah
-              </button>
-              <button
-                type="button"
-                className="mini-action-btn is-saved"
-                onClick={() => void handleToggleRecitation()}
-              >
-                Pause
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
       <MushafBook
         currentPage={currentPage}
         isSpread={isSpread}
+        edition={activeMushaf}
         bookmarkedPages={bookmarkedPages}
+        activeAyahKey={activeAyahKey}
+        activeWordHighlight={activeWordHighlight}
         onPageChange={(page) => goToPage(page)}
         onTogglePageBookmark={handleTogglePageBookmark}
+        onAyahClick={handleMushafAyahClick}
       />
 
       {showTranslation && (
@@ -758,11 +781,12 @@ export function ReadQuranView() {
                     <ol className="mushaf-ayah-list">
                       {pageVerses.map((verse) => {
                         const isSaved = bookmarkedAyahs.includes(verse.verseKey)
-                        const isPlaying = activeAudioKey === verse.verseKey
+                        const isPlaying = activeAyahKey === verse.verseKey
                         const isHighlighted = highlightedVerseKey === verse.verseKey
                         return (
                           <li
                             key={verse.verseKey}
+                            data-verse-key={verse.verseKey}
                             className={cn(
                               'mushaf-ayah-card',
                               isPlaying && 'is-playing',
@@ -777,9 +801,9 @@ export function ReadQuranView() {
                                 <button
                                   type="button"
                                   className="mini-action-btn"
-                                  onClick={() => void handleToggleRecitation(verse)}
+                                  onClick={() => handlePlaySpecificAyah(verse)}
                                 >
-                                  {isPlaying ? 'Pause' : 'Play'}
+                                  {isPlaying ? 'Playing' : 'Play'}
                                 </button>
                                 <button
                                   type="button"
@@ -793,7 +817,23 @@ export function ReadQuranView() {
                             </div>
                             {verse.arabic && (
                               <p className="arabic ayah-arabic-text" lang="ar" dir="rtl">
-                                {verse.arabic}
+                                {isPlaying && activeWordHighlight?.verseKey === verse.verseKey
+                                  ? tokenizeArabicWords(verse.arabic).map((tok, i) => (
+                                      <span
+                                        key={`${verse.verseKey}-tw-${i}`}
+                                        className={cn(
+                                          'mushaf-ayah-word',
+                                          isWordInHighlight(
+                                            tok.wordIdx,
+                                            activeWordHighlight,
+                                            verse.verseKey,
+                                          ) && 'is-active-word',
+                                        )}
+                                      >
+                                        {tok.text}{' '}
+                                      </span>
+                                    ))
+                                  : verse.arabic}
                               </p>
                             )}
                             {verse.translation && (
@@ -810,6 +850,23 @@ export function ReadQuranView() {
           )}
         </section>
       )}
+
+      <QuranAudioPlayer
+        isOpen={audioOpen}
+        activeEdition={activeMushaf}
+        initialSurahNumber={currentSurah.number}
+        playRequest={audioPlayRequest}
+        onClose={() => {
+          setAudioOpen(false)
+          setAudioPlaying(false)
+          setActiveAyahKey(null)
+          setActiveWordHighlight(null)
+        }}
+        onActiveAyahChange={handleActiveAyahChange}
+        onActiveWordChange={setActiveWordHighlight}
+        onActiveSurahChange={handleActiveSurahChange}
+        onPlaybackChange={handlePlaybackChange}
+      />
     </SubpageLayout>
   )
 }

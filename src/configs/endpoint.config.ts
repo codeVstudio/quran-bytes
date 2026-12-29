@@ -5,10 +5,18 @@ const endpointConfig = {
   submitContact: '/contact',
   authLogin: '/auth/login',
   authRegister: '/auth/register',
+  authMe: '/auth/me',
+  authProfile: '/auth/profile',
+  auth2FASetup: '/auth/2fa/setup',
+  auth2FAVerify: '/auth/2fa/verify',
+  auth2FADisable: '/auth/2fa/disable',
+  authForgotPassword: '/auth/forgot-password',
   authResetPassword: '/auth/reset-password',
-  authOAuth: '/auth/oauth',
+  authProviders: '/auth/providers',
+  authOAuthGoogle: '/auth/oauth/google',
   quranSurahs: '/surah',
   quranSearch: '/search',
+  chat: '/chat',
 }
 
 export default endpointConfig

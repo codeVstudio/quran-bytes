@@ -21,11 +21,15 @@ export function ChapterIndex() {
   const [activeId, setActiveId] = useState(CHAPTER_PAGES[0].id)
 
   useEffect(() => {
-    let rafId = 0
+    const sections = CHAPTER_PAGES.map((page) => document.getElementById(page.id)).filter(
+      (el): el is HTMLElement => Boolean(el),
+    )
+    if (sections.length === 0) return
 
-    const updateActive = () => {
-      rafId = 0
-      const focusY = window.innerHeight * 0.45
+    const ratios = new Map<string, number>()
+
+    const pickByViewportPosition = () => {
+      const focusY = window.innerHeight * 0.42
       let closestId = CHAPTER_PAGES[0].id
       let bestDistance = Infinity
 
@@ -34,9 +38,7 @@ export function ChapterIndex() {
         if (!el) continue
         const rect = el.getBoundingClientRect()
         if (rect.top <= focusY && rect.bottom >= focusY) {
-          closestId = page.id
-          bestDistance = 0
-          break
+          return page.id
         }
         const center = rect.top + rect.height / 2
         const distance = Math.abs(center - focusY)
@@ -46,23 +48,50 @@ export function ChapterIndex() {
         }
       }
 
-      setActiveId((prev) => (prev === closestId ? prev : closestId))
+      return closestId
     }
 
-    const scheduleUpdate = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateActive)
-      }
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0)
+        }
+        let bestId = ''
+        let bestRatio = 0
+        for (const page of CHAPTER_PAGES) {
+          const r = ratios.get(page.id) ?? 0
+          if (r > bestRatio) {
+            bestRatio = r
+            bestId = page.id
+          }
+        }
+        const nextId = bestId || pickByViewportPosition()
+        setActiveId((prev) => (prev === nextId ? prev : nextId))
+      },
+      {
+        root: null,
+        rootMargin: '-20% 0px -35% 0px',
+        threshold: [0, 0.15, 0.35, 0.55, 0.75, 1],
+      },
+    )
 
-    window.addEventListener('scroll', scheduleUpdate, { passive: true })
-    window.addEventListener('resize', scheduleUpdate, { passive: true })
-    updateActive()
+    sections.forEach((section) => observer.observe(section))
+
+    let rafId = 0
+    const onScroll = () => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0
+        const nextId = pickByViewportPosition()
+        setActiveId((prev) => (prev === nextId ? prev : nextId))
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     return () => {
+      observer.disconnect()
       if (rafId) window.cancelAnimationFrame(rafId)
-      window.removeEventListener('scroll', scheduleUpdate)
-      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('scroll', onScroll)
     }
   }, [])
 
@@ -81,7 +110,7 @@ export function ChapterIndex() {
 
   return (
     <div className="journey-page-track">
-      <nav className="journey-page-rail" aria-label="Chapter page index">
+      <nav className="journey-page-rail sticky top-28 self-start" aria-label="Chapter page index">
         <div className="journey-page-counter" aria-live="polite">
           <span className="journey-page-count">
             <strong>{activePage.number}</strong>
@@ -90,14 +119,17 @@ export function ChapterIndex() {
           <span className="journey-page-active-title">{activePage.title}</span>
         </div>
 
-        <ul className="journey-page-list">
+        <ul className="journey-page-list no-scrollbar">
           {CHAPTER_PAGES.map((page) => {
             const isActive = page.id === activeId
             return (
               <li key={page.id}>
                 <a
                   href={`#${page.id}`}
-                  className={cn('journey-page-link', isActive && 'is-active')}
+                  className={cn(
+                    'journey-page-link',
+                    isActive && 'is-active font-semibold text-[#103727]',
+                  )}
                   aria-current={isActive ? 'location' : undefined}
                   title={`${page.number} / ${totalLabel} — ${page.title}: ${page.headline}`}
                   onClick={(event) => {

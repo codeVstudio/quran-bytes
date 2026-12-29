@@ -203,18 +203,23 @@ export function ZikrView() {
         {isDetailsView ? (
           <button
             type="button"
-            className="back-link"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
             onClick={() => {
               setSelectedTopic(null)
               setTabFilter('all')
               setSearch('')
             }}
           >
-            <span aria-hidden="true">←</span> Back to Categories
+            <span aria-hidden="true">←</span>
+            <span>Back to Categories</span>
           </button>
         ) : (
-          <Link to="/get-started" className="back-link">
-            <span aria-hidden="true">←</span> Back to Explore
+          <Link
+            to="/get-started"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Explore</span>
           </Link>
         )}
         <Link to="/dua-hadith" className="topbar-secondary-link">

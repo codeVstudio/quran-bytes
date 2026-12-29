@@ -1,4 +1,3 @@
-import appConfig from '@/configs/app.config'
 import endpointConfig from '@/configs/endpoint.config'
 
 export interface ContactSubmissionPayload {
@@ -19,10 +18,11 @@ export interface ContactSubmissionResponse {
 function resolveContactEndpoint(): string {
   const explicitEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT?.trim()
   if (explicitEndpoint) return explicitEndpoint
-  if (appConfig.authApiBaseUrl) {
-    return `${appConfig.authApiBaseUrl.replace(/\/$/, '')}${endpointConfig.submitContact}`
+  const customBase = import.meta.env.VITE_API_BASE_URL?.trim()
+  if (customBase) {
+    return `${customBase.replace(/\/$/, '')}${endpointConfig.submitContact}`
   }
-  return `${appConfig.apiPrefix}${endpointConfig.submitContact}`
+  return `/api${endpointConfig.submitContact}`
 }
 
 export async function submitContactMessage(

@@ -2,292 +2,425 @@ import { useCallback } from 'react'
 import axios from 'axios'
 import appConfig from '@/configs/app.config'
 import endpointConfig from '@/configs/endpoint.config'
+import { API_BASE_URL } from '@/constants/api.constant'
 import { READER } from '@/constants/roles.constant'
+import BaseService from '@/services/BaseService'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
-import { registerLocalAccount, updateLocalPassword } from '@/store/slices/auth/accountsSlice'
-import { signInSuccess, signOutSuccess } from '@/store/slices/auth/sessionSlice'
-import { createSalt, hashSecret } from '@/utils/crypto'
+import {
+  fetchCurrentUser as fetchCurrentUserThunk,
+  setSessionUser,
+  signInSuccess,
+  signOutSuccess,
+  type AuthUserPayload,
+} from '@/store/slices/auth/sessionSlice'
+import { readStoredTokenFromStorage, writeStoredTokenToStorage } from '@/utils/tokenStorage'
 
 export interface AuthResult {
   ok: boolean
   error?: string
+  requires2FA?: boolean
+}
+
+export interface OAuthProvidersStatus {
+  google: boolean
+}
+
+export interface ProfileUpdatePayload {
+  full_name: string
+  city?: string | null
+  country?: string | null
+  language_pref?: string | null
+  learning_goal?: string | null
+  reading_level?: string | null
+}
+
+export interface TwoFactorSetupResult {
+  ok: boolean
+  otpauth_url?: string
+  secret?: string
+  error?: string
+}
+
+interface AuthTokenResponse {
+  access_token?: string
+  token?: string
+  token_type?: string
+  requires_2fa?: boolean
+  user?: Partial<AuthUserPayload>
+}
+
+export function extractApiErrorMessage(err: unknown, fallback: string): string {
+  if (!axios.isAxiosError(err)) {
+    return fallback
+  }
+  const data = err.response?.data as
+    | {
+        detail?: string | Array<{ msg?: string; loc?: unknown[] }>
+        message?: string
+      }
+    | undefined
+
+  if (typeof data?.detail === 'string' && data.detail.trim()) {
+    return data.detail.trim()
+  }
+  if (Array.isArray(data?.detail) && data.detail.length > 0) {
+    const firstMsg = data.detail
+      .map((item) => item?.msg?.trim())
+      .filter(Boolean)
+      .join(' ')
+    if (firstMsg) return firstMsg
+  }
+  if (typeof data?.message === 'string' && data.message.trim()) {
+    return data.message.trim()
+  }
+  if (!err.response) {
+    return 'Unable to reach the authentication server right now. Please try again.'
+  }
+  return fallback
 }
 
 export function useAuth() {
   const dispatch = useAppDispatch()
-  const { signedIn, token, user } = useAppSelector((state) => state.auth)
-  const accountsByEmail = useAppSelector((state) => state.accounts.byEmail)
+  const { signedIn, access_token, token, user } = useAppSelector((state) => state.auth)
+  const resolvedToken = access_token || token
 
-  const signIn = useCallback(
-    (payload: { token: string; name?: string; email?: string; authority?: string[] }) => {
-      dispatch(signInSuccess(payload))
+  const fetchCurrentUser = useCallback(
+    async (explicitToken?: string): Promise<AuthUserPayload | null> => {
+      try {
+        return await dispatch(fetchCurrentUserThunk(explicitToken)).unwrap()
+      } catch {
+        return null
+      }
     },
     [dispatch],
   )
 
-  const loginWithEmail = useCallback(
-    async ({ email, password }: { email: string; password: string }): Promise<AuthResult> => {
-      const normalized = email.trim().toLowerCase()
-
-      if (appConfig.authApiBaseUrl) {
-        try {
-          const { data } = await axios.post<{ token: string; user: { name: string; email: string; authority?: string[] } }>(
-            `${appConfig.authApiBaseUrl}${endpointConfig.authLogin}`,
-            { email: normalized, password },
-          )
-          dispatch(
-            signInSuccess({
-              token: data.token,
-              name: data.user.name,
-              email: data.user.email,
-              authority: data.user.authority ?? [READER],
-            }),
-          )
-          return { ok: true }
-        } catch (err) {
-          const msg = axios.isAxiosError(err)
-            ? (err.response?.data as { message?: string } | undefined)?.message ||
-              'Invalid email or password.'
-            : 'Unable to sign in right now.'
-          return { ok: false, error: msg }
-        }
-      }
-
-      const account = accountsByEmail[normalized]
-      if (!account) {
-        return {
-          ok: false,
-          error: 'No account found with this email. Create a free account first.',
-        }
-      }
-
-      const candidateHash = await hashSecret(password, account.salt)
-      if (candidateHash !== account.passwordHash) {
-        return { ok: false, error: 'Incorrect password. Please try again or reset it.' }
-      }
-
-      dispatch(
-        signInSuccess({
-          token: `qb-local-${account.id}`,
-          name: account.name,
-          email: account.email,
-          authority: [READER],
-        }),
-      )
-      return { ok: true }
-    },
-    [accountsByEmail, dispatch],
-  )
-
-  const registerAccount = useCallback(
+  const signIn = useCallback(
     async ({
-      name,
       email,
       password,
+      totp_code,
     }: {
-      name: string
       email: string
       password: string
+      totp_code?: string
     }): Promise<AuthResult> => {
       const normalized = email.trim().toLowerCase()
-      const cleanName = name.trim()
-
-      if (appConfig.authApiBaseUrl) {
-        try {
-          const { data } = await axios.post<{ token: string; user: { name: string; email: string } }>(
-            `${appConfig.authApiBaseUrl}${endpointConfig.authRegister}`,
-            { name: cleanName, email: normalized, password },
-          )
-          dispatch(
-            signInSuccess({
-              token: data.token,
-              name: data.user.name,
-              email: data.user.email,
-              authority: [READER],
-            }),
-          )
-          return { ok: true }
-        } catch (err) {
-          const msg = axios.isAxiosError(err)
-            ? (err.response?.data as { message?: string } | undefined)?.message ||
-              'Registration failed.'
-            : 'Unable to create account right now.'
-          return { ok: false, error: msg }
-        }
+      const payload: { email: string; password: string; totp_code?: string } = {
+        email: normalized,
+        password,
       }
-
-      if (accountsByEmail[normalized]) {
-        return { ok: false, error: 'An account with this email already exists. Please login instead.' }
+      if (totp_code && totp_code.trim()) {
+        payload.totp_code = totp_code.trim()
       }
-
-      const salt = createSalt()
-      const passwordHash = await hashSecret(password, salt)
-      const id = createSalt()
-
-      dispatch(
-        registerLocalAccount({
-          id,
-          name: cleanName,
-          email: normalized,
-          salt,
-          passwordHash,
-          createdAt: new Date().toISOString(),
-        }),
-      )
-      dispatch(
-        signInSuccess({
-          token: `qb-local-${id}`,
-          name: cleanName,
-          email: normalized,
-          authority: [READER],
-        }),
-      )
-      return { ok: true }
-    },
-    [accountsByEmail, dispatch],
-  )
-
-  const hasRegisteredEmail = useCallback(
-    (email: string): boolean => Boolean(accountsByEmail[email.trim().toLowerCase()]),
-    [accountsByEmail],
-  )
-
-  const resetAccountPassword = useCallback(
-    async ({ email, newPassword }: { email: string; newPassword: string }): Promise<AuthResult> => {
-      const normalized = email.trim().toLowerCase()
-
-      if (appConfig.authApiBaseUrl) {
-        try {
-          await axios.post(`${appConfig.authApiBaseUrl}${endpointConfig.authResetPassword}`, {
-            email: normalized,
-            password: newPassword,
-          })
-          return { ok: true }
-        } catch {
-          return { ok: false, error: 'Unable to update password right now.' }
-        }
-      }
-
-      if (!accountsByEmail[normalized]) {
-        return { ok: false, error: 'No account found with this email.' }
-      }
-
-      const salt = createSalt()
-      const passwordHash = await hashSecret(newPassword, salt)
-      dispatch(updateLocalPassword({ email: normalized, salt, passwordHash }))
-      return { ok: true }
-    },
-    [accountsByEmail, dispatch],
-  )
-
-  const signOut = useCallback(() => {
-    dispatch(signOutSuccess())
-  }, [dispatch])
-
-  const startOAuthLogin = useCallback(
-    async (provider: 'google' | 'github', redirectTo = '/get-started'): Promise<AuthResult> => {
-      const explicitUrl =
-        provider === 'google'
-          ? import.meta.env.VITE_GOOGLE_OAUTH_URL?.trim()
-          : import.meta.env.VITE_GITHUB_OAUTH_URL?.trim()
-      if (explicitUrl) {
-        window.location.assign(explicitUrl)
-        return { ok: true }
-      }
-
-      const safeRedirect = redirectTo.startsWith('/') ? redirectTo : '/get-started'
-      const base = appConfig.authApiBaseUrl
-        ? `${appConfig.authApiBaseUrl.replace(/\/$/, '')}${endpointConfig.authOAuth}`
-        : `${appConfig.apiPrefix}${endpointConfig.authOAuth}`
-      const targetUrl = `${base}?provider=${provider}&mode=json&redirect=${encodeURIComponent(safeRedirect)}`
 
       try {
-        const res = await fetch(targetUrl, {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-        })
-        const contentType = res.headers.get('content-type') || ''
-        if (!contentType.includes('application/json')) {
-          return {
-            ok: false,
-            error: `OAuth sign-in is not connected to a running auth backend yet. Configure ${
-              provider === 'google' ? 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET' : 'GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET'
-            } or VITE_API_BASE_URL, or sign in with your email and password below.`,
-          }
+        const { data } = await BaseService.post<AuthTokenResponse>(endpointConfig.authLogin, payload)
+
+        if (data.requires_2fa) {
+          return { ok: false, requires2FA: true }
         }
-        const data = (await res.json()) as { ok?: boolean; authorizeUrl?: string; message?: string }
-        if (!res.ok || !data.ok || !data.authorizeUrl) {
-          return {
-            ok: false,
-            error: data.message || `Could not initiate ${provider} authentication.`,
-          }
+
+        const accessToken = data.access_token || data.token
+        if (!accessToken) {
+          return { ok: false, error: 'Authentication server did not return an access token.' }
         }
-        window.location.assign(data.authorizeUrl)
+
+        dispatch(
+          signInSuccess({
+            access_token: accessToken,
+            user: {
+              ...data.user,
+              email: data.user?.email ?? normalized,
+              full_name: data.user?.full_name ?? data.user?.name,
+              authority: data.user?.authority ?? [READER],
+              auth_provider: data.user?.auth_provider ?? 'email',
+              created_at: data.user?.created_at ?? null,
+            },
+          }),
+        )
+
+        if (!data.user?.email || !(data.user.full_name || data.user.name)) {
+          await dispatch(fetchCurrentUserThunk(accessToken))
+        }
+
         return { ok: true }
-      } catch {
+      } catch (err) {
         return {
           ok: false,
-          error: 'Unable to connect to the OAuth endpoint right now. Please try again shortly.',
+          error: extractApiErrorMessage(err, 'Invalid email or password.'),
+        }
+      }
+    },
+    [dispatch],
+  )
+
+  const signUp = useCallback(
+    async ({
+      email,
+      password,
+      full_name,
+    }: {
+      email: string
+      password: string
+      full_name: string
+    }): Promise<AuthResult> => {
+      const normalized = email.trim().toLowerCase()
+      const cleanName = full_name.trim()
+
+      try {
+        const { data } = await BaseService.post<
+          AuthTokenResponse & { email?: string; full_name?: string }
+        >(endpointConfig.authRegister, {
+          email: normalized,
+          password,
+          full_name: cleanName,
+        })
+
+        const accessToken = data.access_token || data.token
+        if (accessToken) {
+          dispatch(
+            signInSuccess({
+              access_token: accessToken,
+              user: {
+                ...data.user,
+                email: data.user?.email ?? data.email ?? normalized,
+                full_name: data.user?.full_name ?? data.full_name ?? data.user?.name ?? cleanName,
+                authority: data.user?.authority ?? [READER],
+                auth_provider: data.user?.auth_provider ?? 'email',
+                created_at: data.user?.created_at ?? null,
+              },
+            }),
+          )
+
+          if (!data.user?.email) {
+            await dispatch(fetchCurrentUserThunk(accessToken))
+          }
+
+          return { ok: true }
+        }
+
+        return await signIn({ email: normalized, password })
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Unable to create account right now.'),
+        }
+      }
+    },
+    [dispatch, signIn],
+  )
+
+  const updateProfile = useCallback(
+    async (payload: ProfileUpdatePayload): Promise<AuthResult> => {
+      try {
+        const { data } = await BaseService.put<AuthUserPayload | { user: AuthUserPayload }>(
+          endpointConfig.authProfile,
+          payload,
+        )
+        const updated = 'user' in data && data.user ? data.user : (data as AuthUserPayload)
+        dispatch(
+          setSessionUser({
+            ...updated,
+            full_name: updated.full_name ?? payload.full_name,
+            name: updated.full_name ?? updated.name ?? payload.full_name,
+            city: updated.city !== undefined ? updated.city : payload.city,
+            country: updated.country !== undefined ? updated.country : payload.country,
+            language_pref:
+              updated.language_pref !== undefined ? updated.language_pref : payload.language_pref,
+            learning_goal:
+              updated.learning_goal !== undefined ? updated.learning_goal : payload.learning_goal,
+            reading_level:
+              updated.reading_level !== undefined ? updated.reading_level : payload.reading_level,
+          }),
+        )
+        return { ok: true }
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Unable to save profile changes right now.'),
+        }
+      }
+    },
+    [dispatch],
+  )
+
+  const setup2FA = useCallback(async (): Promise<TwoFactorSetupResult> => {
+    try {
+      const { data } = await BaseService.post<{ otpauth_url?: string; secret?: string }>(
+        endpointConfig.auth2FASetup,
+      )
+      if (!data.otpauth_url || !data.secret) {
+        return { ok: false, error: 'Server did not return 2FA setup details.' }
+      }
+      return { ok: true, otpauth_url: data.otpauth_url, secret: data.secret }
+    } catch (err) {
+      return {
+        ok: false,
+        error: extractApiErrorMessage(err, 'Unable to start two-factor setup right now.'),
+      }
+    }
+  }, [])
+
+  const verify2FA = useCallback(
+    async (code: string): Promise<AuthResult> => {
+      try {
+        await BaseService.post(endpointConfig.auth2FAVerify, { code: code.trim() })
+        dispatch(setSessionUser({ is_2fa_enabled: true }))
+        return { ok: true }
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Invalid authenticator code. Please try again.'),
+        }
+      }
+    },
+    [dispatch],
+  )
+
+  const disable2FA = useCallback(
+    async (code: string): Promise<AuthResult> => {
+      try {
+        await BaseService.post(endpointConfig.auth2FADisable, { code: code.trim() })
+        dispatch(setSessionUser({ is_2fa_enabled: false }))
+        return { ok: true }
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Invalid authenticator code. Could not disable 2FA.'),
+        }
+      }
+    },
+    [dispatch],
+  )
+
+  const completeOAuthCallback = useCallback(
+    async (
+      accessToken: string,
+      fallbackUser?: { email?: string; full_name?: string },
+    ): Promise<AuthResult> => {
+      const cleanToken = accessToken.trim()
+      if (!cleanToken) {
+        return { ok: false, error: 'Missing authentication token in callback.' }
+      }
+
+      dispatch(
+        signInSuccess({
+          access_token: cleanToken,
+          user: {
+            email: fallbackUser?.email ?? '',
+            full_name: fallbackUser?.full_name ?? '',
+            authority: [READER],
+          },
+        }),
+      )
+
+      try {
+        await dispatch(fetchCurrentUserThunk(cleanToken)).unwrap()
+        return { ok: true }
+      } catch (err) {
+        const stillStored = Boolean(readStoredTokenFromStorage())
+        if (!stillStored) {
+          return {
+            ok: false,
+            error: extractApiErrorMessage(
+              err,
+              'OAuth session expired or invalid. Please sign in again.',
+            ),
+          }
+        }
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Could not verify your account session with the server.'),
+        }
+      }
+    },
+    [dispatch],
+  )
+
+  const fetchOAuthProviders = useCallback(async (): Promise<OAuthProvidersStatus | null> => {
+    try {
+      const { data } = await BaseService.get<{ google?: boolean }>(endpointConfig.authProviders, {
+        timeout: 3500,
+      })
+      if (!data || typeof data.google !== 'boolean') {
+        return null
+      }
+      return {
+        google: Boolean(data.google),
+      }
+    } catch {
+      return null
+    }
+  }, [])
+
+  const getOAuthRedirectUrl = useCallback((): string => {
+    const base = (appConfig.apiUrl || API_BASE_URL).replace(/\/+$/, '')
+    return `${base}${endpointConfig.authOAuthGoogle}`
+  }, [])
+
+  const requestPasswordReset = useCallback(async (email: string): Promise<AuthResult> => {
+    try {
+      await BaseService.post(endpointConfig.authForgotPassword, {
+        email: email.trim().toLowerCase(),
+      })
+      return { ok: true }
+    } catch (err) {
+      return {
+        ok: false,
+        error: extractApiErrorMessage(err, 'Unable to send password reset link right now.'),
+      }
+    }
+  }, [])
+
+  const resetAccountPassword = useCallback(
+    async ({
+      token: resetToken,
+      new_password,
+    }: {
+      token: string
+      new_password: string
+    }): Promise<AuthResult> => {
+      try {
+        await BaseService.post(endpointConfig.authResetPassword, {
+          token: resetToken.trim(),
+          new_password,
+        })
+        return { ok: true }
+      } catch (err) {
+        return {
+          ok: false,
+          error: extractApiErrorMessage(err, 'Invalid or expired password reset link.'),
         }
       }
     },
     [],
   )
 
-  const completeOAuthHandoff = useCallback(
-    async (handoff: string): Promise<AuthResult & { redirect?: string }> => {
-      const base = appConfig.authApiBaseUrl
-        ? `${appConfig.authApiBaseUrl.replace(/\/$/, '')}${endpointConfig.authOAuth}`
-        : `${appConfig.apiPrefix}${endpointConfig.authOAuth}`
-      try {
-        const res = await fetch(base, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({ handoff }),
-        })
-        const data = (await res.json().catch(() => null)) as {
-          ok?: boolean
-          token?: string
-          name?: string
-          email?: string
-          redirect?: string
-          message?: string
-        } | null
-        if (!res.ok || !data?.ok || !data.token || !data.email) {
-          return { ok: false, error: data?.message || 'Could not verify OAuth session.' }
-        }
-        dispatch(
-          signInSuccess({
-            token: data.token,
-            name: data.name || data.email.split('@')[0],
-            email: data.email,
-            authority: [READER],
-          }),
-        )
-        return { ok: true, redirect: data.redirect || '/get-started' }
-      } catch {
-        return { ok: false, error: 'Failed to finalize OAuth session.' }
-      }
-    },
-    [dispatch],
-  )
+  const signOut = useCallback(() => {
+    writeStoredTokenToStorage(null)
+    dispatch(signOutSuccess())
+  }, [dispatch])
 
   return {
-    authenticated: Boolean(token && signedIn),
+    authenticated: Boolean(resolvedToken && signedIn),
+    token: resolvedToken,
+    accessToken: resolvedToken,
     user,
     authority: user.authority,
-    hasBackend: Boolean(appConfig.authApiBaseUrl),
     signIn,
-    loginWithEmail,
-    registerAccount,
-    hasRegisteredEmail,
-    resetAccountPassword,
+    signUp,
     signOut,
-    startOAuthLogin,
-    completeOAuthHandoff,
+    fetchCurrentUser,
+    updateProfile,
+    setup2FA,
+    verify2FA,
+    disable2FA,
+    completeOAuthCallback,
+    fetchOAuthProviders,
+    getOAuthRedirectUrl,
+    requestPasswordReset,
+    resetAccountPassword,
   }
 }
 

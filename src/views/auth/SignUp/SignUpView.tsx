@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import SvgIcon from '@/components/shared/SvgIcon'
+import appConfig from '@/configs/app.config'
 import useAuth from '@/utils/hooks/useAuth'
 import AuthShell from '../components/AuthShell'
+import OAuthButtons from '../components/OAuthButtons'
 
 const signUpSchema = Yup.object({
   name: Yup.string().min(2, 'Enter at least 2 characters.').required('Full name is required.'),
@@ -19,7 +21,7 @@ const signUpSchema = Yup.object({
 
 export function SignUpView() {
   const navigate = useNavigate()
-  const { registerAccount } = useAuth()
+  const { signUp } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
 
@@ -28,17 +30,17 @@ export function SignUpView() {
     validationSchema: signUpSchema,
     onSubmit: async (values, { setSubmitting }) => {
       setServerError(null)
-      const result = await registerAccount({
-        name: values.name,
+      const result = await signUp({
         email: values.email,
         password: values.password,
+        full_name: values.name,
       })
       setSubmitting(false)
       if (!result.ok) {
         setServerError(result.error || 'Could not register account.')
         return
       }
-      navigate('/get-started', { replace: true })
+      navigate(appConfig.authenticatedEntryPath, { replace: true })
     },
   })
 
@@ -150,6 +152,12 @@ export function SignUpView() {
           <SvgIcon name="icon-arrow" />
         </button>
       </form>
+
+      <OAuthButtons
+        disabled={formik.isSubmitting}
+        onRedirectStart={() => setServerError(null)}
+        onProviderError={(msg) => setServerError(msg)}
+      />
 
       <p className="auth-footer-link">
         Already have an account? <Link to="/login">Login</Link>

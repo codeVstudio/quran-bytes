@@ -32,6 +32,16 @@ const navigationConfig: NavigationTree[] = [
     subMenu: [],
   },
   {
+    key: 'prophets',
+    path: '/prophets',
+    title: 'Prophets',
+    translateKey: 'nav.prophets',
+    icon: 'explore',
+    type: 'item',
+    authority: [],
+    subMenu: [],
+  },
+  {
     key: 'practice',
     path: '/dua-hadith',
     title: 'Duas',

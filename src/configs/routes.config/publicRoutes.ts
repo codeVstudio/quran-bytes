@@ -2,6 +2,8 @@ import { lazy } from 'react'
 import type { Routes } from '@/@types/routes'
 import HomeView from '@/views/home/HomeView'
 
+const ForgotPasswordView = lazy(() => import('@/views/auth/ForgotPassword/ForgotPasswordView'))
+
 const publicRoutes: Routes = [
   {
     key: 'home',
@@ -102,6 +104,30 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
+    key: 'prophets',
+    path: '/prophets',
+    component: lazy(() => import('@/views/prophets/ProphetsExplorePage')),
+    authority: [],
+  },
+  {
+    key: 'prophetsFeatured',
+    path: '/prophets/featured',
+    component: lazy(() => import('@/views/prophets/ProphetsFeaturedPage')),
+    authority: [],
+  },
+  {
+    key: 'prophetsCategory',
+    path: '/prophets/category/:type',
+    component: lazy(() => import('@/views/prophets/ProphetsCategoryPage')),
+    authority: [],
+  },
+  {
+    key: 'prophetDetail',
+    path: '/prophets/:slug',
+    component: lazy(() => import('@/views/prophets/ProphetDetailPage')),
+    authority: [],
+  },
+  {
     key: 'assistant',
     path: '/assistant',
     component: lazy(() => import('@/views/assistant/AssistantView')),
@@ -122,7 +148,19 @@ const publicRoutes: Routes = [
   {
     key: 'forgotPassword',
     path: '/forgot-password',
-    component: lazy(() => import('@/views/auth/ForgotPassword/ForgotPasswordView')),
+    component: ForgotPasswordView,
+    authority: [],
+  },
+  {
+    key: 'forgotPasswordUnderscore',
+    path: '/forgot_password',
+    component: ForgotPasswordView,
+    authority: [],
+  },
+  {
+    key: 'authCallback',
+    path: '/auth/callback',
+    component: lazy(() => import('@/views/auth/OAuthCallback/OAuthCallbackView')),
     authority: [],
   },
   {

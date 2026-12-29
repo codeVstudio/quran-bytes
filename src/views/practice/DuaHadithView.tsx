@@ -134,13 +134,16 @@ export function DuaHadithView() {
     }
   }
 
+  const backPillClass =
+    'inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white'
+
   return (
     <SubpageLayout shellClassName="dua-hadith-shell" hideFooter>
       <div className="subpage-topbar">
         {isDetailsView ? (
           <button
             type="button"
-            className="back-link"
+            className={backPillClass}
             onClick={() => {
               setSelectedTopic(null)
               if (categoryFilter === 'saved') {
@@ -150,11 +153,13 @@ export function DuaHadithView() {
               setSearch('')
             }}
           >
-            <span aria-hidden="true">←</span> Back to Categories
+            <span aria-hidden="true">←</span>
+            <span>Back to Categories</span>
           </button>
         ) : (
-          <Link to="/get-started" className="back-link">
-            <span aria-hidden="true">←</span> Back to Explore
+          <Link to="/get-started" className={backPillClass}>
+            <span aria-hidden="true">←</span>
+            <span>Back to Explore</span>
           </Link>
         )}
         <Link to="/zikr" className="topbar-secondary-link">
@@ -189,7 +194,7 @@ export function DuaHadithView() {
       </header>
 
       <section className="filter-toolbar" aria-label="Filter Duas collection">
-        <div className="pill-toggle-group" role="tablist" aria-label="Collection category">
+        <div className="pill-toggle-group no-scrollbar" role="tablist" aria-label="Collection category">
           {[
             { id: 'all', label: `All (${DUA_HADITH_CATALOG.length})` },
             { id: 'dua', label: 'Duas' },
