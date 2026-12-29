@@ -19,8 +19,12 @@ export function ProphetsFeaturedPage() {
     <SubpageLayout>
       <div className="qb-prophets-wrap">
         <div className="subpage-topbar mb-0">
-          <Link to="/prophets" className="back-link">
-            <span aria-hidden="true">←</span> Back to Prophets
+          <Link
+            to="/prophets"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Prophets</span>
           </Link>
           <Link to="/prophets/category/quran" className="topbar-secondary-link">
             25 Qur’an-Named ↗

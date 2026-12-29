@@ -30,6 +30,8 @@ export function ForgotPasswordView() {
 
   const [sentEmail, setSentEmail] = useState<string | null>(null)
   const [resetDone, setResetDone] = useState(false)
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
@@ -182,16 +184,52 @@ export function ForgotPasswordView() {
             <label className="label" htmlFor="reset-password">
               New Password
             </label>
-            <input
-              id="reset-password"
-              name="newPassword"
-              type="password"
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              value={resetFormik.values.newPassword}
-              onChange={resetFormik.handleChange}
-              onBlur={resetFormik.handleBlur}
-            />
+            <div className="auth-password-wrap auth-input-icon-wrap">
+              <svg className="auth-field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M8.5 11V7.5a3.5 3.5 0 1 1 7 0V11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+              <input
+                id="reset-password"
+                name="newPassword"
+                type={showNewPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                value={resetFormik.values.newPassword}
+                onChange={resetFormik.handleChange}
+                onBlur={resetFormik.handleBlur}
+              />
+              <button
+                type="button"
+                id="toggle-new-password"
+                className="auth-eye-btn"
+                onClick={() => setShowNewPassword((prev) => !prev)}
+                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                aria-pressed={showNewPassword}
+              >
+                {showNewPassword ? (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                    <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 3l18 18M10.6 10.6a2.6 2.6 0 0 0 2.8 2.8M9.4 5.3A9.6 9.6 0 0 1 12 5c5.5 0 9 7 9 7a16.5 16.5 0 0 1-3.1 4.1M6.3 7.5A16.5 16.5 0 0 0 3 12s3.5 7 9 7c1.6 0 3-.4 4.2-1"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </button>
+            </div>
             {resetFormik.touched.newPassword && resetFormik.errors.newPassword && (
               <p className="auth-field-error" role="alert">
                 {resetFormik.errors.newPassword}
@@ -203,16 +241,52 @@ export function ForgotPasswordView() {
             <label className="label" htmlFor="reset-confirm">
               Confirm New Password
             </label>
-            <input
-              id="reset-confirm"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              placeholder="Repeat your new password"
-              value={resetFormik.values.confirmPassword}
-              onChange={resetFormik.handleChange}
-              onBlur={resetFormik.handleBlur}
-            />
+            <div className="auth-password-wrap auth-input-icon-wrap">
+              <svg className="auth-field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M8.5 11V7.5a3.5 3.5 0 1 1 7 0V11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+              <input
+                id="reset-confirm"
+                name="confirmPassword"
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder="Repeat your new password"
+                value={resetFormik.values.confirmPassword}
+                onChange={resetFormik.handleChange}
+                onBlur={resetFormik.handleBlur}
+              />
+              <button
+                type="button"
+                id="toggle-confirm-password"
+                className="auth-eye-btn"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                aria-pressed={showConfirmPassword}
+              >
+                {showConfirmPassword ? (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                    <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M3 3l18 18M10.6 10.6a2.6 2.6 0 0 0 2.8 2.8M9.4 5.3A9.6 9.6 0 0 1 12 5c5.5 0 9 7 9 7a16.5 16.5 0 0 1-3.1 4.1M6.3 7.5A16.5 16.5 0 0 0 3 12s3.5 7 9 7c1.6 0 3-.4 4.2-1"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </button>
+            </div>
             {resetFormik.touched.confirmPassword && resetFormik.errors.confirmPassword && (
               <p className="auth-field-error" role="alert">
                 {resetFormik.errors.confirmPassword}

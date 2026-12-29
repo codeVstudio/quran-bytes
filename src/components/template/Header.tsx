@@ -24,6 +24,10 @@ export function Header() {
   const isHome = normalizedPath === '/'
   const isExploreRoute = normalizedPath === '/get-started' || normalizedPath === '/explore'
   const isWorkspaceRoute = isExploreWorkspacePath(normalizedPath)
+  const isExploreSubmodule =
+    normalizedPath === '/profile' ||
+    normalizedPath === '/prophets' ||
+    normalizedPath.startsWith('/prophets/')
 
   useEffect(() => {
     setMenuOpen(false)
@@ -128,15 +132,15 @@ export function Header() {
           </Link>
         ) : (
           <MotionLink
-            to="/"
+            to={isExploreSubmodule ? '/get-started' : '/'}
             id="header-back-home-link"
             whileHover={PILL_HOVER}
             whileTap={PILL_TAP}
             transition={APPLE_SNAPPY_SPRING}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-colors hover:border-[#1B4332]/35 hover:bg-white"
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-colors hover:border-[#103727]/30 hover:bg-white"
           >
             <span aria-hidden="true">←</span>
-            <span>Back to Home</span>
+            <span>{isExploreSubmodule ? 'Back to Explore' : 'Back to Home'}</span>
           </MotionLink>
         )}
 
@@ -161,7 +165,7 @@ export function Header() {
                 whileHover={PILL_HOVER}
                 whileTap={PILL_TAP}
                 transition={APPLE_SNAPPY_SPRING}
-                className="nav-user-pill inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-colors hover:bg-white"
+                className="nav-user-pill inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/80 px-3.5 py-1.5 text-sm font-medium leading-normal text-[#103727] shadow-sm transition-colors hover:bg-white"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((prev) => !prev)}
@@ -170,7 +174,7 @@ export function Header() {
                   className="nav-user-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#1B4332]"
                   aria-hidden="true"
                 />
-                <span className="max-w-[140px] truncate">{displayName}</span>
+                <span className="max-w-[160px] truncate py-0.5 leading-normal">{displayName}</span>
                 <svg
                   className={cn(
                     'h-3.5 w-3.5 shrink-0 text-[#1B4332]/70 transition-transform duration-150',

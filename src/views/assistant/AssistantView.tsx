@@ -148,7 +148,7 @@ export function AssistantView() {
       <div className="subpage-topbar">
         <Link
           to="/get-started"
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-[#1B4332]/15 bg-white/75 px-3.5 text-sm font-medium text-[#103727] shadow-sm transition-all hover:border-[#1B4332]/35 hover:bg-white"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
         >
           <span aria-hidden="true">←</span>
           <span>Back to Explore</span>

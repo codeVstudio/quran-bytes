@@ -105,9 +105,42 @@ const EXPLORE_PATHS: ExplorePath[] = [
     ),
   },
   {
+    id: 'prophets',
+    to: '/prophets',
+    kicker: '04 · Stories of the Prophets',
+    title: 'Prophets',
+    description:
+      'Explore the lives, stories, lessons, and teachings of the Prophets mentioned in the Holy Quran.',
+    cta: 'Explore Prophets',
+    icon: (
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path
+          d="M7 22V12.5C7 8.4 10.2 6 14 3.5c3.8 2.5 7 4.9 7 9V22"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M10.5 22v-7.5c0-2.1 1.6-3.4 3.5-4.8 1.9 1.4 3.5 2.7 3.5 4.8V22"
+          stroke="currentColor"
+          strokeWidth="1.3"
+        />
+        <path d="M5 22h18M14 14.5v3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    ),
+    ornament: (
+      <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M12 42V14a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v28" />
+        <path d="M9 11h30M9 42h30" strokeLinecap="round" />
+        <path d="M18 19h12M18 25h12M18 31h8" strokeLinecap="round" />
+        <path d="M24 5.5 25.4 8l2.6.6-2 1.8.4 2.6L24 11.7 21.6 13l.4-2.6-2-1.8 2.6-.6Z" />
+      </svg>
+    ),
+  },
+  {
     id: 'assistant',
     to: '/assistant',
-    kicker: '04 · Guided Lookup',
+    kicker: '05 · Guided Lookup',
     title: 'AI Islamic Assistant',
     description:
       'Ask questions about Islam, Quran, Hadith, and Islamic teachings.',
@@ -137,39 +170,6 @@ const EXPLORE_PATHS: ExplorePath[] = [
           strokeLinejoin="round"
         />
         <circle cx="24" cy="24" r="2.2" />
-      </svg>
-    ),
-  },
-  {
-    id: 'prophets',
-    to: '/prophets',
-    kicker: '05 · Stories of the Prophets',
-    title: 'Prophets',
-    description:
-      'Explore the lives, stories, lessons, and teachings of the Prophets mentioned in the Holy Quran.',
-    cta: 'Explore Prophets',
-    icon: (
-      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-        <path
-          d="M7 22V12.5C7 8.4 10.2 6 14 3.5c3.8 2.5 7 4.9 7 9V22"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M10.5 22v-7.5c0-2.1 1.6-3.4 3.5-4.8 1.9 1.4 3.5 2.7 3.5 4.8V22"
-          stroke="currentColor"
-          strokeWidth="1.3"
-        />
-        <path d="M5 22h18M14 14.5v3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-      </svg>
-    ),
-    ornament: (
-      <svg className="explore-card-ornament" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M12 42V14a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v28" />
-        <path d="M9 11h30M9 42h30" strokeLinecap="round" />
-        <path d="M18 19h12M18 25h12M18 31h8" strokeLinecap="round" />
-        <path d="M24 5.5 25.4 8l2.6.6-2 1.8.4 2.6L24 11.7 21.6 13l.4-2.6-2-1.8 2.6-.6Z" />
       </svg>
     ),
   },
