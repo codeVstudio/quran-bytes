@@ -81,6 +81,12 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
+    key: 'readingTracker',
+    path: '/reading-tracker',
+    component: lazy(() => import('@/views/tracker/ReadingTrackerView')),
+    authority: [],
+  },
+  {
     key: 'memorize',
     path: '/memorize',
     component: lazy(() => import('@/views/memorize/MemorizationHomeView')),

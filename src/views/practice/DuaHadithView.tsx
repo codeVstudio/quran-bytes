@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { DuaHadithCategory, DuaHadithEntry, DuaHadithTopic } from '@/@types/quran'
 import {
   IslamicCategoryCard,
@@ -11,10 +11,15 @@ import {
   getDuaOrnament,
 } from '@/components/islamic'
 import { DUA_HADITH_CATALOG } from '@/data/duaHadithCatalog'
+import { completeReadingSession } from '@/services/readingTrackerApi'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
 import { toggleEntryBookmark } from '@/store/slices/base/studySlice'
 import { cn } from '@/utils/classNames'
-import { getQuranAudioTracksForItem, useQuranAudioPlayer } from '@/views/memorize/quranAudioHelper'
+import {
+  QURAN_RECITERS,
+  getQuranAudioTracksForItem,
+  useQuranAudioPlayer,
+} from '@/views/memorize/quranAudioHelper'
 
 const TOPICS: DuaHadithTopic[] = [
   'Forgiveness and Repentance',
@@ -61,7 +66,11 @@ function getTopicDescription(topic: string, duas: number, hadiths: number): stri
 
 export function DuaHadithView() {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const bookmarkedIds = useAppSelector((state) => state.study.bookmarkedEntries)
+  const signedIn = useAppSelector((state) => state.auth.signedIn)
+  const userEmail = useAppSelector((state) => state.auth.user.email)
+  const userId = signedIn && userEmail ? userEmail.trim().toLowerCase() : ''
   const { key: locationKey } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const rawCategory = searchParams.get('category')
@@ -76,7 +85,8 @@ export function DuaHadithView() {
   const [selectedTopic, setSelectedTopic] = useState<DuaHadithTopic | null>(null)
   const [search, setSearch] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const { playingId, toggleItem: toggleAudio } = useQuranAudioPlayer()
+  const [completedIds, setCompletedIds] = useState<Record<string, boolean>>({})
+  const { playingId, reciter, setReciter, toggleItem: toggleAudio } = useQuranAudioPlayer()
 
   useEffect(() => {
     setCategoryFilter(urlCategory)
@@ -147,6 +157,23 @@ export function DuaHadithView() {
     setSelectedTopic(null)
     setSearch('')
     setSearchParams({}, { replace: true })
+  }
+
+  const handleMarkCompleted = async (item: DuaHadithEntry) => {
+    if (!userId) {
+      navigate('/login')
+      return
+    }
+    const res = await completeReadingSession(userId, {
+      content_id: item.id,
+      content_title: item.title,
+      content_category: item.topic,
+      content_type: 'dua',
+    })
+    if (!res.deduplicated) {
+      setCompletedIds((prev) => ({ ...prev, [item.id]: true }))
+      setTimeout(() => setCompletedIds((prev) => ({ ...prev, [item.id]: false })), 2200)
+    }
   }
 
   const handleCopy = async (
@@ -248,6 +275,17 @@ export function DuaHadithView() {
           >
             {saved ? 'Saved' : 'Save'}
           </button>
+          <button
+            type="button"
+            className={cn('mini-action-btn', completedIds[item.id] && 'is-saved')}
+            onClick={(e) => {
+              e.stopPropagation()
+              void handleMarkCompleted(item)
+            }}
+            title={userId ? 'Record this Dua as completed' : 'Sign in to track your reading'}
+          >
+            {completedIds[item.id] ? 'Completed ✓' : 'Mark as Completed ✓'}
+          </button>
         </div>
       </li>
     )
@@ -323,6 +361,20 @@ export function DuaHadithView() {
               }}
             >
               {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="islamic-pill-group" role="group" aria-label="Qur'an reciter">
+          {QURAN_RECITERS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={cn('islamic-filter-pill', reciter === r.id && 'is-active')}
+              onClick={() => setReciter(r.id)}
+              title={`Reciter: ${r.label}`}
+            >
+              {r.shortLabel}
             </button>
           ))}
         </div>

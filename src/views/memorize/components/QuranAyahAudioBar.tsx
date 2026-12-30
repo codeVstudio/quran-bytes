@@ -104,8 +104,8 @@ export function QuranAyahAudioBar({ tracks, label }: QuranAyahAudioBarProps) {
         </span>
         <span style={{ fontSize: 11, color: 'var(--ink-muted, #5c635c)' }}>
           {currentTrack.audioSource === 'hisn'
-            ? 'Verified Sunnah Audio · hisnmuslim.com'
-            : 'Mishary Rashid Alafasy · EveryAyah'}
+            ? 'Hamad ibn Muhammad Al-Durayhim · hisnmuslim.com'
+            : `${currentTrack.reciterLabel || 'Mishary Rashid Alafasy'} · EveryAyah`}
         </span>
       </div>
 

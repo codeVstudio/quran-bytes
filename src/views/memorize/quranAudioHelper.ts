@@ -1,7 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { HISN_AUDIO_MAP } from '@/data/hisnAudioMap'
+import { HISN_AUDIO_MAP, PENDING_ZIKR_AUDIO_MAP } from '@/data/hisnAudioMap'
 
-const RECITER_BASE = 'https://everyayah.com/data/Alafasy_128kbps'
+export type QuranReciterId = 'alafasy' | 'dosari'
+
+export const QURAN_RECITERS: Array<{ id: QuranReciterId; label: string; shortLabel: string; baseUrl: string }> = [
+  {
+    id: 'alafasy',
+    label: 'Mishary Rashid Alafasy',
+    shortLabel: 'Alafasy',
+    baseUrl: 'https://everyayah.com/data/Alafasy_128kbps',
+  },
+  {
+    id: 'dosari',
+    label: 'Yasser Al-Dosari',
+    shortLabel: 'Al-Dosari',
+    baseUrl: 'https://everyayah.com/data/Yasser_Ad-Dussary_128kbps',
+  },
+]
+
+const RECITER_STORAGE_KEY = 'qb_quran_reciter'
+
+export function getSavedReciter(): QuranReciterId {
+  try {
+    const val = localStorage.getItem(RECITER_STORAGE_KEY)
+    if (val === 'dosari' || val === 'alafasy') return val
+  } catch {
+    /* ignore storage errors */
+  }
+  return 'alafasy'
+}
+
+export function setSavedReciter(reciter: QuranReciterId): void {
+  try {
+    localStorage.setItem(RECITER_STORAGE_KEY, reciter)
+  } catch {
+    /* ignore storage errors */
+  }
+}
 
 export interface AyahAudioTrack {
   surah: number
@@ -9,6 +44,7 @@ export interface AyahAudioTrack {
   key: string
   url: string
   audioSource: 'everyayah' | 'hisn'
+  reciterLabel?: string
 }
 
 function pad3(n: number): string {
@@ -31,13 +67,41 @@ const NON_VERBATIM_QURAN_IDS = new Set([
 
 /**
  * Resolve verified Arabic audio URLs for a Dua or Zikr item:
- * 1. Verbatim Qur'an-sourced entries -> real ayah-by-ayah MP3s from EveryAyah (Mishary Rashid Alafasy).
- * 2. Directly verified Hadith-sourced entries -> real MP3 recording from HISN_AUDIO_MAP.
+ * 1. Verbatim Qur'an-sourced entries -> real ayah-by-ayah MP3s from EveryAyah (Alafasy or Yasser Al-Dosari).
+ * 2. Matched Hadith-sourced entries -> real MP3 recording from Hisnul Muslim (Hamad ibn Muhammad Al-Durayhim).
  * Returns [] if no verified recording is available (never generates fake audio).
  */
-export function getQuranAudioTracksForItem(item: AudioLookupInput): AyahAudioTrack[] {
+export function getQuranAudioTracksForItem(
+  item: AudioLookupInput,
+  reciterId: QuranReciterId = getSavedReciter(),
+): AyahAudioTrack[] {
   if (item.id && NON_VERBATIM_QURAN_IDS.has(item.id)) {
     return []
+  }
+
+  const reciter = QURAN_RECITERS.find((r) => r.id === reciterId) ?? QURAN_RECITERS[0]
+
+  // Special multi-surah Qur'anic Zikr: Al-Mu'awwidhat (Al-Ikhlas, Al-Falaq, An-Nas)
+  if (item.id === 'zikr-three-quls') {
+    const surahs: Array<[number, number]> = [
+      [112, 4],
+      [113, 5],
+      [114, 6],
+    ]
+    const tracks: AyahAudioTrack[] = []
+    for (const [surah, count] of surahs) {
+      for (let ayah = 1; ayah <= count; ayah++) {
+        tracks.push({
+          surah,
+          ayah,
+          key: `${surah}:${ayah}`,
+          url: `${reciter.baseUrl}/${pad3(surah)}${pad3(ayah)}.mp3`,
+          audioSource: 'everyayah',
+          reciterLabel: reciter.label,
+        })
+      }
+    }
+    return tracks
   }
 
   const sourceText = item.source || ''
@@ -69,8 +133,9 @@ export function getQuranAudioTracksForItem(item: AudioLookupInput): AyahAudioTra
             surah: 3,
             ayah,
             key: `3:${ayah}`,
-            url: `${RECITER_BASE}/${pad3(3)}${pad3(ayah)}.mp3`,
+            url: `${reciter.baseUrl}/${pad3(3)}${pad3(ayah)}.mp3`,
             audioSource: 'everyayah' as const,
+            reciterLabel: reciter.label,
           }))
         }
 
@@ -80,8 +145,9 @@ export function getQuranAudioTracksForItem(item: AudioLookupInput): AyahAudioTra
             surah,
             ayah,
             key: `${surah}:${ayah}`,
-            url: `${RECITER_BASE}/${pad3(surah)}${pad3(ayah)}.mp3`,
+            url: `${reciter.baseUrl}/${pad3(surah)}${pad3(ayah)}.mp3`,
             audioSource: 'everyayah',
+            reciterLabel: reciter.label,
           })
         }
         return tracks
@@ -89,15 +155,17 @@ export function getQuranAudioTracksForItem(item: AudioLookupInput): AyahAudioTra
     }
   }
 
-  // Fallback for Hadith-referred Duas & Zikr with a verified Hisnul Muslim recording
-  if (item.id && HISN_AUDIO_MAP[item.id]) {
+  // Hadith-referred Duas & Zikr with Hisnul Muslim API MP3 (excl. 7 removed mismatches)
+  const hisnUrl = item.id ? (HISN_AUDIO_MAP[item.id] ?? PENDING_ZIKR_AUDIO_MAP[item.id]) : undefined
+  if (hisnUrl) {
     return [
       {
         surah: 0,
         ayah: 0,
         key: 'Hisnul Muslim',
-        url: HISN_AUDIO_MAP[item.id],
+        url: hisnUrl,
         audioSource: 'hisn',
+        reciterLabel: 'Hamad ibn Muhammad Al-Durayhim',
       },
     ]
   }
@@ -108,6 +176,7 @@ export function getQuranAudioTracksForItem(item: AudioLookupInput): AyahAudioTra
 /** Reusable hook for tap-to-play verified Arabic audio on Dua/Zikr cards. */
 export function useQuranAudioPlayer() {
   const [playingId, setPlayingId] = useState<string | null>(null)
+  const [reciter, setReciterState] = useState<QuranReciterId>(() => getSavedReciter())
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   const stop = useCallback(() => {
@@ -116,13 +185,22 @@ export function useQuranAudioPlayer() {
     setPlayingId(null)
   }, [])
 
+  const setReciter = useCallback(
+    (next: QuranReciterId) => {
+      setReciterState(next)
+      setSavedReciter(next)
+      stop()
+    },
+    [stop],
+  )
+
   const toggleItem = useCallback(
     (id: string, item: AudioLookupInput) => {
       if (playingId === id) {
         stop()
         return
       }
-      const tracks = getQuranAudioTracksForItem({ ...item, id: item.id ?? id })
+      const tracks = getQuranAudioTracksForItem({ ...item, id: item.id ?? id }, reciter)
       if (!tracks.length) return
 
       const playIdx = (idx: number) => {
@@ -148,10 +226,10 @@ export function useQuranAudioPlayer() {
 
       playIdx(0)
     },
-    [playingId, stop],
+    [playingId, reciter, stop],
   )
 
   useEffect(() => stop, [stop])
 
-  return { playingId, toggleItem, stop }
+  return { playingId, reciter, setReciter, toggleItem, stop }
 }

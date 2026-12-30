@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ArchIcon,
   IslamicCategoryCard,
@@ -10,10 +10,15 @@ import {
   getZikrOrnament,
 } from '@/components/islamic'
 import { ZIKR_CATALOG, ZIKR_TOPICS, type ZikrEntry, type ZikrTopic } from '@/data/zikrCatalog'
+import { completeReadingSession } from '@/services/readingTrackerApi'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
 import { toggleEntryBookmark } from '@/store/slices/base/studySlice'
 import { cn } from '@/utils/classNames'
-import { getQuranAudioTracksForItem, useQuranAudioPlayer } from '@/views/memorize/quranAudioHelper'
+import {
+  QURAN_RECITERS,
+  getQuranAudioTracksForItem,
+  useQuranAudioPlayer,
+} from '@/views/memorize/quranAudioHelper'
 
 function getZikrTopicDescription(topic: string): string {
   const t = topic.toLowerCase()
@@ -40,12 +45,17 @@ function getZikrTopicDescription(topic: string): string {
 
 export function ZikrView() {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const bookmarkedIds = useAppSelector((state) => state.study.bookmarkedEntries)
-  const { playingId, toggleItem: toggleAudio } = useQuranAudioPlayer()
+  const signedIn = useAppSelector((state) => state.auth.signedIn)
+  const userEmail = useAppSelector((state) => state.auth.user.email)
+  const userId = signedIn && userEmail ? userEmail.trim().toLowerCase() : ''
+  const { playingId, reciter, setReciter, toggleItem: toggleAudio } = useQuranAudioPlayer()
   const [selectedTopic, setSelectedTopic] = useState<ZikrTopic | null>(null)
   const [tabFilter, setTabFilter] = useState<'all' | 'saved'>('all')
   const [search, setSearch] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [completedIds, setCompletedIds] = useState<Record<string, boolean>>({})
   const [counts, setCounts] = useState<Record<string, number>>({})
 
   const savedZikrIds = useMemo(
@@ -107,6 +117,23 @@ export function ZikrView() {
 
   const resetCount = (id: string) => {
     setCounts((prev) => ({ ...prev, [id]: 0 }))
+  }
+
+  const handleMarkCompleted = async (item: ZikrEntry) => {
+    if (!userId) {
+      navigate('/login')
+      return
+    }
+    const res = await completeReadingSession(userId, {
+      content_id: item.id,
+      content_title: item.title,
+      content_category: item.topic,
+      content_type: 'zikr',
+    })
+    if (!res.deduplicated) {
+      setCompletedIds((prev) => ({ ...prev, [item.id]: true }))
+      setTimeout(() => setCompletedIds((prev) => ({ ...prev, [item.id]: false })), 2200)
+    }
   }
 
   const handleCopy = async (
@@ -234,6 +261,17 @@ export function ZikrView() {
           >
             {saved ? 'Saved' : 'Save'}
           </button>
+          <button
+            type="button"
+            className={cn('mini-action-btn', completedIds[item.id] && 'is-saved')}
+            onClick={(e) => {
+              e.stopPropagation()
+              void handleMarkCompleted(item)
+            }}
+            title={userId ? 'Record this Zikr as completed' : 'Sign in to track your reading'}
+          >
+            {completedIds[item.id] ? 'Completed ✓' : 'Mark as Completed ✓'}
+          </button>
         </div>
       </li>
     )
@@ -271,8 +309,8 @@ export function ZikrView() {
             : undefined
         }
         rightAction={
-          <Link to="/duas" className="islamic-secondary-pill">
-            Open Duas ↗
+          <Link to="/reading-tracker" className="islamic-secondary-pill">
+            My Reading Tracker ↗
           </Link>
         }
       />
@@ -304,6 +342,20 @@ export function ZikrView() {
               }}
             >
               {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="islamic-pill-group" role="group" aria-label="Qur'an reciter">
+          {QURAN_RECITERS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={cn('islamic-filter-pill', reciter === r.id && 'is-active')}
+              onClick={() => setReciter(r.id)}
+              title={`Reciter: ${r.label}`}
+            >
+              {r.shortLabel}
             </button>
           ))}
         </div>

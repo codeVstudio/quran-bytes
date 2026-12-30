@@ -30,6 +30,7 @@ export const EXPLORE_WORKSPACE_ROUTES = new Set([
   '/duas',
   '/dua-hadith',
   '/zikr',
+  '/reading-tracker',
   '/memorize',
   '/memorize/duas',
   '/memorize/zikr',
