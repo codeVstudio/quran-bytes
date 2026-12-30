@@ -316,10 +316,10 @@
   color: #faf7ef;
 }
 
-/* Category Grid & Cards */
+/* Category Grid & Cards (Single-Column Editorial Stack) */
 .islamic-cat-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 18px;
   list-style: none;
   margin: 0;
@@ -459,6 +459,154 @@
   transform: translateX(4px);
 }
 
+/* Single-Column Editorial Entry Cards (Duas & Zikr) */
+.islamic-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.islamic-entry-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  padding: 22px 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(16, 55, 39, 0.14);
+  background: #fcfaf4;
+  color: #103727;
+  box-shadow: 0 4px 18px rgba(16, 55, 39, 0.045);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.islamic-entry-card:hover {
+  background: #fffefb;
+  border-color: rgba(16, 55, 39, 0.28);
+  box-shadow: 0 8px 24px rgba(16, 55, 39, 0.08);
+}
+
+.islamic-entry-card.is-playing {
+  border-color: rgba(16, 55, 39, 0.48);
+  box-shadow: 0 0 0 2px rgba(16, 55, 39, 0.14), 0 8px 24px rgba(16, 55, 39, 0.08);
+}
+
+.islamic-entry-num-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  padding-right: 18px;
+  border-right: 1px solid rgba(16, 55, 39, 0.1);
+  align-self: stretch;
+}
+
+.islamic-entry-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: #e8ede5;
+  color: #103727;
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.islamic-entry-main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.islamic-entry-kicker {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #355b48;
+}
+
+.islamic-entry-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #103727;
+}
+
+.islamic-entry-arabic {
+  margin: 4px 0 2px;
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  line-height: 2;
+  color: #103727;
+  text-align: right;
+}
+
+.islamic-entry-translit {
+  margin: 0;
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #3d5649;
+}
+
+.islamic-entry-translation {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: #20372c;
+}
+
+.islamic-entry-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(16, 55, 39, 0.09);
+  font-size: 0.82rem;
+  color: #466153;
+}
+
+.islamic-entry-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  align-self: center;
+  max-width: 280px;
+}
+
+.islamic-entry-card .islamic-card-ornament {
+  width: 78px;
+  height: 78px;
+  top: 6px;
+  right: 8px;
+  opacity: 0.17;
+}
+
 /* Detail / Entry Cards Soft Alignment */
 .islamic-page .dua-card {
   border-radius: 18px;
@@ -565,10 +713,41 @@
 }
 
 /* Responsive */
+@media (max-width: 900px) {
+  .islamic-entry-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .islamic-entry-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    max-width: none;
+    padding-top: 12px;
+    border-top: 1px solid rgba(16, 55, 39, 0.09);
+  }
+}
+
 @media (max-width: 768px) {
-  .islamic-cat-grid {
+  .islamic-entry-card {
     grid-template-columns: 1fr;
+    padding: 18px;
     gap: 14px;
+  }
+
+  .islamic-entry-num-col {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .islamic-entry-num {
+    min-width: 38px;
+    height: 38px;
+    font-size: 1.2rem;
+  }
+
+  .islamic-entry-arabic {
+    font-size: 1.45rem;
   }
 
   .islamic-cat-card {

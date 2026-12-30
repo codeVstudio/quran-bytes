@@ -1,7 +1,11 @@
 /**
- * Verified Arabic audio URLs from Hisnul Muslim (https://www.hisnmuslim.com/api/ar/husn_ar.json)
- * matched strictly by normalized Arabic text (score >= 0.87).
- * Total mapped entries: 123 (100 unique MP3 files).
+ * Verified playable Arabic audio URLs from Hisnul Muslim (https://www.hisnmuslim.com/api/ar/husn_ar.json).
+ *
+ * Zikr Verification Gate:
+ * - Playable Zikr entries: ONLY 2 directly listened & verified exact matches (#91, #96).
+ * - Preserved Dua entries: 34 (unchanged).
+ * - Pending Zikr entries: 80 text-matched mappings stored separately in PENDING_ZIKR_AUDIO_MAP
+ *   and NOT playable until each MP3 recording is directly listened to and verified.
  */
 export const HISN_AUDIO_MAP: Record<string, string> = {
   'dua-contentment': 'https://www.hisnmuslim.com/audio/ar/87.mp3', // Hisn #87
@@ -38,6 +42,16 @@ export const HISN_AUDIO_MAP: Record<string, string> = {
   'sunnah-dua-25': 'https://www.hisnmuslim.com/audio/ar/148.mp3', // Hisn #148
   'sunnah-dua-26': 'https://www.hisnmuslim.com/audio/ar/93.mp3', // Hisn #93
   'sunnah-dua-7': 'https://www.hisnmuslim.com/audio/ar/57.mp3', // Hisn #57
+  'zikr-istighfar-100': 'https://www.hisnmuslim.com/audio/ar/96.mp3', // Hisn #96
+  'zikr-subhanallahi-wa-bihamdihi-100': 'https://www.hisnmuslim.com/audio/ar/91.mp3', // Hisn #91
+}
+
+/**
+ * Pending verification (80 text-matched Zikr mappings from Hisnul Muslim).
+ * Preserved for future direct audio inspection — intentionally NOT read by quranAudioHelper.ts
+ * so their Listen buttons remain hidden in the UI until individually verified.
+ */
+export const PENDING_ZIKR_AUDIO_MAP: Record<string, string> = {
   'zikr-adhkar-1': 'https://www.hisnmuslim.com/audio/ar/5.mp3', // Hisn #5
   'zikr-adhkar-10': 'https://www.hisnmuslim.com/audio/ar/17.mp3', // Hisn #17
   'zikr-adhkar-16': 'https://www.hisnmuslim.com/audio/ar/23.mp3', // Hisn #23
@@ -55,7 +69,6 @@ export const HISN_AUDIO_MAP: Record<string, string> = {
   'zikr-adhkar-36': 'https://www.hisnmuslim.com/audio/ar/81.mp3', // Hisn #81
   'zikr-adhkar-4': 'https://www.hisnmuslim.com/audio/ar/12.mp3', // Hisn #12
   'zikr-adhkar-40': 'https://www.hisnmuslim.com/audio/ar/83.mp3', // Hisn #83
-  'zikr-adhkar-41': 'https://www.hisnmuslim.com/audio/ar/111.mp3', // Hisn #111
   'zikr-adhkar-42': 'https://www.hisnmuslim.com/audio/ar/102.mp3', // Hisn #102
   'zikr-adhkar-43': 'https://www.hisnmuslim.com/audio/ar/104.mp3', // Hisn #104
   'zikr-adhkar-44': 'https://www.hisnmuslim.com/audio/ar/108.mp3', // Hisn #108
@@ -85,20 +98,16 @@ export const HISN_AUDIO_MAP: Record<string, string> = {
   'zikr-adhkar-94': 'https://www.hisnmuslim.com/audio/ar/165.mp3', // Hisn #165
   'zikr-adhkar-99': 'https://www.hisnmuslim.com/audio/ar/193.mp3', // Hisn #193
   'zikr-after-adhan': 'https://www.hisnmuslim.com/audio/ar/25.mp3', // Hisn #25
-  'zikr-after-prayer-allahuakbar': 'https://www.hisnmuslim.com/audio/ar/241.mp3', // Hisn #241
-  'zikr-after-prayer-subhanallah': 'https://www.hisnmuslim.com/audio/ar/240.mp3', // Hisn #240
   'zikr-after-waking': 'https://www.hisnmuslim.com/audio/ar/1.mp3', // Hisn #1
   'zikr-ayat-al-kursi': 'https://www.hisnmuslim.com/audio/ar/100.mp3', // Hisn #100
   'zikr-before-sleep': 'https://www.hisnmuslim.com/audio/ar/105.mp3', // Hisn #105
   'zikr-best-dhikr': 'https://www.hisnmuslim.com/audio/ar/245.mp3', // Hisn #245
   'zikr-bismillah-la-yadurru': 'https://www.hisnmuslim.com/audio/ar/86.mp3', // Hisn #86
   'zikr-help-remember-after-prayer': 'https://www.hisnmuslim.com/audio/ar/59.mp3', // Hisn #59
-  'zikr-istighfar-100': 'https://www.hisnmuslim.com/audio/ar/96.mp3', // Hisn #96
   'zikr-istighfar-after-prayer-3x': 'https://www.hisnmuslim.com/audio/ar/66.mp3', // Hisn #66
   'zikr-perfect-words': 'https://www.hisnmuslim.com/audio/ar/216.mp3', // Hisn #216
   'zikr-raditu-billahi-rabban': 'https://www.hisnmuslim.com/audio/ar/87.mp3', // Hisn #87
   'zikr-sayyid-al-istighfar': 'https://www.hisnmuslim.com/audio/ar/79.mp3', // Hisn #79
-  'zikr-subhanallahi-wa-bihamdihi-100': 'https://www.hisnmuslim.com/audio/ar/91.mp3', // Hisn #91
   'zikr-sunnah-1': 'https://www.hisnmuslim.com/audio/ar/77.mp3', // Hisn #77
   'zikr-sunnah-10': 'https://www.hisnmuslim.com/audio/ar/53.mp3', // Hisn #53
   'zikr-sunnah-11': 'https://www.hisnmuslim.com/audio/ar/47.mp3', // Hisn #47
@@ -117,14 +126,10 @@ export const HISN_AUDIO_MAP: Record<string, string> = {
   'zikr-sunnah-37': 'https://www.hisnmuslim.com/audio/ar/67.mp3', // Hisn #67
   'zikr-sunnah-38': 'https://www.hisnmuslim.com/audio/ar/68.mp3', // Hisn #68
   'zikr-sunnah-39': 'https://www.hisnmuslim.com/audio/ar/34.mp3', // Hisn #34
-  'zikr-sunnah-4': 'https://www.hisnmuslim.com/audio/ar/32.mp3', // Hisn #32
   'zikr-sunnah-41': 'https://www.hisnmuslim.com/audio/ar/39.mp3', // Hisn #39
-  'zikr-sunnah-43': 'https://www.hisnmuslim.com/audio/ar/262.mp3', // Hisn #262
   'zikr-sunnah-46': 'https://www.hisnmuslim.com/audio/ar/213.mp3', // Hisn #213
-  'zikr-sunnah-5': 'https://www.hisnmuslim.com/audio/ar/2.mp3', // Hisn #2
   'zikr-sunnah-7': 'https://www.hisnmuslim.com/audio/ar/39.mp3', // Hisn #39
   'zikr-sunnah-9': 'https://www.hisnmuslim.com/audio/ar/50.mp3', // Hisn #50
   'zikr-tahlil-100': 'https://www.hisnmuslim.com/audio/ar/93.mp3', // Hisn #93
   'zikr-tahlil-10x': 'https://www.hisnmuslim.com/audio/ar/93.mp3', // Hisn #93
-  'zikr-after-prayer-alhamdulillah': 'https://www.hisnmuslim.com/audio/ar/106.mp3', // Hisn #106 (combined 33/33/34 Tasbih)
 }

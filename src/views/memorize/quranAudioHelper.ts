@@ -23,18 +23,30 @@ export interface AudioLookupInput {
   ayahNumber?: string
 }
 
+/** IDs whose source notes mention a Qur'anic verse for context/adaptation rather than verbatim full-ayah text. */
+const NON_VERBATIM_QURAN_IDS = new Set([
+  'zikr-adhkar-56', // Adapted Sunnah thunder dhikr (Qur'an 13:13 is a longer verse)
+  'zikr-adhkar-85', // Hadith dua "Allahumma salli 'alayhim" (cf. Qur'an 9:103 is a cross-reference)
+])
+
 /**
  * Resolve verified Arabic audio URLs for a Dua or Zikr item:
- * 1. Qur'an-sourced entries -> real ayah-by-ayah MP3s from EveryAyah (Mishary Rashid Alafasy).
- * 2. Matched Hadith-sourced entries -> real MP3 recording from Hisnul Muslim API.
+ * 1. Verbatim Qur'an-sourced entries -> real ayah-by-ayah MP3s from EveryAyah (Mishary Rashid Alafasy).
+ * 2. Directly verified Hadith-sourced entries -> real MP3 recording from HISN_AUDIO_MAP.
  * Returns [] if no verified recording is available (never generates fake audio).
  */
 export function getQuranAudioTracksForItem(item: AudioLookupInput): AyahAudioTrack[] {
+  if (item.id && NON_VERBATIM_QURAN_IDS.has(item.id)) {
+    return []
+  }
+
   const sourceText = item.source || ''
+  const isCrossRefOnly = /\bcf\.\s*qur['’]?an/i.test(sourceText)
   const isQuran =
-    /qur['’]?an/i.test(sourceText) ||
-    /qur['’]?anic/i.test(item.authenticity || '') ||
-    Boolean(item.surahName && item.ayahNumber)
+    !isCrossRefOnly &&
+    (/qur['’]?an/i.test(sourceText) ||
+      /qur['’]?anic/i.test(item.authenticity || '') ||
+      Boolean(item.surahName && item.ayahNumber))
 
   if (isQuran) {
     const match = sourceText.match(/(\d+):(\d+)(?:[–-](\d+))?/)

@@ -125,7 +125,7 @@ export function ZikrView() {
     }
   }
 
-  const renderZikrCard = (item: ZikrEntry) => {
+  const renderZikrCard = (item: ZikrEntry, index: number) => {
     const saved = bookmarkedIds.includes(item.id)
     const currentCount = counts[item.id] ?? 0
     const target = item.recommendedCount
@@ -136,90 +136,104 @@ export function ZikrView() {
     return (
       <li
         key={item.id}
-        className="dua-card cursor-pointer select-none touch-manipulation active:scale-[0.99] transition-transform"
+        className={cn(
+          'islamic-entry-card cursor-pointer select-none touch-manipulation',
+          isPlaying && 'is-playing',
+        )}
         onClick={() => incrementCount(item.id)}
         title="Tap anywhere on this card to count"
       >
-        <div className="ayah-card-meta">
-          <span className="ayah-ref-pill">Zikr · {item.topic}</span>
-          <div className="ayah-card-actions">
-            <button
-              type="button"
-              className={cn('mini-action-btn', isComplete && 'is-saved')}
-              onClick={(e) => {
-                e.stopPropagation()
-                incrementCount(item.id)
-              }}
-              aria-label={`Count ${item.title}. Current count ${currentCount}${target ? ` of ${target}` : ''}`}
-            >
-              {target ? `${currentCount} / ${target}` : `Count ${currentCount}`}
-            </button>
-            {currentCount > 0 && (
-              <button
-                type="button"
-                className="mini-action-btn"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  resetCount(item.id)
-                }}
-                title="Reset counter"
-              >
-                Reset
-              </button>
-            )}
-            {hasAudio && (
-              <button
-                type="button"
-                className={cn('mini-action-btn', isPlaying && 'is-saved')}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggleAudio(item.id, item)
-                }}
-                aria-pressed={isPlaying}
-              >
-                {isPlaying ? '❚❚ Pause' : '▶ Listen'}
-              </button>
-            )}
+        <span className="islamic-card-ornament" aria-hidden="true">
+          {getZikrOrnament(item.topic)}
+        </span>
+
+        <div className="islamic-entry-num-col">
+          <span className="islamic-entry-num">{index + 1}</span>
+        </div>
+
+        <div className="islamic-entry-main">
+          <span className="islamic-entry-kicker">Zikr · {item.topic}</span>
+          <h2 className="islamic-entry-title">{item.title}</h2>
+          <p className="arabic islamic-entry-arabic" lang="ar" dir="rtl">
+            {item.arabic}
+          </p>
+          <p className="islamic-entry-translit">{item.transliteration}</p>
+          <p className="islamic-entry-translation">{item.translation}</p>
+
+          <div className="islamic-entry-footer">
+            <span>
+              {item.source} · Tap card to count
+              {hasAudio ? ' · Audio available' : ' · Audio unavailable for this narration'}
+            </span>
+            <span className="authenticity-tag">{item.authenticity}</span>
+          </div>
+        </div>
+
+        <div className="islamic-entry-actions">
+          <button
+            type="button"
+            className={cn('mini-action-btn', isComplete && 'is-saved')}
+            onClick={(e) => {
+              e.stopPropagation()
+              incrementCount(item.id)
+            }}
+            aria-label={`Count ${item.title}. Current count ${currentCount}${target ? ` of ${target}` : ''}`}
+          >
+            {target ? `${currentCount} / ${target}` : `Count ${currentCount}`}
+          </button>
+          {currentCount > 0 && (
             <button
               type="button"
               className="mini-action-btn"
               onClick={(e) => {
                 e.stopPropagation()
-                void handleCopy(
-                  item.id,
-                  item.title,
-                  item.arabic,
-                  item.translation,
-                  item.source,
-                )
+                resetCount(item.id)
               }}
+              title="Reset counter"
             >
-              {copiedId === item.id ? 'Copied' : 'Copy'}
+              Reset
             </button>
+          )}
+          {hasAudio && (
             <button
               type="button"
-              className={cn('mini-action-btn', saved && 'is-saved')}
+              className={cn('mini-action-btn', isPlaying && 'is-saved')}
               onClick={(e) => {
                 e.stopPropagation()
-                dispatch(toggleEntryBookmark(item.id))
+                toggleAudio(item.id, item)
               }}
-              aria-pressed={saved}
+              aria-pressed={isPlaying}
             >
-              {saved ? 'Saved' : 'Save'}
+              {isPlaying ? '❚❚ Pause' : '▶ Listen'}
             </button>
-          </div>
-        </div>
-
-        <h2 className="dua-card-title">{item.title}</h2>
-        <p className="arabic dua-card-arabic" lang="ar" dir="rtl">
-          {item.arabic}
-        </p>
-        <p className="dua-card-translit">{item.transliteration}</p>
-        <p className="dua-card-translation">{item.translation}</p>
-
-        <div className="dua-card-footer">
-          <span className="source-label">{item.source} · Tap card to count</span>
-          <span className="authenticity-tag">{item.authenticity}</span>
+          )}
+          <button
+            type="button"
+            className="mini-action-btn"
+            onClick={(e) => {
+              e.stopPropagation()
+              void handleCopy(
+                item.id,
+                item.title,
+                item.arabic,
+                item.translation,
+                item.source,
+              )
+            }}
+          >
+            {copiedId === item.id ? 'Copied' : 'Copy'}
+          </button>
+          <button
+            type="button"
+            className={cn('mini-action-btn', saved && 'is-saved')}
+            onClick={(e) => {
+              e.stopPropagation()
+              dispatch(toggleEntryBookmark(item.id))
+            }}
+            aria-pressed={saved}
+          >
+            {saved ? 'Saved' : 'Save'}
+          </button>
         </div>
       </li>
     )
@@ -309,11 +323,11 @@ export function ZikrView() {
             <>
               {categorySummaries.length > 0 && (
                 <ul className="islamic-cat-grid" aria-label="Zikr categories">
-                  {categorySummaries.map((cat) => (
+                  {categorySummaries.map((cat, idx) => (
                     <IslamicCategoryCard
                       key={cat.topic}
                       ornament={getZikrOrnament(cat.topic)}
-                      title={cat.topic}
+                      title={`${idx + 1}. ${cat.topic}`}
                       description={getZikrTopicDescription(cat.topic)}
                       countLabel={`${cat.total} ${cat.total === 1 ? 'Item' : 'Items'}`}
                       onClick={() => {
@@ -328,7 +342,7 @@ export function ZikrView() {
               {search.trim() && filteredItems.length > 0 && (
                 <section style={{ marginTop: 28 }} aria-label="Matching Zikr">
                   <p className="tool-status-banner">Matching Zikr ({filteredItems.length})</p>
-                  <ul className="dua-grid">{filteredItems.map(renderZikrCard)}</ul>
+                  <ul className="islamic-entry-list">{filteredItems.map(renderZikrCard)}</ul>
                 </section>
               )}
             </>
@@ -351,7 +365,7 @@ export function ZikrView() {
           </button>
         </div>
       ) : (
-        <ul className="dua-grid">{filteredItems.map(renderZikrCard)}</ul>
+        <ul className="islamic-entry-list">{filteredItems.map(renderZikrCard)}</ul>
       )}
 
       <IslamicQuoteBanner
