@@ -1,7 +1,7 @@
 /**
  * Verified Arabic audio URLs from Hisnul Muslim (https://www.hisnmuslim.com/api/ar/husn_ar.json)
  * matched strictly by normalized Arabic text (score >= 0.87).
- * Total mapped entries: 122 (99 unique MP3 files).
+ * Total mapped entries: 123 (100 unique MP3 files).
  */
 export const HISN_AUDIO_MAP: Record<string, string> = {
   'dua-contentment': 'https://www.hisnmuslim.com/audio/ar/87.mp3', // Hisn #87
@@ -126,4 +126,5 @@ export const HISN_AUDIO_MAP: Record<string, string> = {
   'zikr-sunnah-9': 'https://www.hisnmuslim.com/audio/ar/50.mp3', // Hisn #50
   'zikr-tahlil-100': 'https://www.hisnmuslim.com/audio/ar/93.mp3', // Hisn #93
   'zikr-tahlil-10x': 'https://www.hisnmuslim.com/audio/ar/93.mp3', // Hisn #93
+  'zikr-after-prayer-alhamdulillah': 'https://www.hisnmuslim.com/audio/ar/106.mp3', // Hisn #106 (combined 33/33/34 Tasbih)
 }

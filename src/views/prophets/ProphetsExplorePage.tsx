@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import SubpageLayout from '@/components/layouts/SubpageLayout'
+import {
+  ArchIcon,
+  IslamicPageBackground,
+  IslamicQuoteBanner,
+} from '@/components/islamic'
 import { CategoryTabs } from '@/components/prophets/CategoryTabs'
 import { DisclaimerBox } from '@/components/prophets/DisclaimerBox'
 import { ExploreHero } from '@/components/prophets/ExploreHero'
@@ -85,7 +89,7 @@ export function ProphetsExplorePage() {
     selectedCategory === 'all' && selectedEra === 'all' && !searchQuery.trim()
 
   return (
-    <SubpageLayout>
+    <IslamicPageBackground>
       <div className="qb-prophets-wrap">
         <ExploreHero
           searchQuery={searchQuery}
@@ -147,7 +151,12 @@ export function ProphetsExplorePage() {
 
         <DisclaimerBox />
       </div>
-    </SubpageLayout>
+      <IslamicQuoteBanner
+        icon={<ArchIcon />}
+        quote="And We have already sent messengers before you; among them are those whose stories We have related to you."
+        reference="Qur’an 40:78"
+      />
+    </IslamicPageBackground>
   )
 }
 

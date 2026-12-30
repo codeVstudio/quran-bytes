@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import type { DuaHadithCategory, DuaHadithTopic } from '@/@types/quran'
-import SubpageLayout from '@/components/layouts/SubpageLayout'
+import type { DuaHadithCategory, DuaHadithEntry, DuaHadithTopic } from '@/@types/quran'
+import {
+  IslamicCategoryCard,
+  IslamicPageBackground,
+  IslamicPageHeader,
+  IslamicQuoteBanner,
+  IslamicSearchBar,
+  OpenBookIcon,
+  getDuaOrnament,
+} from '@/components/islamic'
 import { DUA_HADITH_CATALOG } from '@/data/duaHadithCatalog'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
 import { toggleEntryBookmark } from '@/store/slices/base/studySlice'
@@ -29,6 +37,27 @@ const TOPICS: DuaHadithTopic[] = [
   'Daily Remembrance',
   'Character',
 ]
+
+function getTopicDescription(topic: string, duas: number, hadiths: number): string {
+  const t = topic.toLowerCase()
+  if (t.includes('forgive') || t.includes('repent')) return 'Seeking pardon, mercy, and sincere tawbah.'
+  if (t.includes('guidance') || t.includes('faith')) return 'Steadfastness, iman, and a guided heart.'
+  if (t.includes('protect') || t.includes('evil')) return 'Refuge from harm, trials, and anxiety.'
+  if (t.includes('knowledge') || t.includes('wisdom')) return 'Beneficial knowledge, clarity, and success.'
+  if (t.includes('rizq') || t.includes('wealth')) return 'Lawful provision, barakah, and contentment.'
+  if (t.includes('parent') || t.includes('family')) return 'Prayers for parents, spouses, and offspring.'
+  if (t.includes('health') || t.includes('heal')) return 'Wellness, shifa, and sound body and heart.'
+  if (t.includes('anxiety') || t.includes('difficult') || t.includes('patience')) {
+    return 'Calmness, relief from distress, and sabr.'
+  }
+  if (t.includes('jannah') || t.includes('hereafter')) return 'Paradise, mercy, and safety from the Fire.'
+  if (t.includes('gratitude')) return 'Thankfulness for Allah’s countless favors.'
+  if (t.includes('character')) return 'Prophetic manners, mercy, and humility.'
+  if (t.includes('daily') || t.includes('remembrance')) return 'Essential supplications for everyday life.'
+  if (duas > 0 && hadiths > 0) return 'Qur’anic supplications and Prophetic narrations.'
+  if (hadiths > 0) return 'Authentic narrations from Sahih collections.'
+  return 'Source-cited Qur’anic supplications.'
+}
 
 export function DuaHadithView() {
   const dispatch = useAppDispatch()
@@ -136,67 +165,138 @@ export function DuaHadithView() {
     }
   }
 
-  const backPillClass =
-    'inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white'
+  const renderDuaCard = (item: DuaHadithEntry) => {
+    const saved = bookmarkedIds.includes(item.id)
+    const hasAudio = getQuranAudioTracksForItem(item).length > 0
+    const isPlaying = playingId === item.id
+    return (
+      <li
+        key={item.id}
+        className={cn(
+          'dua-card',
+          hasAudio && 'cursor-pointer',
+          isPlaying && 'ring-2 ring-[#103727]/40',
+        )}
+        onClick={hasAudio ? () => toggleAudio(item.id, item) : undefined}
+      >
+        <div className="ayah-card-meta">
+          <span className="ayah-ref-pill">
+            {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
+          </span>
+          <div className="ayah-card-actions">
+            {hasAudio && (
+              <button
+                type="button"
+                className={cn('mini-action-btn', isPlaying && 'is-saved')}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  toggleAudio(item.id, item)
+                }}
+                aria-pressed={isPlaying}
+              >
+                {isPlaying ? '❚❚ Pause' : '▶ Listen'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="mini-action-btn"
+              onClick={(e) => {
+                e.stopPropagation()
+                void handleCopy(
+                  item.id,
+                  item.title,
+                  item.arabic,
+                  item.translation,
+                  item.source,
+                )
+              }}
+            >
+              {copiedId === item.id ? 'Copied' : 'Copy'}
+            </button>
+            <button
+              type="button"
+              className={cn('mini-action-btn', saved && 'is-saved')}
+              onClick={(e) => {
+                e.stopPropagation()
+                dispatch(toggleEntryBookmark(item.id))
+              }}
+              aria-pressed={saved}
+            >
+              {saved ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        </div>
+
+        <h2 className="dua-card-title">{item.title}</h2>
+        <p className="arabic dua-card-arabic" lang="ar" dir="rtl">
+          {item.arabic}
+        </p>
+        <p className="dua-card-translit">{item.transliteration}</p>
+        <p className="dua-card-translation">{item.translation}</p>
+
+        <div className="dua-card-footer">
+          <span className="source-label">
+            {item.source}
+            {hasAudio ? ' · Tap card to listen' : ''}
+          </span>
+          <span className="authenticity-tag">{item.authenticity}</span>
+        </div>
+      </li>
+    )
+  }
 
   return (
-    <SubpageLayout shellClassName="dua-hadith-shell" hideFooter>
-      <div className="subpage-topbar">
-        {isDetailsView ? (
-          <button
-            type="button"
-            className={backPillClass}
-            onClick={() => {
-              setSelectedTopic(null)
-              if (categoryFilter === 'saved') {
-                setCategoryFilter('all')
-                setSearchParams({}, { replace: true })
+    <IslamicPageBackground>
+      <IslamicPageHeader
+        kicker={selectedTopic ? 'Duas Category' : 'Duas & Hadith'}
+        title={
+          selectedTopic ? (
+            selectedTopic
+          ) : categoryFilter === 'saved' ? (
+            <>
+              Saved <em>Duas</em>
+            </>
+          ) : (
+            'Duas'
+          )
+        }
+        subtitle={
+          selectedTopic
+            ? `Showing ${filteredItems.length} authentic ${filteredItems.length === 1 ? 'entry' : 'entries'} in this category.`
+            : 'Connect with Allah through beautiful Duas from the Quran and Sunnah.'
+        }
+        backLabel={isDetailsView ? 'Back to Categories' : 'Back to Explore'}
+        backTo="/get-started"
+        onBack={
+          isDetailsView
+            ? () => {
+                setSelectedTopic(null)
+                if (categoryFilter === 'saved') {
+                  setCategoryFilter('all')
+                  setSearchParams({}, { replace: true })
+                }
+                setSearch('')
               }
-              setSearch('')
-            }}
-          >
-            <span aria-hidden="true">←</span>
-            <span>Back to Categories</span>
-          </button>
-        ) : (
-          <Link to="/get-started" className={backPillClass}>
-            <span aria-hidden="true">←</span>
-            <span>Back to Explore</span>
+            : undefined
+        }
+        rightAction={
+          <Link to="/zikr" className="islamic-secondary-pill">
+            Open Zikr ↗
           </Link>
-        )}
-        <Link to="/zikr" className="topbar-secondary-link">
-          Open Zikr ↗
-        </Link>
-      </div>
+        }
+      />
 
-      <header className="tool-header">
-        <div>
-          <p className="label subpage-kicker">
-            {selectedTopic ? 'Duas Category' : 'Sunnah & Supplications'}
-          </p>
-          <h1 className="subpage-title">
-            {selectedTopic ? (
-              selectedTopic
-            ) : categoryFilter === 'saved' ? (
-              <>
-                Saved <em>Duas</em>
-              </>
-            ) : (
-              <>
-                Authentic <em>Duas</em>
-              </>
-            )}
-          </h1>
-          <p className="tool-meta">
-            {selectedTopic
-              ? `Showing ${filteredItems.length} authentic ${filteredItems.length === 1 ? 'entry' : 'entries'} in this category.`
-              : 'Choose a category to browse source-cited Qur’anic supplications and Prophetic narrations.'}
-          </p>
-        </div>
-      </header>
+      <section className="islamic-toolbar" aria-label="Search and filter Duas">
+        <IslamicSearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder={
+            isDetailsView ? 'Search within this category…' : 'Search Duas…'
+          }
+          ariaLabel="Search Duas"
+        />
 
-      <section className="filter-toolbar" aria-label="Filter Duas collection">
-        <div className="pill-toggle-group no-scrollbar" role="tablist" aria-label="Collection category">
+        <div className="islamic-pill-group" role="tablist" aria-label="Collection category">
           {[
             { id: 'all', label: `All (${DUA_HADITH_CATALOG.length})` },
             { id: 'dua', label: 'Duas' },
@@ -208,7 +308,7 @@ export function DuaHadithView() {
               type="button"
               role="tab"
               aria-selected={categoryFilter === tab.id}
-              className={cn('pill-btn', categoryFilter === tab.id && 'is-active')}
+              className={cn('islamic-filter-pill', categoryFilter === tab.id && 'is-active')}
               onClick={() => {
                 setCategoryFilter(tab.id as typeof categoryFilter)
                 if (tab.id !== 'saved') setSelectedTopic(null)
@@ -218,19 +318,6 @@ export function DuaHadithView() {
             </button>
           ))}
         </div>
-
-        <input
-          type="search"
-          className="editorial-search"
-          placeholder={
-            isDetailsView
-              ? 'Search within this category…'
-              : 'Search categories or any dua (e.g. Bukhari, patience)…'
-          }
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Search Duas"
-        />
       </section>
 
       {!isDetailsView ? (
@@ -246,104 +333,27 @@ export function DuaHadithView() {
           ) : (
             <>
               {categorySummaries.length > 0 && (
-                <ul className="dua-grid" aria-label="Dua categories">
+                <ul className="islamic-cat-grid" aria-label="Dua categories">
                   {categorySummaries.map((cat) => (
-                    <li key={cat.topic} className="dua-card">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedTopic(cat.topic)
-                          setSearch('')
-                        }}
-                        style={{
-                          all: 'unset',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'space-between',
-                          gap: 12,
-                          width: '100%',
-                          height: '100%',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <div>
-                          <span className="ayah-ref-pill">
-                            {cat.total} {cat.total === 1 ? 'Entry' : 'Entries'}
-                          </span>
-                          <h2 className="dua-card-title" style={{ marginTop: 12 }}>
-                            {cat.topic}
-                          </h2>
-                        </div>
-                        <div className="dua-card-footer">
-                          <span className="source-label">
-                            {cat.duas > 0 ? `${cat.duas} Duas` : ''}
-                            {cat.duas > 0 && cat.hadiths > 0 ? ' · ' : ''}
-                            {cat.hadiths > 0 ? `${cat.hadiths} Hadith` : ''}
-                          </span>
-                          <span className="authenticity-tag">Open →</span>
-                        </div>
-                      </button>
-                    </li>
+                    <IslamicCategoryCard
+                      key={cat.topic}
+                      ornament={getDuaOrnament(cat.topic)}
+                      title={cat.topic}
+                      description={getTopicDescription(cat.topic, cat.duas, cat.hadiths)}
+                      countLabel={`${cat.total} ${cat.total === 1 ? 'Entry' : 'Entries'}`}
+                      onClick={() => {
+                        setSelectedTopic(cat.topic)
+                        setSearch('')
+                      }}
+                    />
                   ))}
                 </ul>
               )}
 
               {search.trim() && filteredItems.length > 0 && (
                 <section style={{ marginTop: 28 }} aria-label="Matching Duas">
-                  <p className="tool-status-banner">
-                    Matching Duas ({filteredItems.length})
-                  </p>
-                  <ul className="dua-grid">
-                    {filteredItems.map((item) => {
-                      const saved = bookmarkedIds.includes(item.id)
-                      return (
-                        <li key={item.id} className="dua-card">
-                          <div className="ayah-card-meta">
-                            <span className="ayah-ref-pill">
-                              {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
-                            </span>
-                            <div className="ayah-card-actions">
-                              <button
-                                type="button"
-                                className="mini-action-btn"
-                                onClick={() =>
-                                  void handleCopy(
-                                    item.id,
-                                    item.title,
-                                    item.arabic,
-                                    item.translation,
-                                    item.source,
-                                  )
-                                }
-                              >
-                                {copiedId === item.id ? 'Copied' : 'Copy'}
-                              </button>
-                              <button
-                                type="button"
-                                className={cn('mini-action-btn', saved && 'is-saved')}
-                                onClick={() => dispatch(toggleEntryBookmark(item.id))}
-                                aria-pressed={saved}
-                              >
-                                {saved ? 'Saved' : 'Save'}
-                              </button>
-                            </div>
-                          </div>
-
-                          <h2 className="dua-card-title">{item.title}</h2>
-                          <p className="arabic dua-card-arabic" lang="ar" dir="rtl">
-                            {item.arabic}
-                          </p>
-                          <p className="dua-card-translit">{item.transliteration}</p>
-                          <p className="dua-card-translation">{item.translation}</p>
-
-                          <div className="dua-card-footer">
-                            <span className="source-label">{item.source}</span>
-                            <span className="authenticity-tag">{item.authenticity}</span>
-                          </div>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                  <p className="tool-status-banner">Matching Duas ({filteredItems.length})</p>
+                  <ul className="dua-grid">{filteredItems.map(renderDuaCard)}</ul>
                 </section>
               )}
             </>
@@ -365,85 +375,15 @@ export function DuaHadithView() {
           </button>
         </div>
       ) : (
-        <ul className="dua-grid">
-          {filteredItems.map((item) => {
-            const saved = bookmarkedIds.includes(item.id)
-            const hasAudio = getQuranAudioTracksForItem(item).length > 0
-            const isPlaying = playingId === item.id
-            return (
-              <li
-                key={item.id}
-                className={cn('dua-card', hasAudio && 'cursor-pointer', isPlaying && 'ring-2 ring-[#103727]/40')}
-                onClick={hasAudio ? () => toggleAudio(item.id, item) : undefined}
-              >
-                <div className="ayah-card-meta">
-                  <span className="ayah-ref-pill">
-                    {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
-                  </span>
-                  <div className="ayah-card-actions">
-                    {hasAudio && (
-                      <button
-                        type="button"
-                        className={cn('mini-action-btn', isPlaying && 'is-saved')}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleAudio(item.id, item)
-                        }}
-                        aria-pressed={isPlaying}
-                      >
-                        {isPlaying ? '❚❚ Pause' : '▶ Listen'}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="mini-action-btn"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        void handleCopy(
-                          item.id,
-                          item.title,
-                          item.arabic,
-                          item.translation,
-                          item.source,
-                        )
-                      }}
-                    >
-                      {copiedId === item.id ? 'Copied' : 'Copy'}
-                    </button>
-                    <button
-                      type="button"
-                      className={cn('mini-action-btn', saved && 'is-saved')}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        dispatch(toggleEntryBookmark(item.id))
-                      }}
-                      aria-pressed={saved}
-                    >
-                      {saved ? 'Saved' : 'Save'}
-                    </button>
-                  </div>
-                </div>
-
-                <h2 className="dua-card-title">{item.title}</h2>
-                <p className="arabic dua-card-arabic" lang="ar" dir="rtl">
-                  {item.arabic}
-                </p>
-                <p className="dua-card-translit">{item.transliteration}</p>
-                <p className="dua-card-translation">{item.translation}</p>
-
-                <div className="dua-card-footer">
-                  <span className="source-label">
-                    {item.source}
-                    {hasAudio ? ' · Tap card to listen' : ''}
-                  </span>
-                  <span className="authenticity-tag">{item.authenticity}</span>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+        <ul className="dua-grid">{filteredItems.map(renderDuaCard)}</ul>
       )}
-    </SubpageLayout>
+
+      <IslamicQuoteBanner
+        icon={<OpenBookIcon />}
+        quote="And your Lord says, ‘Call upon Me; I will respond to you.’"
+        reference="Qur’an 40:60"
+      />
+    </IslamicPageBackground>
   )
 }
 

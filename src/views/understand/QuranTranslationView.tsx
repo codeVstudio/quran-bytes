@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { QuranSearchHit, SurahMeta, SurahWithTranslation } from '@/@types/quran'
-import SubpageLayout from '@/components/layouts/SubpageLayout'
+import {
+  IslamicPageBackground,
+  IslamicPageHeader,
+  IslamicQuoteBanner,
+  OpenBookIcon,
+} from '@/components/islamic'
 import { TRANSLATION_EDITIONS } from '@/data/quranFallback'
 import {
   fetchAllSurahs,
@@ -116,32 +121,25 @@ export function QuranTranslationView() {
   )
 
   return (
-    <SubpageLayout shellClassName="translation-shell">
-      <div className="subpage-topbar">
-          <Link
-            to="/get-started"
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
-          >
-            <span aria-hidden="true">←</span>
-            <span>Back to Explore</span>
-          </Link>
-          <Link to={`/read?surah=${surahNumber}`} className="topbar-secondary-link">
+    <IslamicPageBackground>
+      <IslamicPageHeader
+        kicker="Qur’an Translation"
+        title={
+          <>
+            Explore <em>the Meaning</em>
+          </>
+        }
+        subtitle={`${currentEditionMeta ? `${currentEditionMeta.language} · ${currentEditionMeta.label}` : editionId}${surahData?.isFallback ? ' · Offline fallback excerpt' : ''}`}
+        backTo="/get-started"
+        backLabel="Back to Explore"
+        rightAction={
+          <Link to={`/read?surah=${surahNumber}`} className="islamic-secondary-pill">
             Distraction-Free Reader ↗
           </Link>
-        </div>
+        }
+      />
 
-        <header className="tool-header">
-          <div>
-            <p className="label subpage-kicker">Qur’an Translation</p>
-            <h1 className="subpage-title">
-              Explore <em>the Meaning</em>
-            </h1>
-            <p className="tool-meta">
-              {currentEditionMeta ? `${currentEditionMeta.language} · ${currentEditionMeta.label}` : editionId}
-              {surahData?.isFallback ? ' · Offline fallback excerpt' : ''}
-            </p>
-          </div>
-
+        <div className="islamic-surface-panel" style={{ marginBottom: 24 }}>
           <div className="tool-controls">
             <select
               aria-label="Select Surah"
@@ -178,7 +176,7 @@ export function QuranTranslationView() {
               Show Arabic
             </button>
           </div>
-        </header>
+        </div>
 
         <form className="global-search-form" onSubmit={(e) => void handleGlobalSearch(e)}>
           <input
@@ -325,7 +323,12 @@ export function QuranTranslationView() {
             )}
           </>
         )}
-    </SubpageLayout>
+      <IslamicQuoteBanner
+        icon={<OpenBookIcon />}
+        quote="This is a blessed Book which We have revealed to you, that they might reflect upon its verses."
+        reference="Qur’an 38:29"
+      />
+    </IslamicPageBackground>
   )
 }
 

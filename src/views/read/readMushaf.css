@@ -67,11 +67,11 @@
 }
 
 .mushaf-reader-shell.subpage-shell {
-  padding-top: clamp(94px, 11vh, 106px);
+  padding-top: clamp(12px, 1.8vh, 20px);
 }
 
 .mushaf-reader-shell.subpage-shell.is-immersive-shell {
-  padding-top: clamp(14px, 2.2vh, 24px);
+  padding-top: clamp(10px, 1.5vh, 16px);
   padding-bottom: 36px;
 }
 

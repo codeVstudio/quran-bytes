@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import SubpageLayout from '@/components/layouts/SubpageLayout'
+import {
+  IslamicPageBackground,
+  IslamicPageHeader,
+} from '@/components/islamic'
 import { getCategoriesForKind, getMemorizableItems } from './memorizationData'
 import { getItemProgress, getReviewStatus, loadMemorizationStore } from './memorizationStorage'
 import type { MemorizationStore, MemorizeKind, ReviewStatus } from './types'
@@ -58,36 +61,29 @@ export function MemorizationListView({ kind }: MemorizationListViewProps) {
   const sectionTitle = kind === 'dua' ? 'Learn Duas' : 'Learn Zikr'
 
   return (
-    <SubpageLayout shellClassName="dua-hadith-shell" hideFooter>
-      <div className="subpage-topbar">
-        <nav className="mem-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/get-started">Explore</Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/memorize">Memorization</Link>
-          <span aria-hidden="true">/</span>
-          <span>{sectionTitle}</span>
-        </nav>
-      </div>
-
-      <header className="tool-header">
-        <div>
-          <p className="label subpage-kicker">Explore · Memorization · {sectionTitle}</p>
-          <h1 className="subpage-title">
-            {kind === 'dua' ? (
-              <>
-                Learn <em>Duas</em>
-              </>
-            ) : (
-              <>
-                Learn <em>Zikr</em>
-              </>
-            )}
-          </h1>
-          <p className="tool-meta">
-            Showing {filtered.length} of {items.length} authentic entries. Select any item to open all 5 interactive memorization methods.
-          </p>
-        </div>
-      </header>
+    <IslamicPageBackground>
+      <IslamicPageHeader
+        kicker={`Explore · Memorization · ${sectionTitle}`}
+        title={
+          kind === 'dua' ? (
+            <>
+              Learn <em>Duas</em>
+            </>
+          ) : (
+            <>
+              Learn <em>Zikr</em>
+            </>
+          )
+        }
+        subtitle={`Showing ${filtered.length} of ${items.length} authentic entries. Select any item to open all 5 interactive memorization methods.`}
+        backTo="/memorize"
+        backLabel="Back to Memorization"
+        rightAction={
+          <Link to="/get-started" className="islamic-secondary-pill">
+            Explore ↗
+          </Link>
+        }
+      />
 
       <div className="mem-filters">
         <input
@@ -170,7 +166,7 @@ export function MemorizationListView({ kind }: MemorizationListViewProps) {
           })}
         </ul>
       )}
-    </SubpageLayout>
+    </IslamicPageBackground>
   )
 }
 

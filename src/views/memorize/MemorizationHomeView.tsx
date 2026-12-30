@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import SubpageLayout from '@/components/layouts/SubpageLayout'
+import {
+  IslamicPageBackground,
+  IslamicPageHeader,
+  IslamicQuoteBanner,
+  SparkleIcon,
+} from '@/components/islamic'
 import { getItemOfTheDay, getMemorizableById, getMemorizableItems } from './memorizationData'
 import {
   DAILY_GOAL_COUNT,
@@ -36,26 +41,28 @@ export function MemorizationHomeView() {
   }, [store])
 
   return (
-    <SubpageLayout shellClassName="dua-hadith-shell" hideFooter>
-      <div className="subpage-topbar">
-        <nav className="mem-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/get-started">Explore</Link>
-          <span aria-hidden="true">/</span>
-          <span>Memorization</span>
-        </nav>
-      </div>
-
-      <header className="tool-header">
-        <div>
-          <p className="label subpage-kicker">Explore · Memorization</p>
-          <h1 className="subpage-title">
+    <IslamicPageBackground>
+      <IslamicPageHeader
+        kicker="Explore · Memorization"
+        title={
+          <>
             Dua &amp; Zikr <em>Memorization</em>
-          </h1>
-          <p className="tool-meta">
-            Build lasting recall with Hide &amp; Reveal, Word Order, Step Mode, First Letter Cues, and Meaning Matching — backed by spaced repetition.
-          </p>
-        </div>
-      </header>
+          </>
+        }
+        subtitle="Build lasting recall with Hide & Reveal, Word Order, Step Mode, First Letter Cues, and Meaning Matching — backed by spaced repetition."
+        backTo="/get-started"
+        backLabel="Back to Explore"
+        rightAction={
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Link to="/memorize/duas" className="islamic-secondary-pill">
+              Learn Duas
+            </Link>
+            <Link to="/memorize/zikr" className="islamic-secondary-pill">
+              Learn Zikr
+            </Link>
+          </div>
+        }
+      />
 
       {/* Dashboard Stats */}
       <section className="mem-stats-grid" aria-label="Memorization statistics">
@@ -278,7 +285,12 @@ export function MemorizationHomeView() {
           </ul>
         </section>
       )}
-    </SubpageLayout>
+      <IslamicQuoteBanner
+        icon={<SparkleIcon />}
+        quote="And We have certainly made the Qur’an easy for remembrance, so is there any who will remember?"
+        reference="Qur’an 54:17"
+      />
+    </IslamicPageBackground>
   )
 }
 

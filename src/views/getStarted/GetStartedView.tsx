@@ -107,7 +107,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
   {
     id: 'zikr',
     to: '/zikr',
-    kicker: '03B · Daily Remembrance',
+    kicker: '04 · Daily Remembrance',
     title: 'Read Zikr',
     description:
       'Recite authentic Tasbih, Tahmid, Tahlil, Istighfar, and daily Adhkar with counters.',
@@ -129,7 +129,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
   {
     id: 'memorize',
     to: '/memorize',
-    kicker: '03C · Active Recall',
+    kicker: '05 · Active Recall',
     title: 'Memorization',
     description:
       'Memorize authentic Duas and Zikr with 5 interactive methods, streaks, and spaced repetition.',
@@ -150,7 +150,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
   {
     id: 'prophets',
     to: '/prophets',
-    kicker: '04 · Stories of the Prophets',
+    kicker: '06 · Stories of the Prophets',
     title: 'Prophets',
     description:
       'Explore the lives, stories, lessons, and teachings of the Prophets mentioned in the Holy Quran.',
@@ -183,7 +183,7 @@ const EXPLORE_PATHS: ExplorePath[] = [
   {
     id: 'assistant',
     to: '/assistant',
-    kicker: '05 · Guided Lookup',
+    kicker: '07 · Guided Lookup',
     title: 'AI Islamic Assistant',
     description:
       'Ask questions about Islam, Quran, Hadith, and Islamic teachings.',
