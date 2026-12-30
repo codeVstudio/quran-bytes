@@ -964,7 +964,8 @@ export async function fetchPrimaryReciters(): Promise<AudioReciter[]> {
       id: raw.id,
       ayahRecitationId,
       name: displayName,
-      arabicName: raw.arabic_name ?? undefined,
+      arabicName:
+        raw.arabic_name?.trim() || (/sudais|sudaes|sudays/i.test(displayName) ? 'عبدالرحمن السديس' : undefined),
       style,
       riwayahLabel,
       riwayahKey: riwayahKey ?? 'hafs',
@@ -1027,7 +1028,8 @@ export async function fetchMergedReciters(): Promise<MergedRecitersResult> {
       id: raw.id,
       ayahRecitationId,
       name: displayName,
-      arabicName: raw.arabic_name ?? undefined,
+      arabicName:
+        raw.arabic_name?.trim() || (/sudais|sudaes|sudays/i.test(displayName) ? 'عبدالرحمن السديس' : undefined),
       style,
       riwayahLabel,
       riwayahKey: riwayahKey ?? 'hafs',

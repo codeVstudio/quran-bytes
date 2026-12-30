@@ -87,7 +87,7 @@ function YassarnalPageSheet({
           }}
           aria-pressed={isBookmarked}
           aria-label={isBookmarked ? `Remove bookmark from page ${pageNumber}` : `Bookmark page ${pageNumber}`}
-          title={isBookmarked ? `Page ${pageNumber} bookmarked` : `Bookmark page ${pageNumber}`}
+          data-tooltip={isBookmarked ? `Page ${pageNumber} bookmarked` : `Bookmark page ${pageNumber}`}
         >
           <span className="mushaf-ribbon-tail" aria-hidden="true" />
         </button>
@@ -139,7 +139,7 @@ function YassarnalPageSheet({
           </div>
 
           <footer className="mushaf-running-footer">
-            <span className="mushaf-page-medallion" title={`Page ${pageNumber} of ${TOTAL_YASSARNAL_PAGES}`}>
+            <span className="mushaf-page-medallion" data-mushaf-tip={`Page ${pageNumber} of ${TOTAL_YASSARNAL_PAGES}`}>
               <span className="mushaf-medallion-ar" dir="rtl" lang="ar">
                 {toArabicDigits(pageNumber)}
               </span>
@@ -155,7 +155,7 @@ function YassarnalPageSheet({
           className={cn('mushaf-corner-turn', `mushaf-corner-${side}`)}
           onClick={onCornerTurn}
           aria-label={turnHint || 'Turn page'}
-          title={turnHint}
+          data-mushaf-tip={turnHint || undefined}
         >
           <span className="mushaf-corner-peel" aria-hidden="true" />
         </button>
@@ -324,12 +324,37 @@ export function YassarnalBook({
       : spreadFlip.fromRight
     : rightPage
 
+  const [hoverTip, setHoverTip] = useState<{ text: string; x: number; y: number } | null>(null)
+
+  const handleDeskPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') {
+      setHoverTip((prev) => (prev ? null : prev))
+      return
+    }
+    const target = e.target as Element | null
+    const tipEl = target?.closest('[data-mushaf-tip]')
+    const text = tipEl?.getAttribute('data-mushaf-tip')
+    if (!text) {
+      setHoverTip((prev) => (prev ? null : prev))
+      return
+    }
+    const clampedX = Math.max(76, Math.min(window.innerWidth - 76, e.clientX))
+    setHoverTip({ text, x: clampedX, y: e.clientY })
+  }, [])
+
+  const clearHoverTip = useCallback(() => {
+    setHoverTip((prev) => (prev ? null : prev))
+  }, [])
+
   return (
     <div
       className={cn(
         'mushaf-desk',
         isSpread ? 'is-spread-mode' : 'is-single-mode',
       )}
+      onPointerMove={handleDeskPointerMove}
+      onPointerLeave={clearHoverTip}
+      onPointerDown={clearHoverTip}
     >
       <div
         className="mushaf-stage"
@@ -348,7 +373,7 @@ export function YassarnalBook({
             disabled={!canGoNext || Boolean(spreadFlip || singleFlip)}
             onClick={handleTurnNext}
             aria-label="Turn to next spread"
-            title="Next Spread (Arrow Left)"
+            data-mushaf-tip="Next Spread (Arrow Left)"
           >
             ←
           </button>
@@ -493,12 +518,36 @@ export function YassarnalBook({
             disabled={!canGoPrev || Boolean(spreadFlip || singleFlip)}
             onClick={handleTurnPrev}
             aria-label="Return to previous spread"
-            title="Prev Spread (Arrow Right)"
+            data-mushaf-tip="Prev Spread (Arrow Right)"
           >
             →
           </button>
         )}
       </div>
+
+      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute', pointerEvents: 'none' }}>
+        <defs>
+          {/* Surgical tone curve: leaves black Arabic ink (0–0.12) & white paper (0.88–1.0) untouched
+              while darkening only the muted sage-grey English explanatory notes (0.35–0.68). */}
+          <filter id="yassarnal-english-boost" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0 0.10 0.14 0.18 0.22 0.34 0.62 0.88 1" />
+              <feFuncG type="table" tableValues="0 0.10 0.14 0.18 0.22 0.34 0.62 0.88 1" />
+              <feFuncB type="table" tableValues="0 0.10 0.14 0.18 0.22 0.34 0.62 0.88 1" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
+
+      {hoverTip && (
+        <div
+          className={cn('mushaf-hover-tooltip', hoverTip.y < 48 && 'is-below')}
+          role="tooltip"
+          style={{ left: hoverTip.x, top: hoverTip.y }}
+        >
+          {hoverTip.text}
+        </div>
+      )}
     </div>
   )
 }

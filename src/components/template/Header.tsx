@@ -131,17 +131,17 @@ export function Header() {
             </span>
           </Link>
         ) : (
-          <MotionLink
+          <Link
             to={isExploreSubmodule ? '/get-started' : '/'}
             id="header-back-home-link"
-            whileHover={PILL_HOVER}
-            whileTap={PILL_TAP}
-            transition={APPLE_SNAPPY_SPRING}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-colors hover:border-[#103727]/30 hover:bg-white"
+            aria-label={isExploreSubmodule ? 'Back to Explore' : 'Back to Home'}
+            className="mushaf-back-btn"
           >
-            <span aria-hidden="true">←</span>
-            <span>{isExploreSubmodule ? 'Back to Explore' : 'Back to Home'}</span>
-          </MotionLink>
+            <span className="mushaf-back-arrow" aria-hidden="true">←</span>
+            <span className="mushaf-back-label">
+              {isExploreSubmodule ? 'Back to Explore' : 'Back to Home'}
+            </span>
+          </Link>
         )}
 
         <nav className="main-nav flex shrink-0 flex-nowrap items-center gap-2 sm:gap-2.5" aria-label="Main navigation">

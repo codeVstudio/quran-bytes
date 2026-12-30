@@ -1001,6 +1001,7 @@ export function MushafBook({
   const [rangeDragging, setRangeDragging] = useState(false)
 
   const deskRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const flipTimerRef = useRef<number | null>(null)
   const dragStartRef = useRef<{ x: number; y: number; id: number } | null>(null)
   const dragMovedRef = useRef(false)
@@ -1008,9 +1009,27 @@ export function MushafBook({
   const rangeStartPosRef = useRef<{ x: number; y: number; id: number } | null>(null)
   const rangeMovedRef = useRef(false)
   const isRangeDraggingRef = useRef(false)
+  const touchHoldTimerRef = useRef<number | null>(null)
+  const touchHoldStartRef = useRef<{ x: number; y: number; id: number; word: WordRef } | null>(null)
   const selectedRangeRef = useRef<WordSelectionRange | null>(null)
   selectedRangeRef.current = selectedRange
   const shouldIgnoreAyahClick = useCallback(() => dragMovedRef.current, [])
+
+  const clearTouchHold = useCallback(() => {
+    if (touchHoldTimerRef.current !== null) {
+      window.clearTimeout(touchHoldTimerRef.current)
+      touchHoldTimerRef.current = null
+    }
+    touchHoldStartRef.current = null
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (touchHoldTimerRef.current !== null) {
+        window.clearTimeout(touchHoldTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     onViewModeReport?.(isSpread ? 'spread' : 'single')
@@ -1160,6 +1179,7 @@ export function MushafBook({
 
   useEffect(() => {
     const onWindowPointerUp = () => {
+      clearTouchHold()
       if (!isRangeDraggingRef.current) return
       isRangeDraggingRef.current = false
       rangeAnchorRef.current = null
@@ -1171,33 +1191,102 @@ export function MushafBook({
       }
     }
     window.addEventListener('pointerup', onWindowPointerUp)
-    return () => window.removeEventListener('pointerup', onWindowPointerUp)
-  }, [onWordRangeSelect])
+    window.addEventListener('touchend', onWindowPointerUp)
+    return () => {
+      window.removeEventListener('pointerup', onWindowPointerUp)
+      window.removeEventListener('touchend', onWindowPointerUp)
+    }
+  }, [clearTouchHold, onWordRangeSelect])
 
-  // Swipe / drag gesture handler for single-page mode + drag-to-select word range playback
+  // Non-passive touchmove listener keeps mobile browsers from hijacking long-press word drags as page scroll
+  useEffect(() => {
+    const stageEl = stageRef.current
+    if (!stageEl) return
+    const onTouchMove = (e: TouchEvent) => {
+      const touch = e.touches[0]
+      if (!touch) return
+      if (touchHoldStartRef.current && !isRangeDraggingRef.current) {
+        const dx = touch.clientX - touchHoldStartRef.current.x
+        const dy = touch.clientY - touchHoldStartRef.current.y
+        if (dx * dx + dy * dy > 100) {
+          clearTouchHold()
+        }
+        return
+      }
+      if (!isRangeDraggingRef.current || !rangeAnchorRef.current) return
+      e.preventDefault()
+      window.getSelection()?.removeAllRanges()
+      const hitEl = document.elementFromPoint(touch.clientX, touch.clientY)
+      const hitWord = readWordRefFromElement(hitEl)
+      if (hitWord) {
+        const nextRange = normalizeWordRange(rangeAnchorRef.current, hitWord)
+        selectedRangeRef.current = nextRange
+        setSelectedRange(nextRange)
+      }
+    }
+    stageEl.addEventListener('touchmove', onTouchMove, { passive: false })
+    return () => stageEl.removeEventListener('touchmove', onTouchMove)
+  }, [clearTouchHold])
+
+  // Swipe / drag gesture handler for single-page mode + drag-to-select (desktop & mobile long-press)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (spreadFlip || singleFlip) return
     if ((e.target as HTMLElement).closest('button')) return
     dragMovedRef.current = false
+    clearTouchHold()
 
-    // Mouse / pen drag starting on a Qur'an word selects an exact word-to-word playback range
-    if (e.pointerType !== 'touch' && e.button === 0 && onWordRangeSelect) {
-      const startWord = readWordRefFromElement(e.target as Element | null)
-      if (startWord) {
-        // Prevent native browser text-drag from swallowing pointermove events while selecting words
-        e.preventDefault()
-        rangeAnchorRef.current = startWord
-        rangeStartPosRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
-        rangeMovedRef.current = false
+    const startWord = onWordRangeSelect ? readWordRefFromElement(e.target as Element | null) : null
+
+    // Mouse / pen drag starting on a Qur'an word selects an exact word-to-word playback range immediately
+    if (e.pointerType !== 'touch' && e.button === 0 && startWord) {
+      // Prevent native browser text-drag from swallowing pointermove events while selecting words
+      e.preventDefault()
+      rangeAnchorRef.current = startWord
+      rangeStartPosRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+      rangeMovedRef.current = false
+      isRangeDraggingRef.current = true
+      return
+    }
+
+    // Touch: long-press (280ms) on a word starts word range selection; quick swipe still turns pages
+    if (e.pointerType === 'touch' && startWord) {
+      touchHoldStartRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId, word: startWord }
+      touchHoldTimerRef.current = window.setTimeout(() => {
+        const hold = touchHoldStartRef.current
+        if (!hold) return
+        touchHoldTimerRef.current = null
+        touchHoldStartRef.current = null
+        dragStartRef.current = null
+        setDragTiltDeg(0)
+        rangeAnchorRef.current = hold.word
+        rangeStartPosRef.current = { x: hold.x, y: hold.y, id: hold.id }
+        rangeMovedRef.current = true
+        dragMovedRef.current = true
         isRangeDraggingRef.current = true
-        return
-      }
+        setRangeDragging(true)
+        setHoverTip(null)
+        window.getSelection()?.removeAllRanges()
+        const initialRange = normalizeWordRange(hold.word, hold.word)
+        selectedRangeRef.current = initialRange
+        setSelectedRange(initialRange)
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(14)
+        }
+      }, 280)
     }
 
     dragStartRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
   }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (touchHoldStartRef.current && touchHoldStartRef.current.id === e.pointerId) {
+      const dx = e.clientX - touchHoldStartRef.current.x
+      const dy = e.clientY - touchHoldStartRef.current.y
+      if (dx * dx + dy * dy > 100) {
+        clearTouchHold()
+      }
+    }
+
     if (
       isRangeDraggingRef.current &&
       rangeAnchorRef.current &&
@@ -1246,6 +1335,7 @@ export function MushafBook({
   }
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    clearTouchHold()
     if (
       isRangeDraggingRef.current &&
       rangeStartPosRef.current &&
@@ -1335,13 +1425,25 @@ export function MushafBook({
       onPointerDown={clearHoverTip}
     >
       <div
+        ref={stageRef}
         className="mushaf-stage"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={() => {
+          clearTouchHold()
           dragStartRef.current = null
           setDragTiltDeg(0)
+          if (isRangeDraggingRef.current) {
+            isRangeDraggingRef.current = false
+            rangeAnchorRef.current = null
+            rangeStartPosRef.current = null
+            setRangeDragging(false)
+            if (rangeMovedRef.current) {
+              dragMovedRef.current = true
+              onWordRangeSelect?.(selectedRangeRef.current)
+            }
+          }
         }}
       >
         {isSpread && (

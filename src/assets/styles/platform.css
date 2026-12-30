@@ -395,6 +395,87 @@
   border-bottom-color: var(--green);
 }
 
+/* Shared expanding circular back arrow button (reveals label smoothly on hover/focus) */
+.mushaf-back-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 55, 39, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  color: #103727;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(13, 20, 17, 0.06);
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-back-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-back-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  transform: translateX(-6px);
+  overflow: hidden;
+  transition:
+    max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin-left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mushaf-back-btn:hover,
+.mushaf-back-btn:focus-visible {
+  background: #ffffff;
+  border-color: rgba(166, 126, 45, 0.48);
+  padding: 0 15px 0 12px;
+  box-shadow: 0 6px 18px rgba(16, 55, 39, 0.12);
+}
+
+.mushaf-back-btn:hover .mushaf-back-arrow,
+.mushaf-back-btn:focus-visible .mushaf-back-arrow {
+  transform: translateX(-2px);
+}
+
+.mushaf-back-btn:hover .mushaf-back-label,
+.mushaf-back-btn:focus-visible .mushaf-back-label {
+  max-width: 140px;
+  opacity: 1;
+  margin-left: 8px;
+  transform: translateX(0);
+}
+
+.mushaf-back-btn:focus-visible {
+  outline: 2px solid #c2a15a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mushaf-back-btn,
+  .mushaf-back-arrow,
+  .mushaf-back-label {
+    transition: none;
+  }
+}
+
 .subpage-kicker {
   color: var(--gold-text);
   margin-bottom: 10px;

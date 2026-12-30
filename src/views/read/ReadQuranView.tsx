@@ -12,6 +12,16 @@ import { cn } from '@/utils/classNames'
 import MushafBook from './components/MushafBook'
 import QuranAudioPlayer, { type AudioPlayRequest } from './components/QuranAudioPlayer'
 import ThemedSelect from './components/ThemedSelect'
+import YassarnalBook from '@/views/yassarnal/components/YassarnalBook'
+import {
+  clampYassarnalPage,
+  getLessonForYassarnalPage,
+  getYassarnalSpreadPages,
+  TOTAL_YASSARNAL_PAGES,
+  YASSARNAL_LESSONS,
+  type YassarnalPageData,
+} from '@/views/yassarnal/yassarnalCatalog'
+import '@/views/yassarnal/yassarnalMushaf.css'
 import {
   clampMushafPage,
   getJuzForPage,
@@ -48,7 +58,34 @@ import './readMushaf.css'
 const PAGE_BOOKMARKS_KEY = 'qb_mushaf_page_bookmarks_v1'
 const LAST_PAGE_KEY = 'qb_mushaf_last_page_v1'
 const MUSHAF_EDITION_KEY = 'qb_mushaf_edition_v1'
+const YASSARNAL_BOOKMARKS_KEY = 'qb_yassarnal_page_bookmarks_v1'
+const YASSARNAL_LAST_PAGE_KEY = 'qb_yassarnal_last_page_v1'
 const SPREAD_MIN_WIDTH = 960
+
+function readStoredYassarnalBookmarks(): number[] {
+  try {
+    const raw = window.localStorage.getItem(YASSARNAL_BOOKMARKS_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n >= 1 && n <= TOTAL_YASSARNAL_PAGES)
+  } catch {
+    return []
+  }
+}
+
+function readStoredYassarnalLastPage(): number {
+  try {
+    const raw = window.localStorage.getItem(YASSARNAL_LAST_PAGE_KEY)
+    if (!raw) return 1
+    const parsed = Number(raw)
+    return parsed >= 1 && parsed <= TOTAL_YASSARNAL_PAGES ? parsed : 1
+  } catch {
+    return 1
+  }
+}
 
 function readStoredMushafEdition(): MushafEditionId {
   try {
@@ -114,13 +151,25 @@ export function ReadQuranView() {
   }, [lastReadSurah, searchParams])
 
   const [currentPage, setCurrentPage] = useState<number>(initialPage)
+  const [readerMode, setReaderMode] = useState<'quran' | 'yassarnal'>(() =>
+    searchParams.get('mode') === 'yassarnal' ? 'yassarnal' : 'quran',
+  )
+  const isYassarnalMode = readerMode === 'yassarnal'
+  const [yassarnalPage, setYassarnalPage] = useState<number>(() =>
+    typeof window !== 'undefined' ? readStoredYassarnalLastPage() : 1,
+  )
+  const [yassarnalBookmarks, setYassarnalBookmarks] = useState<number[]>(() =>
+    typeof window !== 'undefined' ? readStoredYassarnalBookmarks() : [],
+  )
+  const [yassarnalPagesData, setYassarnalPagesData] = useState<YassarnalPageData[]>([])
+  const [yassarnalLoaded, setYassarnalLoaded] = useState(false)
   const [isSpread, setIsSpread] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= SPREAD_MIN_WIDTH : true,
   )
   const [focusMode, setFocusMode] = useState(false)
   const [showTranslation, setShowTranslation] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [openSettingMenu, setOpenSettingMenu] = useState<'mushaf' | 'surah' | 'juz' | null>(null)
+  const [openSettingMenu, setOpenSettingMenu] = useState<'mushaf' | 'surah' | 'juz' | 'lesson' | null>(null)
   const [bookmarksOpen, setBookmarksOpen] = useState(false)
   const [bookmarkTab, setBookmarkTab] = useState<'ayahs' | 'pages'>('ayahs')
   const settingsRef = useRef<HTMLDivElement>(null)
@@ -260,6 +309,137 @@ export function ReadQuranView() {
     }
   }, [editionId, loadVisibleVerses, showTranslation, visiblePages])
 
+  const yassarnalSpread = useMemo(
+    () => getYassarnalSpreadPages(yassarnalPage),
+    [yassarnalPage],
+  )
+  const yassarnalLesson = useMemo(
+    () => getLessonForYassarnalPage(yassarnalPage),
+    [yassarnalPage],
+  )
+  const [yassarnalTitleMain, yassarnalTitleSub] = useMemo(() => {
+    const parts = yassarnalLesson.title.split(' — ')
+    if (parts.length >= 2) return [parts[0], `— ${parts.slice(1).join(' — ')}`]
+    return [yassarnalLesson.title, '']
+  }, [yassarnalLesson.title])
+
+  const yassarnalLessonOptions = useMemo(
+    () =>
+      YASSARNAL_LESSONS.map((item) => ({
+        value: String(item.number),
+        label: item.title,
+      })),
+    [],
+  )
+
+  useEffect(() => {
+    if (!isYassarnalMode || yassarnalLoaded) return
+    let cancelled = false
+    fetch('/data/yassarnal-pages.json')
+      .then((res) => res.json())
+      .then((data: { pages?: YassarnalPageData[] }) => {
+        if (!cancelled && Array.isArray(data.pages)) {
+          setYassarnalPagesData(data.pages)
+          setYassarnalLoaded(true)
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setYassarnalLoaded(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isYassarnalMode, yassarnalLoaded])
+
+  const goToYassarnalPage = useCallback((page: number) => {
+    const safe = clampYassarnalPage(page)
+    setYassarnalPage(safe)
+    try {
+      window.localStorage.setItem(YASSARNAL_LAST_PAGE_KEY, String(safe))
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [])
+
+  const handleToggleYassarnalBookmark = useCallback((page: number) => {
+    const safe = clampYassarnalPage(page)
+    setYassarnalBookmarks((prev) => {
+      const next = prev.includes(safe)
+        ? prev.filter((item) => item !== safe)
+        : [...prev, safe].sort((a, b) => a - b)
+      try {
+        window.localStorage.setItem(YASSARNAL_BOOKMARKS_KEY, JSON.stringify(next))
+      } catch {
+        // Ignore storage errors
+      }
+      return next
+    })
+  }, [])
+
+  const yassarnalSearchResults = useMemo(() => {
+    if (!isYassarnalMode) return []
+    const q = searchQuery.trim().toLowerCase()
+    if (!q) return []
+    const pageNumMatch = Number(q)
+    if (Number.isInteger(pageNumMatch) && pageNumMatch >= 1 && pageNumMatch <= TOTAL_YASSARNAL_PAGES) {
+      const exact = yassarnalPagesData.find((p) => p.pageNumber === pageNumMatch)
+      const lesson = getLessonForYassarnalPage(pageNumMatch)
+      return [
+        {
+          pageNumber: pageNumMatch,
+          title: lesson.title,
+          snippet: exact?.englishText?.slice(0, 120) || `Jump directly to page ${pageNumMatch}`,
+        },
+      ]
+    }
+    return yassarnalPagesData
+      .filter(
+        (p) =>
+          p.englishText.toLowerCase().includes(q) ||
+          getLessonForYassarnalPage(p.pageNumber).title.toLowerCase().includes(q),
+      )
+      .slice(0, 12)
+      .map((p) => {
+        const idx = p.englishText.toLowerCase().indexOf(q)
+        const snippet =
+          idx >= 0
+            ? p.englishText.slice(Math.max(0, idx - 32), idx + 88).trim()
+            : p.englishText.slice(0, 120)
+        return {
+          pageNumber: p.pageNumber,
+          title: getLessonForYassarnalPage(p.pageNumber).title,
+          snippet,
+        }
+      })
+  }, [isYassarnalMode, searchQuery, yassarnalPagesData])
+
+  useEffect(() => {
+    const wantYassarnal = searchParams.get('mode') === 'yassarnal'
+    setReaderMode((prev) => {
+      const next = wantYassarnal ? 'yassarnal' : 'quran'
+      return prev === next ? prev : next
+    })
+  }, [searchParams])
+
+  const handleToggleReaderMode = useCallback(() => {
+    setSettingsOpen(false)
+    setBookmarksOpen(false)
+    setOpenSettingMenu(null)
+    setSearchOpen(false)
+    setSearchQuery('')
+    setSearchResults([])
+    const nextMode = readerMode === 'quran' ? 'yassarnal' : 'quran'
+    setReaderMode(nextMode)
+    if (nextMode === 'yassarnal') {
+      setSearchParams({ mode: 'yassarnal' }, { replace: true })
+    } else {
+      setSearchParams(
+        { page: String(currentPage), surah: String(currentSurah.number), mushaf: mushafEditionId },
+        { replace: true },
+      )
+    }
+  }, [currentPage, currentSurah.number, mushafEditionId, readerMode, setSearchParams])
+
   // Keyboard navigation when typing is not active inside an input
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -268,6 +448,18 @@ export function ReadQuranView() {
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')
       ) {
+        return
+      }
+      if (isYassarnalMode) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          goToYassarnalPage(isSpread ? yassarnalSpread.rightPage + 2 : yassarnalPage + 1)
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          goToYassarnalPage(isSpread ? Math.max(1, yassarnalSpread.rightPage - 2) : Math.max(1, yassarnalPage - 1))
+        } else if (e.key.toLowerCase() === 'b') {
+          handleToggleYassarnalBookmark(yassarnalPage)
+        }
         return
       }
       if (e.key === 'ArrowLeft') {
@@ -286,7 +478,18 @@ export function ReadQuranView() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [currentPage, goToPage, handleTogglePageBookmark, isSpread, rightPage])
+  }, [
+    currentPage,
+    goToPage,
+    goToYassarnalPage,
+    handleTogglePageBookmark,
+    handleToggleYassarnalBookmark,
+    isSpread,
+    isYassarnalMode,
+    rightPage,
+    yassarnalPage,
+    yassarnalSpread.rightPage,
+  ])
 
   const visibleVerses = useMemo(
     () => visiblePages.flatMap((p) => pageVersesMap[p]?.verses ?? []),
@@ -401,6 +604,7 @@ export function ReadQuranView() {
 
   // Live debounced search as the user types (no need to press Enter or Search)
   useEffect(() => {
+    if (isYassarnalMode) return
     const trimmed = searchQuery.trim()
     if (!trimmed) {
       searchReqIdRef.current += 1
@@ -413,7 +617,7 @@ export function ReadQuranView() {
       void runSearch(trimmed)
     }, 220)
     return () => window.clearTimeout(timer)
-  }, [runSearch, searchQuery])
+  }, [isYassarnalMode, runSearch, searchQuery])
 
   const mushafSelectOptions = useMemo(
     () =>
@@ -509,12 +713,20 @@ export function ReadQuranView() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (isYassarnalMode) {
+      if (searchQuery.trim()) setSearchOpen(true)
+      return
+    }
     void runSearch(searchQuery)
   }
 
   return (
     <SubpageLayout
-      shellClassName={cn('reader-shell mushaf-reader-shell', focusMode && 'is-focus-mode')}
+      shellClassName={cn(
+        'reader-shell mushaf-reader-shell',
+        isYassarnalMode && 'yassarnal-reader-shell',
+        focusMode && !isYassarnalMode && 'is-focus-mode',
+      )}
     >
       <div className="subpage-topbar">
         <Link
@@ -527,6 +739,25 @@ export function ReadQuranView() {
         </Link>
 
         <div className="mushaf-topbar-actions">
+          <button
+            id="mushaf-yassarnal-toggle-btn"
+            type="button"
+            className={cn('mushaf-settings-btn mushaf-yassarnal-btn', isYassarnalMode && 'is-mode-active')}
+            onClick={(e) => {
+              e.currentTarget.blur()
+              handleToggleReaderMode()
+            }}
+            aria-pressed={isYassarnalMode}
+            aria-label={isYassarnalMode ? 'Switch back to Holy Qur’an' : 'Switch to Yassarnal Qur’an'}
+          >
+            <span className="mushaf-settings-label">
+              {isYassarnalMode ? 'Holy Qur’an' : 'Yassarnal'}
+            </span>
+            <span className="mushaf-settings-icon mushaf-alif-baa-icon" dir="rtl" lang="ar" aria-hidden="true">
+              اب
+            </span>
+          </button>
+
           <div className="mushaf-settings-wrap" ref={bookmarksRef}>
             <button
               id="mushaf-bookmarks-btn"
@@ -541,7 +772,22 @@ export function ReadQuranView() {
             >
               <span className="mushaf-settings-label">Bookmarks</span>
               <span className="mushaf-settings-icon" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill={bookmarkedAyahs.length + bookmarkedPages.length > 0 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill={
+                    (isYassarnalMode
+                      ? yassarnalBookmarks.length
+                      : bookmarkedAyahs.length + bookmarkedPages.length) > 0
+                      ? 'currentColor'
+                      : 'none'
+                  }
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                 </svg>
               </span>
@@ -550,26 +796,30 @@ export function ReadQuranView() {
             {bookmarksOpen && (
               <div className="mushaf-bookmarks-panel" role="dialog" aria-label="Bookmarks">
                 <div className="mushaf-settings-head">
-                  <div className="mushaf-bm-tabs" role="tablist" aria-label="Bookmark type">
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={bookmarkTab === 'ayahs'}
-                      className={cn('mushaf-bm-tab', bookmarkTab === 'ayahs' && 'is-active')}
-                      onClick={() => setBookmarkTab('ayahs')}
-                    >
-                      Ayahs ({sortedBookmarkedAyahs.length})
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={bookmarkTab === 'pages'}
-                      className={cn('mushaf-bm-tab', bookmarkTab === 'pages' && 'is-active')}
-                      onClick={() => setBookmarkTab('pages')}
-                    >
-                      Pages ({bookmarkedPages.length})
-                    </button>
-                  </div>
+                  {isYassarnalMode ? (
+                    <p className="mushaf-popover-title">Bookmarks</p>
+                  ) : (
+                    <div className="mushaf-bm-tabs" role="tablist" aria-label="Bookmark type">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={bookmarkTab === 'ayahs'}
+                        className={cn('mushaf-bm-tab', bookmarkTab === 'ayahs' && 'is-active')}
+                        onClick={() => setBookmarkTab('ayahs')}
+                      >
+                        Ayahs ({sortedBookmarkedAyahs.length})
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={bookmarkTab === 'pages'}
+                        className={cn('mushaf-bm-tab', bookmarkTab === 'pages' && 'is-active')}
+                        onClick={() => setBookmarkTab('pages')}
+                      >
+                        Pages ({bookmarkedPages.length})
+                      </button>
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="mini-action-btn mushaf-settings-close"
@@ -581,7 +831,38 @@ export function ReadQuranView() {
                 </div>
 
                 <div className="mushaf-bm-list" role="tabpanel">
-                  {bookmarkTab === 'ayahs' ? (
+                  {isYassarnalMode ? (
+                    yassarnalBookmarks.length === 0 ? (
+                      <p className="mushaf-bm-empty">Click the page ribbon to bookmark a page.</p>
+                    ) : (
+                      yassarnalBookmarks.map((p) => {
+                        const lesson = getLessonForYassarnalPage(p)
+                        return (
+                          <div key={`ybm-p-${p}`} className="mushaf-bm-row">
+                            <button
+                              type="button"
+                              className="mushaf-bm-item"
+                              onClick={() => {
+                                goToYassarnalPage(p)
+                                setBookmarksOpen(false)
+                              }}
+                            >
+                              <span className="mushaf-bm-item-main">Page {p}</span>
+                              <span className="mushaf-bm-item-meta">{lesson.title} →</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="mushaf-bm-remove"
+                              onClick={() => handleToggleYassarnalBookmark(p)}
+                              aria-label={`Remove bookmark for page ${p}`}
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        )
+                      })
+                    )
+                  ) : bookmarkTab === 'ayahs' ? (
                     sortedBookmarkedAyahs.length === 0 ? (
                       <p className="mushaf-bm-empty">Click an ayah number to bookmark it.</p>
                     ) : (
@@ -603,7 +884,6 @@ export function ReadQuranView() {
                               className="mushaf-bm-remove"
                               onClick={() => dispatch(toggleAyahBookmark(refKey))}
                               aria-label={`Remove bookmark for ayah ${refKey}`}
-                              title="Remove"
                             >
                               ✕
                             </button>
@@ -634,7 +914,6 @@ export function ReadQuranView() {
                             className="mushaf-bm-remove"
                             onClick={() => handleTogglePageBookmark(p)}
                             aria-label={`Remove bookmark for page ${p}`}
-                            title="Remove"
                           >
                             ✕
                           </button>
@@ -669,7 +948,11 @@ export function ReadQuranView() {
           </button>
 
           {settingsOpen && (
-            <div className="mushaf-settings-panel" role="dialog" aria-label="Mushaf settings">
+            <div
+              className={cn('mushaf-settings-panel', isYassarnalMode && 'yassarnal-settings-panel')}
+              role="dialog"
+              aria-label={isYassarnalMode ? 'Lesson settings' : 'Mushaf settings'}
+            >
               <div className="mushaf-settings-head">
                 <p className="mushaf-popover-title">Settings</p>
                 <button
@@ -682,54 +965,74 @@ export function ReadQuranView() {
                 </button>
               </div>
 
-              <div className="mushaf-settings-field">
-                <label htmlFor="reader-mushaf-select">Mushaf</label>
-                <ThemedSelect
-                  id="reader-mushaf-select"
-                  value={mushafEditionId}
-                  options={mushafSelectOptions}
-                  isOpen={openSettingMenu === 'mushaf'}
-                  onOpenChange={(open) => setOpenSettingMenu(open ? 'mushaf' : null)}
-                  ariaLabel="Choose Mushaf edition"
-                  onChange={(next) => {
-                    if (isValidMushafEditionId(next)) {
-                      handleSelectMushaf(next)
-                    }
-                  }}
-                />
-              </div>
+              {isYassarnalMode ? (
+                <div className="mushaf-settings-field">
+                  <label htmlFor="reader-lesson-select">Lesson</label>
+                  <ThemedSelect
+                    id="reader-lesson-select"
+                    value={String(yassarnalLesson.number)}
+                    options={yassarnalLessonOptions}
+                    isOpen={openSettingMenu === 'lesson'}
+                    onOpenChange={(open) => setOpenSettingMenu(open ? 'lesson' : null)}
+                    ariaLabel="Choose Lesson"
+                    onChange={(next) => {
+                      const target = YASSARNAL_LESSONS.find((l) => l.number === Number(next))
+                      if (target) goToYassarnalPage(target.startPage)
+                    }}
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="mushaf-settings-field">
+                    <label htmlFor="reader-mushaf-select">Mushaf</label>
+                    <ThemedSelect
+                      id="reader-mushaf-select"
+                      value={mushafEditionId}
+                      options={mushafSelectOptions}
+                      isOpen={openSettingMenu === 'mushaf'}
+                      onOpenChange={(open) => setOpenSettingMenu(open ? 'mushaf' : null)}
+                      ariaLabel="Choose Mushaf edition"
+                      onChange={(next) => {
+                        if (isValidMushafEditionId(next)) {
+                          handleSelectMushaf(next)
+                        }
+                      }}
+                    />
+                  </div>
 
-              <div className="mushaf-settings-field">
-                <label htmlFor="reader-surah-select">Surah</label>
-                <ThemedSelect
-                  id="reader-surah-select"
-                  value={String(currentSurah.number)}
-                  options={surahSelectOptions}
-                  isOpen={openSettingMenu === 'surah'}
-                  onOpenChange={(open) => setOpenSettingMenu(open ? 'surah' : null)}
-                  ariaLabel="Choose Surah"
-                  onChange={(next) => {
-                    const targetSurah = getSurahByNumber(Number(next))
-                    goToPage(targetSurah.startPage)
-                  }}
-                />
-              </div>
+                  <div className="mushaf-settings-field">
+                    <label htmlFor="reader-surah-select">Surah</label>
+                    <ThemedSelect
+                      id="reader-surah-select"
+                      value={String(currentSurah.number)}
+                      options={surahSelectOptions}
+                      isOpen={openSettingMenu === 'surah'}
+                      onOpenChange={(open) => setOpenSettingMenu(open ? 'surah' : null)}
+                      ariaLabel="Choose Surah"
+                      onChange={(next) => {
+                        const targetSurah = getSurahByNumber(Number(next))
+                        goToPage(targetSurah.startPage)
+                      }}
+                    />
+                  </div>
 
-              <div className="mushaf-settings-field">
-                <label htmlFor="reader-juz-select">Juz</label>
-                <ThemedSelect
-                  id="reader-juz-select"
-                  value={String(currentJuz.number)}
-                  options={juzSelectOptions}
-                  isOpen={openSettingMenu === 'juz'}
-                  onOpenChange={(open) => setOpenSettingMenu(open ? 'juz' : null)}
-                  ariaLabel="Choose Juz"
-                  onChange={(next) => {
-                    const j = MUSHAF_JUZS[Number(next) - 1]
-                    if (j) goToPage(j.startPage)
-                  }}
-                />
-              </div>
+                  <div className="mushaf-settings-field">
+                    <label htmlFor="reader-juz-select">Juz</label>
+                    <ThemedSelect
+                      id="reader-juz-select"
+                      value={String(currentJuz.number)}
+                      options={juzSelectOptions}
+                      isOpen={openSettingMenu === 'juz'}
+                      onOpenChange={(open) => setOpenSettingMenu(open ? 'juz' : null)}
+                      ariaLabel="Choose Juz"
+                      onChange={(next) => {
+                        const j = MUSHAF_JUZS[Number(next) - 1]
+                        if (j) goToPage(j.startPage)
+                      }}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -738,20 +1041,41 @@ export function ReadQuranView() {
 
       <header className="mushaf-header">
         <div className="mushaf-title-block">
-          <p className="label subpage-kicker">{activeMushaf.kicker}</p>
-          <h1 className="subpage-title">
-            {currentSurah.englishName}{' '}
-            <em>— {currentSurah.englishNameTranslation}</em>
-          </h1>
-          <p className="mushaf-meta-line">
-            <span className="mushaf-meta-ar" dir="rtl" lang="ar">
-              {currentJuz.arabicName}
-            </span>
-            · Juz {currentJuz.number} of 30 · Surah {currentSurah.number} ({currentSurah.revelationType}) ·{' '}
-            {isSpread
-              ? `Pages ${rightPage}–${leftPage} of ${TOTAL_MUSHAF_PAGES}`
-              : `Page ${currentPage} of ${TOTAL_MUSHAF_PAGES}`}
-          </p>
+          {isYassarnalMode ? (
+            <>
+              <p className="label subpage-kicker">Qa‘idah Yassarnal-Qur’ān</p>
+              <h1 className="subpage-title">
+                {yassarnalTitleMain}
+                {yassarnalTitleSub && <> <em>{yassarnalTitleSub}</em></>}
+              </h1>
+              <p className="mushaf-meta-line">
+                <span className="mushaf-meta-ar" dir="rtl" lang="ar">
+                  {yassarnalLesson.arabicTitle}
+                </span>
+                · Lesson {yassarnalLesson.number === 0 ? 'Intro' : yassarnalLesson.number} ·{' '}
+                {isSpread
+                  ? `Pages ${yassarnalSpread.rightPage}–${yassarnalSpread.leftPage} of ${TOTAL_YASSARNAL_PAGES}`
+                  : `Page ${yassarnalPage} of ${TOTAL_YASSARNAL_PAGES}`}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="label subpage-kicker">{activeMushaf.kicker}</p>
+              <h1 className="subpage-title">
+                {currentSurah.englishName}{' '}
+                <em>— {currentSurah.englishNameTranslation}</em>
+              </h1>
+              <p className="mushaf-meta-line">
+                <span className="mushaf-meta-ar" dir="rtl" lang="ar">
+                  {currentJuz.arabicName}
+                </span>
+                · Juz {currentJuz.number} of 30 · Surah {currentSurah.number} ({currentSurah.revelationType}) ·{' '}
+                {isSpread
+                  ? `Pages ${rightPage}–${leftPage} of ${TOTAL_MUSHAF_PAGES}`
+                  : `Page ${currentPage} of ${TOTAL_MUSHAF_PAGES}`}
+              </p>
+            </>
+          )}
         </div>
 
         <div className="mushaf-header-tools">
@@ -760,24 +1084,39 @@ export function ReadQuranView() {
               id="mushaf-search-input"
               type="search"
               className="editorial-search mushaf-search-input"
-              placeholder="Search verse, Surah, 2:255, or page #"
+              placeholder={
+                isYassarnalMode
+                  ? 'Search lesson, English text, or page #'
+                  : 'Search verse, Surah, 2:255, or page #'
+              }
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
+                if (isYassarnalMode) setSearchOpen(Boolean(e.target.value.trim()))
               }}
               onFocus={() => {
-                if (searchQuery.trim() && (searchResults.length > 0 || searching)) {
+                if (isYassarnalMode) {
+                  if (searchQuery.trim()) setSearchOpen(true)
+                } else if (searchQuery.trim() && (searchResults.length > 0 || searching)) {
                   setSearchOpen(true)
                 }
               }}
-              aria-label="Search Quran verses, Surahs, or Mushaf page numbers"
+              aria-label={
+                isYassarnalMode
+                  ? "Search Yassarnal Qur'an lessons or page numbers"
+                  : 'Search Quran verses, Surahs, or Mushaf page numbers'
+              }
             />
 
             {searchOpen && (
-              <div className="mushaf-search-panel" role="region" aria-label="Quran search results">
+              <div className="mushaf-search-panel" role="region" aria-label="Search results">
                 <div className="mushaf-audio-actions" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
                   <span className="mushaf-popover-title" style={{ marginBottom: 0 }}>
-                    {searching ? 'Searching Qur’an…' : `Results (${searchResults.length})`}
+                    {isYassarnalMode
+                      ? `Results (${yassarnalSearchResults.length})`
+                      : searching
+                        ? 'Searching Qur’an…'
+                        : `Results (${searchResults.length})`}
                   </span>
                   <button
                     type="button"
@@ -787,7 +1126,31 @@ export function ReadQuranView() {
                     Close
                   </button>
                 </div>
-                {!searching && searchResults.length === 0 ? (
+                {isYassarnalMode ? (
+                  yassarnalSearchResults.length === 0 ? (
+                    <p className="mushaf-empty-note">
+                      No matches found. Try a lesson topic, keyword, or page number 1–{TOTAL_YASSARNAL_PAGES}.
+                    </p>
+                  ) : (
+                    yassarnalSearchResults.map((hit) => (
+                      <button
+                        key={hit.pageNumber}
+                        type="button"
+                        className="mushaf-search-item"
+                        onClick={() => {
+                          goToYassarnalPage(hit.pageNumber)
+                          setSearchOpen(false)
+                        }}
+                      >
+                        <span className="mushaf-search-item-head">
+                          <span>{hit.title}</span>
+                          <span>Page {hit.pageNumber} →</span>
+                        </span>
+                        <span className="mushaf-search-item-snippet">{hit.snippet}</span>
+                      </button>
+                    ))
+                  )
+                ) : !searching && searchResults.length === 0 ? (
                   <p className="mushaf-empty-note">
                     No matches found. Try a keyword, Surah name, “2:255”, or page number “1–604”.
                   </p>
@@ -823,22 +1186,32 @@ export function ReadQuranView() {
         </div>
       </header>
 
-      <MushafBook
-        currentPage={currentPage}
-        isSpread={isSpread}
-        edition={activeMushaf}
-        bookmarkedPages={bookmarkedPages}
-        bookmarkedAyahs={bookmarkedAyahs}
-        activeAyahKey={activeAyahKey}
-        activeWordHighlight={activeWordHighlight}
-        onPageChange={(page) => goToPage(page)}
-        onTogglePageBookmark={handleTogglePageBookmark}
-        onToggleAyahBookmark={handleToggleAyahBookmark}
-        onAyahClick={handleMushafAyahClick}
-        onWordRangeSelect={handleWordRangeSelect}
-      />
+      {isYassarnalMode ? (
+        <YassarnalBook
+          currentPage={yassarnalPage}
+          isSpread={isSpread}
+          bookmarkedPages={yassarnalBookmarks}
+          onPageChange={goToYassarnalPage}
+          onTogglePageBookmark={handleToggleYassarnalBookmark}
+        />
+      ) : (
+        <MushafBook
+          currentPage={currentPage}
+          isSpread={isSpread}
+          edition={activeMushaf}
+          bookmarkedPages={bookmarkedPages}
+          bookmarkedAyahs={bookmarkedAyahs}
+          activeAyahKey={activeAyahKey}
+          activeWordHighlight={activeWordHighlight}
+          onPageChange={(page) => goToPage(page)}
+          onTogglePageBookmark={handleTogglePageBookmark}
+          onToggleAyahBookmark={handleToggleAyahBookmark}
+          onAyahClick={handleMushafAyahClick}
+          onWordRangeSelect={handleWordRangeSelect}
+        />
+      )}
 
-      {showTranslation && (
+      {!isYassarnalMode && showTranslation && (
         <section
           className="mushaf-companion"
           id="mushaf-translation-panel"
@@ -967,18 +1340,20 @@ export function ReadQuranView() {
         </section>
       )}
 
-      <QuranAudioPlayer
-        isOpen
-        alwaysVisible
-        activeEdition={activeMushaf}
-        initialSurahNumber={currentSurah.number}
-        playRequest={audioPlayRequest}
-        selectedWordRange={selectedWordRange}
-        onActiveAyahChange={handleActiveAyahChange}
-        onActiveWordChange={setActiveWordHighlight}
-        onActiveSurahChange={handleActiveSurahChange}
-        onPlaybackChange={handlePlaybackChange}
-      />
+      {!isYassarnalMode && (
+        <QuranAudioPlayer
+          isOpen
+          alwaysVisible
+          activeEdition={activeMushaf}
+          initialSurahNumber={currentSurah.number}
+          playRequest={audioPlayRequest}
+          selectedWordRange={selectedWordRange}
+          onActiveAyahChange={handleActiveAyahChange}
+          onActiveWordChange={setActiveWordHighlight}
+          onActiveSurahChange={handleActiveSurahChange}
+          onPlaybackChange={handlePlaybackChange}
+        />
+      )}
     </SubpageLayout>
   )
 }

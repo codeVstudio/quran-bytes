@@ -42,12 +42,6 @@ const publicRoutes: Routes = [
     authority: [],
   },
   {
-    key: 'yassarnalQuran',
-    path: '/yassarnal-quran',
-    component: lazy(() => import('@/views/yassarnal/YassarnalQuranView')),
-    authority: [],
-  },
-  {
     key: 'quranTranslation',
     path: '/translation',
     component: lazy(() => import('@/views/understand/QuranTranslationView')),
