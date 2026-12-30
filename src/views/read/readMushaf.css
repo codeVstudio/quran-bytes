@@ -10,20 +10,6 @@
   padding-top: clamp(94px, 11vh, 106px);
 }
 
-.mushaf-reader-shell.subpage-shell::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url('../../assets/images/read-pattern-bg.jpg');
-  background-repeat: repeat;
-  background-size: 520px auto;
-  background-position: center top;
-  opacity: 0.16;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  z-index: 0;
-}
-
 .mushaf-reader-shell.subpage-shell.is-immersive-shell {
   padding-top: 10px;
   padding-bottom: 14px;

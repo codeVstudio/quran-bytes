@@ -355,6 +355,30 @@
   padding-bottom: clamp(28px, 4vh, 48px);
 }
 
+.subpage-shell.has-geometric-pattern {
+  position: relative;
+  isolation: isolate;
+}
+
+.subpage-shell.has-geometric-pattern::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('../images/read-pattern-bg.jpg');
+  background-repeat: repeat;
+  background-size: 520px auto;
+  background-position: center top;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.subpage-shell.has-geometric-pattern > .subpage-container {
+  position: relative;
+  z-index: 1;
+}
+
 .subpage-container {
   width: 100%;
   max-width: var(--content-max);
