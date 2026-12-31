@@ -326,8 +326,8 @@ export function DuaHadithView() {
             : undefined
         }
         rightAction={
-          <Link to="/zikr" className="islamic-secondary-pill">
-            Open Zikr ↗
+          <Link to="/reading-tracker" className="islamic-secondary-pill">
+            My Reading Tracker ↗
           </Link>
         }
       />
