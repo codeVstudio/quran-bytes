@@ -43,12 +43,6 @@ export interface AyahAudioFile {
   segments?: Array<Array<number | string>>
 }
 
-export interface Mp3QuranAyahTiming {
-  ayah: number
-  startMs: number
-  endMs: number
-}
-
 export interface ChapterVerseMeta {
   pageMap: Record<string, number>
   textMap: Record<string, string>
@@ -87,14 +81,6 @@ export interface AudioReciter {
   category: Exclude<ReciterCategory, 'all'>
   /** Present when source === 'mp3quran' */
   mp3QuranMoshaf?: Mp3QuranMoshaf
-  /** MP3Quran `ayat_timing` read ID when ayah-by-ayah timings are available */
-  mp3TimingReadId?: number
-  /** EveryAyah.com folder name when individual per-ayah MP3s are available (instant, zero-drift sync) */
-  everyAyahFolder?: string
-  /** Quran Timings Library (quran.software/timings/v1) recording ID with real recorded word timestamps */
-  qsRecordingId?: string
-  /** Quran.com v4 chapter_recitations ID with real recorded word-level segments */
-  qcChapterSegmentsId?: number
   /** Hugging Face `zaibihsn/Quranic-Recitation-Data` folder (Apache-2.0): per-ayah Opus + word-level timestamps */
   hfFolder?: string
   /** Linked MP3Quran backup stream matched by normalized name + riwayah */
@@ -103,7 +89,7 @@ export interface AudioReciter {
     reciterName: string
     moshaf: Mp3QuranMoshaf
   }
-  /** True when the reciter supports per-ayah audio (Quran.com v4 or MP3Quran `ayat_timing`) */
+  /** True when the reciter supports per-ayah audio (Quran.com v4 or Hugging Face Opus) */
   supportsAyahByAyah: boolean
 }
 
@@ -351,134 +337,6 @@ export async function fetchHfVerseAudioByChapter(
 
   if (files.length > 0) writeCache(cacheKey, files)
   return files
-}
-
-export interface WordTimedSurahResult {
-  audioUrl: string
-  ayahs: AyahAudioFile[]
-}
-
-/**
- * Fetches REAL recorded word-by-word millisecond timestamps from Quran Timings Library
- * (`https://quran.software/timings/v1/`, CC BY 4.0) paired with the exact MP3 URL it was aligned to.
- */
-export async function fetchQuranSoftwareSurahTimings(
-  recordingId: string,
-  surahNumber: number,
-): Promise<WordTimedSurahResult> {
-  const cacheKey = `qs_timing_${recordingId}_${surahNumber}`
-  const cached = readCache<WordTimedSurahResult>(cacheKey, AUDIO_CACHE_TTL_MS)
-  if (cached) return cached
-
-  const payload = await fetchJsonWithTimeout<{
-    audio?: { url?: string }
-    ayahs?: Array<{
-      ayah?: number
-      start?: number
-      end?: number
-      words?: Array<[number, number, number]>
-    }>
-  }>(`https://quran.software/timings/v1/recordings/${encodeURIComponent(recordingId)}/surahs/${surahNumber}.json`)
-
-  const audioUrl = payload.audio?.url?.trim() || ''
-  if (!audioUrl) {
-    throw new Error('Missing audio URL in word timing file.')
-  }
-
-  const ayahs: AyahAudioFile[] = (payload.ayahs ?? [])
-    .filter(
-      (a) =>
-        typeof a.ayah === 'number' &&
-        a.ayah >= 1 &&
-        typeof a.start === 'number' &&
-        typeof a.end === 'number' &&
-        a.end > a.start,
-    )
-    .map((a) => {
-      const ayahNum = a.ayah as number
-      const segs: Array<[number, number, number, number]> = (a.words ?? [])
-        .filter((w) => Array.isArray(w) && w.length >= 3 && w[1] >= 0 && w[2] >= w[1])
-        .map((w) => [Math.max(0, w[0] - 1), Math.max(1, w[0]), w[1], w[2]])
-      return {
-        verseKey: `${surahNumber}:${ayahNum}`,
-        surahNumber,
-        ayahNumber: ayahNum,
-        url: audioUrl,
-        startMs: a.start as number,
-        endMs: a.end as number,
-        segments: segs.length > 0 ? segs : undefined,
-      }
-    })
-    .sort((a, b) => a.ayahNumber - b.ayahNumber)
-
-  const result: WordTimedSurahResult = { audioUrl, ayahs }
-  if (ayahs.length > 0) writeCache(cacheKey, result)
-  return result
-}
-
-/**
- * Fetches REAL recorded word-by-word millisecond segments from Quran.com v4
- * `/chapter_recitations/{reciterId}/{surahNumber}?segments=true` (e.g. Yasser ad-Dussary = 97).
- */
-export async function fetchQuranComChapterWordTimings(
-  reciterId: number,
-  surahNumber: number,
-): Promise<WordTimedSurahResult> {
-  const cacheKey = `qc_ch_seg_${reciterId}_${surahNumber}`
-  const cached = readCache<WordTimedSurahResult>(cacheKey, AUDIO_CACHE_TTL_MS)
-  if (cached) return cached
-
-  const payload = await fetchJsonWithTimeout<{
-    audio_file?: {
-      audio_url?: string
-      timestamps?: Array<{
-        verse_key?: string
-        timestamp_from?: number
-        timestamp_to?: number
-        segments?: number[][]
-      }>
-    }
-  }>(`${QURAN_COM_BASE}/chapter_recitations/${reciterId}/${surahNumber}?segments=true`)
-
-  const audioUrl = payload.audio_file?.audio_url?.trim() || ''
-  if (!audioUrl) {
-    throw new Error('Missing audio URL from Quran.com chapter segments.')
-  }
-
-  const ayahs: AyahAudioFile[] = (payload.audio_file?.timestamps ?? [])
-    .filter(
-      (t) =>
-        Boolean(t.verse_key) &&
-        typeof t.timestamp_from === 'number' &&
-        typeof t.timestamp_to === 'number' &&
-        t.timestamp_to > t.timestamp_from,
-    )
-    .map((t) => {
-      const verseKey = t.verse_key as string
-      const [, aStr] = verseKey.split(':')
-      const ayahNum = Number(aStr) || 1
-      const segs: Array<[number, number, number, number]> = (t.segments ?? [])
-        .filter((s) => Array.isArray(s) && s.length >= 3 && s[2] >= s[1])
-        .map((s) => [Math.max(0, s[0] - 1), Math.max(1, s[0]), s[1], s[2]])
-      return {
-        verseKey,
-        surahNumber,
-        ayahNumber: ayahNum,
-        url: audioUrl,
-        startMs: t.timestamp_from as number,
-        endMs: t.timestamp_to as number,
-        segments: segs.length > 0 ? segs : undefined,
-      }
-    })
-    .sort((a, b) => a.ayahNumber - b.ayahNumber)
-
-  const result: WordTimedSurahResult = { audioUrl, ayahs }
-  if (ayahs.length > 0) writeCache(cacheKey, result)
-  return result
-}
-
-export function buildEveryAyahUrl(folder: string, surahNumber: number, ayahNumber: number): string {
-  return `https://everyayah.com/data/${folder}/${String(surahNumber).padStart(3, '0')}${String(ayahNumber).padStart(3, '0')}.mp3`
 }
 
 export function categorizeImam(name: string, arabicName?: string): Exclude<ReciterCategory, 'all'> {
@@ -805,42 +663,6 @@ export async function fetchMp3QuranReciters(lang = 'eng'): Promise<Mp3QuranRecit
   return list
 }
 
-/**
- * Fetches exact millisecond ayah-by-ayah start/end timestamps for an MP3Quran
- * `ayat_timing` moshaf ID (single full-surah MP3 with verse-level seeking).
- */
-export async function fetchMp3QuranAyahTimings(
-  moshafId: number,
-  surahNumber: number,
-): Promise<Mp3QuranAyahTiming[]> {
-  const cacheKey = `mp3q_timing_${moshafId}_${surahNumber}`
-  const cached = readCache<Mp3QuranAyahTiming[]>(cacheKey, AUDIO_CACHE_TTL_MS)
-  if (cached) return cached
-
-  const payload = await fetchJsonWithTimeout<
-    Array<{ ayah?: number; start_time?: number; end_time?: number }>
-  >(`${MP3QURAN_BASE}/ayat_timing?surah=${surahNumber}&read=${moshafId}`)
-
-  const list: Mp3QuranAyahTiming[] = (Array.isArray(payload) ? payload : [])
-    .filter(
-      (row) =>
-        typeof row.ayah === 'number' &&
-        row.ayah >= 1 &&
-        typeof row.start_time === 'number' &&
-        typeof row.end_time === 'number' &&
-        row.end_time > row.start_time,
-    )
-    .map((row) => ({
-      ayah: row.ayah as number,
-      startMs: row.start_time as number,
-      endMs: row.end_time as number,
-    }))
-    .sort((a, b) => a.ayah - b.ayah)
-
-  if (list.length > 0) writeCache(cacheKey, list)
-  return list
-}
-
 function matchAyahRecitationId(
   name: string,
   style: string,
@@ -1056,7 +878,6 @@ export async function fetchMergedReciters(): Promise<MergedRecitersResult> {
       source: 'mp3quran',
       id: curated.reciterId,
       ayahRecitationId: null,
-      mp3TimingReadId: curated.moshafId,
       hfFolder: curated.hfFolder,
       name: curated.name,
       arabicName: curated.arabicName,

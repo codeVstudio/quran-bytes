@@ -110,9 +110,9 @@ export function ReciterPicker({
   return (
     <div className="reciter-picker" role="dialog" aria-label="Select Quran reciter">
       <div className="reciter-picker-head">
-        <div>
-          <p className="reciter-picker-kicker">Audio Reciters</p>
-          <p className="reciter-picker-sub">{reciters.length} reciters</p>
+        <div className="reciter-picker-title-row">
+          <p className="reciter-picker-kicker">Reciters</p>
+          <span className="reciter-picker-sub">{reciters.length}</span>
         </div>
 
         <div className="reciter-picker-head-actions">
@@ -122,7 +122,7 @@ export function ReciterPicker({
                 'reciter-riwayah-toggle',
                 matchRiwayah && 'is-active',
               )}
-              title={`Filter to reciters matching ${activeEdition.title} (${editionRiwayahName})`}
+              data-mushaf-tip={`Filter to reciters matching ${activeEdition.title} (${editionRiwayahName})`}
             >
               <input
                 type="checkbox"
@@ -137,11 +137,11 @@ export function ReciterPicker({
 
           <button
             type="button"
-            className="mini-action-btn"
+            className="mini-action-btn reciter-picker-close"
             onClick={onClose}
             aria-label="Close reciter picker"
           >
-            Close
+            ✕
           </button>
         </div>
       </div>

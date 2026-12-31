@@ -8,6 +8,8 @@ How to host **fonts**, **SVGs**, and **MP3s** on your private server (`https://Y
 > - `.ttf` → `font/ttf`
 > - `.svg` → `image/svg+xml`
 > - `.mp3` → `audio/mpeg` *(enable HTTP `Range` requests so audio seeking works)*
+> - `.opus` → `audio/ogg` *(used for Hugging Face per-ayah Opus audio)*
+> - `.json` → `application/json` *(word-timing sidecar files)*
 
 ---
 
@@ -46,6 +48,10 @@ media/
 └── audio/
     ├── ayah/
     │   └── {ReciterFolder}/mp3/{SSS}{AAA}.mp3    # e.g. Alafasy/mp3/001001.mp3
+    ├── hf-opus/
+    │   └── {HfFolder}/Verses/{SSS}/
+    │       ├── {SSS}.json                        # Forced-aligned word timings (1-based wordIndex)
+    │       └── {SSS}{AAA}.opus                   # e.g. 007/007001.opus
     └── surah/
         └── {ReciterSlug}/{SSS}.mp3               # e.g. sudais/001.mp3
 ```
@@ -92,10 +98,12 @@ location /media/ {
     add_header Cache-Control "public, max-age=31536000, immutable";
 
     types {
-        font/woff2     woff2;
-        font/ttf       ttf;
-        image/svg+xml  svg;
-        audio/mpeg     mp3;
+        font/woff2        woff2;
+        font/ttf          ttf;
+        image/svg+xml     svg;
+        audio/mpeg        mp3;
+        audio/ogg         opus;
+        application/json  json;
     }
 }
 ```
@@ -193,7 +201,18 @@ MP3s are **not** downloaded yet. Always use **3-digit zero-padded** numbers (`SS
    }
    ```
 
-### C. Point the App to Your Hosted MP3s
+### C. Hosting Per-Ayah `.opus` + Word-Timing `.json` (Hugging Face Layout)
+
+The 12 non-Sudais Haramain imams stream from **`zaibihsn/Quranic-Recitation-Data`** (Apache-2.0) on Hugging Face using per-ayah `.opus` files plus per-surah word-timing JSON files:
+
+```text
+{HfFolder}/Verses/{SSS}/{SSS}{AAA}.opus
+{HfFolder}/Verses/{SSS}/{SSS}.json
+```
+
+If you self-host these files, mirror that exact folder structure with `audio/ogg` and `application/json` MIME types plus HTTP `Range` support, and update the base URL inside `fetchHfVerseAudioByChapter` in [src/services/quranAudioApi.ts](src/services/quranAudioApi.ts).
+
+### D. Point the App to Your Hosted MP3s
 Once uploaded to `https://YOUR-SERVER-URL/media/audio/...`:
 - **Ayah-by-ayah MP3s:** set `VITE_AUDIO_BASE_URL=https://YOUR-SERVER-URL/media/audio/ayah` in `.env` (read by [src/configs/media.config.ts](src/configs/media.config.ts) → [src/services/quranAudioApi.ts](src/services/quranAudioApi.ts)).
 - **Fallback ayah URL (Alafasy):** update `buildAlafasyAyahUrl` in [src/views/read/api/mushafService.ts](src/views/read/api/mushafService.ts) if desired.

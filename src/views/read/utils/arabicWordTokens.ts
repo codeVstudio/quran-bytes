@@ -71,43 +71,6 @@ export interface NormalizedSegment {
 
 // Matches tokens containing at least one real Arabic letter (excludes standalone waqf marks, digits, and ornaments)
 const ARABIC_LETTER_RE = /[\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06FA-\u06FC]/
-const ARABIC_LETTER_GLOBAL_RE = /[\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06FA-\u06FC]/g
-const ARABIC_MADD_GLOBAL_RE = /(?:[آاويى]|\u0670|\u0653)/g
-
-/**
- * Estimates smooth character-weighted word-level segments across a known ayah
- * `[startMs, endMs]` span (used for imams whose API provides ayah-level timings
- * without recorded per-word timestamps).
- */
-export function buildEstimatedWordSegments(
-  rawText: string | undefined,
-  startMs: number,
-  endMs: number,
-): Array<[number, number, number, number]> {
-  if (!rawText || !Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
-    return []
-  }
-  const words = tokenizeArabicWords(rawText).filter((t) => t.wordIdx !== null)
-  if (words.length === 0) return []
-
-  const weights = words.map((tok) => {
-    const letters = tok.text.match(ARABIC_LETTER_GLOBAL_RE)?.length ?? 1
-    const madds = tok.text.match(ARABIC_MADD_GLOBAL_RE)?.length ?? 0
-    return Math.max(1.5, letters + madds * 0.75)
-  })
-  const totalWeight = weights.reduce((sum, w) => sum + w, 0)
-  const durationMs = endMs - startMs
-
-  let cursor = startMs
-  return words.map((tok, i) => {
-    const wordIdx = tok.wordIdx as number
-    const slice = (weights[i] / totalWeight) * durationMs
-    const segStart = Math.round(cursor)
-    cursor += slice
-    const segEnd = i === words.length - 1 ? Math.round(endMs) : Math.max(segStart + 1, Math.round(cursor))
-    return [wordIdx, wordIdx + 1, segStart, segEnd]
-  })
-}
 
 export function tokenizeArabicWords(rawText: string): ArabicWordToken[] {
   const parts = rawText.trim().split(/\s+/).filter(Boolean)

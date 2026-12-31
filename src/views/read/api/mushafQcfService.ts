@@ -42,10 +42,12 @@ export interface QcfPageData {
   rows: QcfPageRow[]
 }
 
-const QURAN_COM_BASE = 'https://api.quran.com/api/v4'
+const QURAN_COM_QDC_BASE = 'https://api.qurancdn.com/api/qdc'
 const LOCAL_QCF_V2_FONT_BASE = mediaUrl('fonts/qcf-v2')
 const CDN_QCF_V2_FONT_BASE = 'https://verses.quran.foundation/fonts/quran/hafs/v2/woff2'
-const QCF_PAGE_STORAGE_PREFIX = 'qb_qcf_p_v1:'
+// v2 key invalidates cached pages previously fetched from api.quran.com/api/v4
+// (which ignored `mushaf=1` and returned v1 pagination/line numbers for QCF v2 fonts).
+const QCF_PAGE_STORAGE_PREFIX = 'qb_qcf_p_v2:'
 const QCF_PAGE_TTL_MS = 1000 * 60 * 60 * 24 * 7 // 7 days
 
 const pageDataCache = new Map<number, Promise<QcfPageData>>()
@@ -130,6 +132,7 @@ interface RawWord {
   position: number
   code_v2?: string
   line_number: number
+  v2_page?: number
   char_type_name: string
 }
 
@@ -183,6 +186,8 @@ function buildRowsFromVerses(pageNumber: number, verses: RawVerse[]): QcfPageRow
       const isWord = w.char_type_name === 'word'
       const wordIdx = isWord ? wordCounter : null
       if (isWord) wordCounter += 1
+      // Never render a glyph whose QCF v2 page doesn't match the loaded p{N}.woff2 font.
+      if (typeof w.v2_page === 'number' && w.v2_page !== pageNumber) continue
 
       const bucket = lineWords.get(w.line_number) ?? []
       bucket.push({
@@ -257,7 +262,7 @@ export function fetchQcfPageData(pageNumber: number): Promise<QcfPageData> {
     return resolved
   }
 
-  const url = `${QURAN_COM_BASE}/verses/by_page/${safe}?words=true&word_fields=code_v2,line_number,position&per_page=50`
+  const url = `${QURAN_COM_QDC_BASE}/verses/by_page/${safe}?words=true&word_fields=code_v2,line_number,v2_page,position&mushaf=1&per_page=50`
 
   const promise = (async () => {
     const controller = new AbortController()

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import { TRANSLATION_EDITIONS } from '@/data/quranFallback'
@@ -12,7 +12,6 @@ import { cn } from '@/utils/classNames'
 import MushafBook from './components/MushafBook'
 import QuranAudioPlayer, { type AudioPlayRequest } from './components/QuranAudioPlayer'
 import ThemedSelect from './components/ThemedSelect'
-import YassarnalBook from '@/views/yassarnal/components/YassarnalBook'
 import {
   clampYassarnalPage,
   getLessonForYassarnalPage,
@@ -22,6 +21,8 @@ import {
   type YassarnalPageData,
 } from '@/views/yassarnal/yassarnalCatalog'
 import '@/views/yassarnal/yassarnalMushaf.css'
+
+const YassarnalBook = lazy(() => import('@/views/yassarnal/components/YassarnalBook'))
 import {
   clampMushafPage,
   getJuzForPage,
@@ -58,9 +59,18 @@ import './readMushaf.css'
 const PAGE_BOOKMARKS_KEY = 'qb_mushaf_page_bookmarks_v1'
 const LAST_PAGE_KEY = 'qb_mushaf_last_page_v1'
 const MUSHAF_EDITION_KEY = 'qb_mushaf_edition_v1'
+const READER_MODE_KEY = 'qb_reader_last_mode_v1'
 const YASSARNAL_BOOKMARKS_KEY = 'qb_yassarnal_page_bookmarks_v1'
 const YASSARNAL_LAST_PAGE_KEY = 'qb_yassarnal_last_page_v1'
 const SPREAD_MIN_WIDTH = 960
+
+function readStoredReaderMode(): 'quran' | 'yassarnal' {
+  try {
+    return window.localStorage.getItem(READER_MODE_KEY) === 'yassarnal' ? 'yassarnal' : 'quran'
+  } catch {
+    return 'quran'
+  }
+}
 
 function readStoredYassarnalBookmarks(): number[] {
   try {
@@ -151,9 +161,11 @@ export function ReadQuranView() {
   }, [lastReadSurah, searchParams])
 
   const [currentPage, setCurrentPage] = useState<number>(initialPage)
-  const [readerMode, setReaderMode] = useState<'quran' | 'yassarnal'>(() =>
-    searchParams.get('mode') === 'yassarnal' ? 'yassarnal' : 'quran',
-  )
+  const [readerMode, setReaderMode] = useState<'quran' | 'yassarnal'>(() => {
+    const modeParam = searchParams.get('mode')
+    if (modeParam === 'yassarnal' || modeParam === 'quran') return modeParam
+    return typeof window !== 'undefined' ? readStoredReaderMode() : 'quran'
+  })
   const isYassarnalMode = readerMode === 'yassarnal'
   const [yassarnalPage, setYassarnalPage] = useState<number>(() =>
     typeof window !== 'undefined' ? readStoredYassarnalLastPage() : 1,
@@ -414,11 +426,9 @@ export function ReadQuranView() {
   }, [isYassarnalMode, searchQuery, yassarnalPagesData])
 
   useEffect(() => {
-    const wantYassarnal = searchParams.get('mode') === 'yassarnal'
-    setReaderMode((prev) => {
-      const next = wantYassarnal ? 'yassarnal' : 'quran'
-      return prev === next ? prev : next
-    })
+    const modeParam = searchParams.get('mode')
+    if (modeParam !== 'yassarnal' && modeParam !== 'quran') return
+    setReaderMode((prev) => (prev === modeParam ? prev : modeParam))
   }, [searchParams])
 
   const handleToggleReaderMode = useCallback(() => {
@@ -430,6 +440,11 @@ export function ReadQuranView() {
     setSearchResults([])
     const nextMode = readerMode === 'quran' ? 'yassarnal' : 'quran'
     setReaderMode(nextMode)
+    try {
+      window.localStorage.setItem(READER_MODE_KEY, nextMode)
+    } catch {
+      // Ignore storage quota issues
+    }
     if (nextMode === 'yassarnal') {
       setSearchParams({ mode: 'yassarnal' }, { replace: true })
     } else {
@@ -1031,6 +1046,10 @@ export function ReadQuranView() {
                       }}
                     />
                   </div>
+
+                  <p className="mushaf-settings-hint">
+                    <kbd>Space</kbd> play · <kbd>[</kbd> <kbd>]</kbd> ayah · <kbd>←</kbd> <kbd>→</kbd> page
+                  </p>
                 </>
               )}
             </div>
@@ -1187,13 +1206,21 @@ export function ReadQuranView() {
       </header>
 
       {isYassarnalMode ? (
-        <YassarnalBook
-          currentPage={yassarnalPage}
-          isSpread={isSpread}
-          bookmarkedPages={yassarnalBookmarks}
-          onPageChange={goToYassarnalPage}
-          onTogglePageBookmark={handleToggleYassarnalBookmark}
-        />
+        <Suspense
+          fallback={
+            <div className="mushaf-page-skeleton" role="status" aria-label="Loading Yassarnal Qur'an">
+              <span className="mushaf-skeleton-ring" />
+            </div>
+          }
+        >
+          <YassarnalBook
+            currentPage={yassarnalPage}
+            isSpread={isSpread}
+            bookmarkedPages={yassarnalBookmarks}
+            onPageChange={goToYassarnalPage}
+            onTogglePageBookmark={handleToggleYassarnalBookmark}
+          />
+        </Suspense>
       ) : (
         <MushafBook
           currentPage={currentPage}
