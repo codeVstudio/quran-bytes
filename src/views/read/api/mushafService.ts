@@ -37,6 +37,7 @@ export interface MushafSearchResult {
 }
 
 const QURAN_COM_BASE = 'https://api.quran.com/api/v4'
+const QURAN_COM_QDC_BASE = 'https://api.qurancdn.com/api/qdc'
 const ALQURAN_BASE = 'https://api.alquran.cloud/v1'
 
 const TRANSLATION_ID_MAP: Record<string, number> = {
@@ -114,7 +115,9 @@ export async function fetchMushafPageVerses(
   const quranComTransId = TRANSLATION_ID_MAP[editionId] ?? 20
 
   try {
-    const quranComUrl = `${QURAN_COM_BASE}/verses/by_page/${safePage}?translations=${quranComTransId}&audio=7&per_page=50&fields=text_uthmani,chapter_id,page_number,juz_number,verse_key`
+    // Use QDC with `mushaf=1` so the returned verses match the exact QCF v2 page being displayed
+    // (api.quran.com/api/v4/verses/by_page ignores `mushaf=1` and returns v1 pagination).
+    const quranComUrl = `${QURAN_COM_QDC_BASE}/verses/by_page/${safePage}?mushaf=1&translations=${quranComTransId}&per_page=50&fields=text_uthmani,chapter_id,page_number,juz_number,verse_key`
     const [qcRes, asadRes] = await Promise.all([
       fetchJsonWithTimeout<{ verses: QuranComVerseRaw[] }>(quranComUrl),
       editionId === 'en.asad'
@@ -124,19 +127,26 @@ export async function fetchMushafPageVerses(
         : Promise.resolve(null),
     ])
 
-    const asadAyahs = asadRes?.data?.ayahs ?? []
-    const verses: MushafPageVerse[] = (qcRes.verses ?? []).map((item, idx) => {
+    const asadByKey = new Map<string, string>()
+    for (const a of asadRes?.data?.ayahs ?? []) {
+      if (a.surah?.number && a.numberInSurah && a.text) {
+        asadByKey.set(`${a.surah.number}:${a.numberInSurah}`, a.text)
+      }
+    }
+
+    const verses: MushafPageVerse[] = (qcRes.verses ?? []).map((item) => {
       const [chapPart, ayahPart] = item.verse_key.split(':').map(Number)
       const surahNumber = item.chapter_id || chapPart || getPrimarySurahForPage(safePage).number
       const ayahNumber = ayahPart || item.verse_number
       const surahMeta = getSurahByNumber(surahNumber)
+      const verseKey = item.verse_key || `${surahNumber}:${ayahNumber}`
       const transText =
-        editionId === 'en.asad' && asadAyahs[idx]?.text
-          ? asadAyahs[idx].text
-          : item.translations?.[0]?.text ?? ''
+        (editionId === 'en.asad' ? asadByKey.get(verseKey) : undefined) ??
+        item.translations?.[0]?.text ??
+        ''
 
       return {
-        verseKey: item.verse_key || `${surahNumber}:${ayahNumber}`,
+        verseKey,
         surahNumber,
         surahEnglishName: surahMeta.englishName,
         ayahNumber,

@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import { TRANSLATION_EDITIONS } from '@/data/quranFallback'
@@ -49,8 +49,6 @@ import {
   type MushafEditionId,
 } from './mushafEditions'
 import {
-  isWordInHighlight,
-  tokenizeArabicWords,
   type ActiveWordHighlight,
   type WordSelectionRange,
 } from './utils/arabicWordTokens'
@@ -181,7 +179,7 @@ export function ReadQuranView() {
   const [focusMode, setFocusMode] = useState(false)
   const [showTranslation, setShowTranslation] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [openSettingMenu, setOpenSettingMenu] = useState<'mushaf' | 'surah' | 'juz' | 'lesson' | null>(null)
+  const [openSettingMenu, setOpenSettingMenu] = useState<'mushaf' | 'surah' | 'juz' | 'translation' | 'lesson' | null>(null)
   const [bookmarksOpen, setBookmarksOpen] = useState(false)
   const [bookmarkTab, setBookmarkTab] = useState<'ayahs' | 'pages'>('ayahs')
   const settingsRef = useRef<HTMLDivElement>(null)
@@ -511,17 +509,6 @@ export function ReadQuranView() {
     [pageVersesMap, visiblePages],
   )
 
-  const handlePlaySpecificAyah = useCallback((verse: MushafPageVerse) => {
-    audioNonceRef.current += 1
-    setActiveAyahKey(verse.verseKey)
-    setAudioPlayRequest({
-      surahNumber: verse.surahNumber,
-      mode: 'ayah',
-      ayahKey: verse.verseKey,
-      nonce: audioNonceRef.current,
-    })
-  }, [])
-
   const handleToggleAyahBookmark = useCallback(
     (verseKey: string) => {
       dispatch(toggleAyahBookmark(verseKey))
@@ -661,6 +648,20 @@ export function ReadQuranView() {
     [],
   )
 
+  const translationSelectOptions = useMemo(
+    () =>
+      TRANSLATION_EDITIONS.map((ed) => ({
+        value: ed.id,
+        label: `${ed.label} (${ed.language})`,
+      })),
+    [],
+  )
+
+  const activeTranslationEdition = useMemo(
+    () => TRANSLATION_EDITIONS.find((ed) => ed.id === editionId) ?? TRANSLATION_EDITIONS[0],
+    [editionId],
+  )
+
   const sortedBookmarkedAyahs = useMemo(() => {
     return [...bookmarkedAyahs].sort((a, b) => {
       const [s1, a1] = a.split(':').map(Number)
@@ -735,6 +736,23 @@ export function ReadQuranView() {
     void runSearch(searchQuery)
   }
 
+  const handleToggleTranslation = useCallback(() => {
+    setSettingsOpen(false)
+    setBookmarksOpen(false)
+    setShowTranslation((prev) => {
+      const next = !prev
+      if (next) {
+        window.setTimeout(() => {
+          const panel = document.getElementById('mushaf-translation-panel')
+          if (!panel) return
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          panel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+        }, 60)
+      }
+      return next
+    })
+  }, [])
+
   return (
     <SubpageLayout
       shellClassName={cn(
@@ -754,6 +772,31 @@ export function ReadQuranView() {
         </Link>
 
         <div className="mushaf-topbar-actions">
+          {!isYassarnalMode && (
+            <button
+              id="mushaf-translation-btn"
+              type="button"
+              className={cn(
+                'mushaf-settings-btn mushaf-translation-btn',
+                showTranslation && 'is-mode-active',
+              )}
+              onClick={(e) => {
+                e.currentTarget.blur()
+                handleToggleTranslation()
+              }}
+              aria-pressed={showTranslation}
+              aria-controls="mushaf-translation-panel"
+              aria-label={showTranslation ? 'Hide translation' : 'Show translation'}
+            >
+              <span className="mushaf-settings-label">Translation</span>
+              <span className="mushaf-settings-icon mushaf-translation-icon" aria-hidden="true">
+                <span lang="ar" dir="rtl">ا</span>
+                <span className="mushaf-tr-slash">/</span>
+                <span className="mushaf-tr-latin">A</span>
+              </span>
+            </button>
+          )}
+
           <button
             id="mushaf-yassarnal-toggle-btn"
             type="button"
@@ -953,108 +996,124 @@ export function ReadQuranView() {
               aria-expanded={settingsOpen}
               aria-label="Mushaf settings"
             >
-            <span className="mushaf-settings-label">Settings</span>
-            <span className="mushaf-settings-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-              </svg>
-            </span>
-          </button>
+              <span className="mushaf-settings-label">Settings</span>
+              <span className="mushaf-settings-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                </svg>
+              </span>
+            </button>
 
-          {settingsOpen && (
-            <div
-              className={cn('mushaf-settings-panel', isYassarnalMode && 'yassarnal-settings-panel')}
-              role="dialog"
-              aria-label={isYassarnalMode ? 'Lesson settings' : 'Mushaf settings'}
-            >
-              <div className="mushaf-settings-head">
-                <p className="mushaf-popover-title">Settings</p>
-                <button
-                  type="button"
-                  className="mini-action-btn mushaf-settings-close"
-                  onClick={() => setSettingsOpen(false)}
-                  aria-label="Close settings"
-                >
-                  ✕
-                </button>
-              </div>
-
-              {isYassarnalMode ? (
-                <div className="mushaf-settings-field">
-                  <label htmlFor="reader-lesson-select">Lesson</label>
-                  <ThemedSelect
-                    id="reader-lesson-select"
-                    value={String(yassarnalLesson.number)}
-                    options={yassarnalLessonOptions}
-                    isOpen={openSettingMenu === 'lesson'}
-                    onOpenChange={(open) => setOpenSettingMenu(open ? 'lesson' : null)}
-                    ariaLabel="Choose Lesson"
-                    onChange={(next) => {
-                      const target = YASSARNAL_LESSONS.find((l) => l.number === Number(next))
-                      if (target) goToYassarnalPage(target.startPage)
-                    }}
-                  />
+            {settingsOpen && (
+              <div
+                className={cn('mushaf-settings-panel', isYassarnalMode && 'yassarnal-settings-panel')}
+                role="dialog"
+                aria-label={isYassarnalMode ? 'Lesson settings' : 'Mushaf settings'}
+              >
+                <div className="mushaf-settings-head">
+                  <p className="mushaf-popover-title">Settings</p>
+                  <button
+                    type="button"
+                    className="mini-action-btn mushaf-settings-close"
+                    onClick={() => setSettingsOpen(false)}
+                    aria-label="Close settings"
+                  >
+                    ✕
+                  </button>
                 </div>
-              ) : (
-                <>
+
+                {isYassarnalMode ? (
                   <div className="mushaf-settings-field">
-                    <label htmlFor="reader-mushaf-select">Mushaf</label>
+                    <label htmlFor="reader-lesson-select">Lesson</label>
                     <ThemedSelect
-                      id="reader-mushaf-select"
-                      value={mushafEditionId}
-                      options={mushafSelectOptions}
-                      isOpen={openSettingMenu === 'mushaf'}
-                      onOpenChange={(open) => setOpenSettingMenu(open ? 'mushaf' : null)}
-                      ariaLabel="Choose Mushaf edition"
+                      id="reader-lesson-select"
+                      value={String(yassarnalLesson.number)}
+                      options={yassarnalLessonOptions}
+                      isOpen={openSettingMenu === 'lesson'}
+                      onOpenChange={(open) => setOpenSettingMenu(open ? 'lesson' : null)}
+                      ariaLabel="Choose Lesson"
                       onChange={(next) => {
-                        if (isValidMushafEditionId(next)) {
-                          handleSelectMushaf(next)
-                        }
+                        const target = YASSARNAL_LESSONS.find((l) => l.number === Number(next))
+                        if (target) goToYassarnalPage(target.startPage)
                       }}
                     />
                   </div>
+                ) : (
+                  <>
+                    <div className="mushaf-settings-field">
+                      <label htmlFor="reader-mushaf-select">Mushaf</label>
+                      <ThemedSelect
+                        id="reader-mushaf-select"
+                        value={mushafEditionId}
+                        options={mushafSelectOptions}
+                        isOpen={openSettingMenu === 'mushaf'}
+                        onOpenChange={(open) => setOpenSettingMenu(open ? 'mushaf' : null)}
+                        ariaLabel="Choose Mushaf edition"
+                        onChange={(next) => {
+                          if (isValidMushafEditionId(next)) {
+                            handleSelectMushaf(next)
+                          }
+                        }}
+                      />
+                    </div>
 
-                  <div className="mushaf-settings-field">
-                    <label htmlFor="reader-surah-select">Surah</label>
-                    <ThemedSelect
-                      id="reader-surah-select"
-                      value={String(currentSurah.number)}
-                      options={surahSelectOptions}
-                      isOpen={openSettingMenu === 'surah'}
-                      onOpenChange={(open) => setOpenSettingMenu(open ? 'surah' : null)}
-                      ariaLabel="Choose Surah"
-                      onChange={(next) => {
-                        const targetSurah = getSurahByNumber(Number(next))
-                        goToPage(targetSurah.startPage)
-                      }}
-                    />
-                  </div>
+                    <div className="mushaf-settings-field">
+                      <label htmlFor="reader-surah-select">Surah</label>
+                      <ThemedSelect
+                        id="reader-surah-select"
+                        value={String(currentSurah.number)}
+                        options={surahSelectOptions}
+                        isOpen={openSettingMenu === 'surah'}
+                        onOpenChange={(open) => setOpenSettingMenu(open ? 'surah' : null)}
+                        ariaLabel="Choose Surah"
+                        onChange={(next) => {
+                          const targetSurah = getSurahByNumber(Number(next))
+                          goToPage(targetSurah.startPage)
+                        }}
+                      />
+                    </div>
 
-                  <div className="mushaf-settings-field">
-                    <label htmlFor="reader-juz-select">Juz</label>
-                    <ThemedSelect
-                      id="reader-juz-select"
-                      value={String(currentJuz.number)}
-                      options={juzSelectOptions}
-                      isOpen={openSettingMenu === 'juz'}
-                      onOpenChange={(open) => setOpenSettingMenu(open ? 'juz' : null)}
-                      ariaLabel="Choose Juz"
-                      onChange={(next) => {
-                        const j = MUSHAF_JUZS[Number(next) - 1]
-                        if (j) goToPage(j.startPage)
-                      }}
-                    />
-                  </div>
+                    <div className="mushaf-settings-field">
+                      <label htmlFor="reader-juz-select">Juz</label>
+                      <ThemedSelect
+                        id="reader-juz-select"
+                        value={String(currentJuz.number)}
+                        options={juzSelectOptions}
+                        isOpen={openSettingMenu === 'juz'}
+                        onOpenChange={(open) => setOpenSettingMenu(open ? 'juz' : null)}
+                        ariaLabel="Choose Juz"
+                        onChange={(next) => {
+                          const j = MUSHAF_JUZS[Number(next) - 1]
+                          if (j) goToPage(j.startPage)
+                        }}
+                      />
+                    </div>
 
-                  <p className="mushaf-settings-hint">
-                    <kbd>Space</kbd> play · <kbd>[</kbd> <kbd>]</kbd> ayah · <kbd>←</kbd> <kbd>→</kbd> page
-                  </p>
-                </>
-              )}
-            </div>
-          )}
-        </div>
+                    <div className="mushaf-settings-field">
+                      <label htmlFor="reader-translation-select">Translation</label>
+                      <ThemedSelect
+                        id="reader-translation-select"
+                        value={editionId}
+                        options={translationSelectOptions}
+                        isOpen={openSettingMenu === 'translation'}
+                        onOpenChange={(open) => setOpenSettingMenu(open ? 'translation' : null)}
+                        ariaLabel="Choose translation edition"
+                        onChange={(next) => {
+                          setEditionId(next)
+                          dispatch(setPreferredEdition(next))
+                        }}
+                      />
+                    </div>
+
+                    <p className="mushaf-settings-hint">
+                      <kbd>Space</kbd> play · <kbd>[</kbd> <kbd>]</kbd> ayah · <kbd>←</kbd> <kbd>→</kbd> page
+                    </p>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -1247,35 +1306,14 @@ export function ReadQuranView() {
           <div className="mushaf-companion-head">
             <div>
               <h2 className="mushaf-companion-title">
-                Page Translation &amp; Verse Controls
+                Page Translation
               </h2>
               <p className="mushaf-companion-sub">
                 {isSpread
                   ? `Showing verses on Pages ${rightPage} and ${leftPage}`
                   : `Showing verses on Page ${currentPage}`}
+                {` · ${activeTranslationEdition.label} (${activeTranslationEdition.language})`}
               </p>
-            </div>
-
-            <div className="control-group">
-              <label className="sr-only" htmlFor="mushaf-edition-select">
-                Select translation edition
-              </label>
-              <select
-                id="mushaf-edition-select"
-                className="editorial-select mushaf-select"
-                value={editionId}
-                onChange={(e) => {
-                  const nextEd = e.target.value
-                  setEditionId(nextEd)
-                  dispatch(setPreferredEdition(nextEd))
-                }}
-              >
-                {TRANSLATION_EDITIONS.map((ed) => (
-                  <option key={ed.id} value={ed.id}>
-                    {ed.label} ({ed.language})
-                  </option>
-                ))}
-              </select>
             </div>
           </div>
 
@@ -1288,77 +1326,55 @@ export function ReadQuranView() {
             <div className={cn('mushaf-companion-cols', !isSpread && 'is-single-col')}>
               {visiblePages.map((pageNum) => {
                 const pageVerses = pageVersesMap[pageNum]?.verses ?? []
+                const surahGroups: Array<{
+                  surahNumber: number
+                  surahEnglishName: string
+                  verses: MushafPageVerse[]
+                }> = []
+                for (const verse of pageVerses) {
+                  const last = surahGroups[surahGroups.length - 1]
+                  if (last && last.surahNumber === verse.surahNumber) {
+                    last.verses.push(verse)
+                  } else {
+                    surahGroups.push({
+                      surahNumber: verse.surahNumber,
+                      surahEnglishName: verse.surahEnglishName,
+                      verses: [verse],
+                    })
+                  }
+                }
                 return (
                   <div key={`comp-col-${pageNum}`} className="mushaf-companion-page-col">
-                    <p className="mushaf-companion-col-label">
-                      Page {pageNum} · {getPrimarySurahForPage(pageNum).englishName}
-                    </p>
-                    <ol className="mushaf-ayah-list">
-                      {pageVerses.map((verse) => {
-                        const isSaved = bookmarkedAyahs.includes(verse.verseKey)
-                        const isPlaying = activeAyahKey === verse.verseKey
-                        const isHighlighted = highlightedVerseKey === verse.verseKey
-                        return (
-                          <li
-                            key={verse.verseKey}
-                            data-verse-key={verse.verseKey}
-                            className={cn(
-                              'mushaf-ayah-card',
-                              isPlaying && 'is-playing',
-                              isHighlighted && 'is-highlighted',
-                            )}
-                          >
-                            <div className="ayah-card-meta">
-                              <span className="ayah-ref-pill">
-                                {verse.surahEnglishName} · {verse.verseKey}
-                              </span>
-                              <div className="ayah-card-actions">
-                                <button
-                                  type="button"
-                                  className="mini-action-btn"
-                                  onClick={() => handlePlaySpecificAyah(verse)}
-                                >
-                                  {isPlaying ? 'Playing' : 'Play'}
-                                </button>
-                                <button
-                                  type="button"
-                                  className={cn('mini-action-btn', isSaved && 'is-saved')}
-                                  onClick={() => dispatch(toggleAyahBookmark(verse.verseKey))}
-                                  aria-pressed={isSaved}
-                                >
-                                  {isSaved ? 'Saved' : 'Bookmark'}
-                                </button>
-                              </div>
-                            </div>
-                            {verse.arabic && (
-                              <p className="arabic ayah-arabic-text" lang="ar" dir="rtl">
-                                {isPlaying && activeWordHighlight?.verseKey === verse.verseKey
-                                  ? tokenizeArabicWords(verse.arabic).map((tok, i) => (
-                                      <Fragment key={`${verse.verseKey}-tw-${i}`}>
-                                        <span
-                                          className={cn(
-                                            'mushaf-ayah-word',
-                                            isWordInHighlight(
-                                              tok.wordIdx,
-                                              activeWordHighlight,
-                                              verse.verseKey,
-                                            ) && 'is-active-word',
-                                          )}
-                                        >
-                                          {tok.text}
-                                        </span>{' '}
-                                      </Fragment>
-                                    ))
-                                  : verse.arabic}
-                              </p>
-                            )}
-                            {verse.translation && (
-                              <p className="ayah-translation-text">{verse.translation}</p>
-                            )}
-                          </li>
-                        )
-                      })}
-                    </ol>
+                    <p className="mushaf-companion-col-label">Page {pageNum}</p>
+                    {surahGroups.map((group) => (
+                      <div key={`comp-s-${pageNum}-${group.surahNumber}`} className="mushaf-companion-surah-group">
+                        <h3 className="mushaf-companion-surah-heading">{group.surahEnglishName}</h3>
+                        <ol className="mushaf-ayah-list">
+                          {group.verses.map((verse) => {
+                            const isPlaying = activeAyahKey === verse.verseKey
+                            const isHighlighted = highlightedVerseKey === verse.verseKey
+                            return (
+                              <li
+                                key={verse.verseKey}
+                                data-verse-key={verse.verseKey}
+                                className={cn(
+                                  'mushaf-ayah-card',
+                                  isPlaying && 'is-playing',
+                                  isHighlighted && 'is-highlighted',
+                                )}
+                              >
+                                {verse.translation && (
+                                  <p className="ayah-translation-text">
+                                    <span className="ayah-num-inline">{verse.ayahNumber}.</span>{' '}
+                                    {verse.translation}
+                                  </p>
+                                )}
+                              </li>
+                            )
+                          })}
+                        </ol>
+                      </div>
+                    ))}
                   </div>
                 )
               })}
