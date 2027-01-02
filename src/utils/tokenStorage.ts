@@ -73,7 +73,7 @@ export function writeStoredTokenToStorage(token: string | null): void {
           user: {
             email: '',
             full_name: '',
-            name: 'Guest Reader',
+            name: '',
             authority: [READER],
           },
           userStatus: 'idle',

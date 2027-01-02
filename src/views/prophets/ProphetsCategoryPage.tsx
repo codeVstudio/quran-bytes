@@ -68,7 +68,7 @@ export function ProphetsCategoryPage() {
           </Link>
         </div>
 
-        <header className="max-w-3xl pb-6" style={{ borderBottom: '1px solid var(--line)' }}>
+        <header className="max-w-3xl pb-6 subpage-pattern-fade">
           <span className={info.badgeClass}>
             {info.label} · {prophets.length} entries
           </span>

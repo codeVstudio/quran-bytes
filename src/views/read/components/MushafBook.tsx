@@ -33,6 +33,7 @@ export interface MushafBookProps {
   bookmarkedAyahs?: readonly string[]
   activeAyahKey?: string | null
   activeWordHighlight?: ActiveWordHighlight | null
+  selectionClearNonce?: number
   onPageChange: (page: number) => void
   onTogglePageBookmark: (page: number) => void
   onToggleAyahBookmark?: (verseKey: string) => void
@@ -55,7 +56,7 @@ interface SingleFlipState {
   toPage: number
 }
 
-const FLIP_DURATION_MS = 560
+const FLIP_DURATION_MS = 640
 const loadedMushafUrls = new Set<string>()
 
 const SVG_OVERLAY_VBH = Math.round((550 / 345) * 1260) // 2009 — exact match to 345x550 SVG viewBox
@@ -987,6 +988,7 @@ export function MushafBook({
   bookmarkedAyahs,
   activeAyahKey,
   activeWordHighlight,
+  selectionClearNonce,
   onPageChange,
   onTogglePageBookmark,
   onToggleAyahBookmark,
@@ -1022,6 +1024,12 @@ export function MushafBook({
     }
     touchHoldStartRef.current = null
   }, [])
+
+  useEffect(() => {
+    if (!selectionClearNonce) return
+    selectedRangeRef.current = null
+    setSelectedRange(null)
+  }, [selectionClearNonce])
 
   useEffect(() => {
     return () => {

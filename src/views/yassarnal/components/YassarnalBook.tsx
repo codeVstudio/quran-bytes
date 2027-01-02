@@ -31,7 +31,7 @@ interface SingleFlipState {
   toPage: number
 }
 
-const FLIP_DURATION_MS = 560
+const FLIP_DURATION_MS = 640
 
 interface PageFaceProps {
   pageNumber: number

@@ -379,6 +379,60 @@
   z-index: 1;
 }
 
+/* Soft feathered parchment fade behind page headers sitting directly over the geometric pattern */
+.subpage-shell.has-geometric-pattern .tool-header > div:first-child,
+.subpage-shell.has-geometric-pattern .legal-header,
+.subpage-shell.has-geometric-pattern .qb-prophets-hero > div:first-of-type,
+.subpage-shell.has-geometric-pattern .subpage-pattern-fade {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.subpage-shell.has-geometric-pattern .editorial-hero {
+  position: relative;
+  z-index: 1;
+}
+
+.subpage-shell.has-geometric-pattern .qb-prophets-hero {
+  overflow: visible;
+}
+
+.subpage-shell.has-geometric-pattern .tool-header > div:first-child::before,
+.subpage-shell.has-geometric-pattern .legal-header::before,
+.subpage-shell.has-geometric-pattern .qb-prophets-hero > div:first-of-type::before,
+.subpage-shell.has-geometric-pattern .subpage-pattern-fade::before {
+  content: '';
+  position: absolute;
+  inset: -26px -64px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 50% at 46% 50%,
+    rgba(250, 246, 238, 0.94) 0%,
+    rgba(250, 246, 238, 0.72) 52%,
+    rgba(250, 246, 238, 0) 100%
+  );
+}
+
+.subpage-shell.has-geometric-pattern .editorial-hero::before {
+  content: '';
+  position: absolute;
+  top: -28px;
+  bottom: -16px;
+  left: -64px;
+  width: min(760px, calc(100% + 128px));
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 50% at 44% 50%,
+    rgba(250, 246, 238, 0.94) 0%,
+    rgba(250, 246, 238, 0.72) 52%,
+    rgba(250, 246, 238, 0) 100%
+  );
+}
+
 .subpage-container {
   width: 100%;
   max-width: var(--content-max);
@@ -805,7 +859,6 @@
   justify-content: space-between;
   gap: 20px;
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
 }
 
@@ -2499,7 +2552,6 @@
 
 .legal-header {
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
   margin-bottom: 28px;
 }
 
@@ -2710,7 +2762,6 @@
 .editorial-hero {
   position: relative;
   padding-bottom: clamp(28px, 4vw, 40px);
-  border-bottom: 1px solid var(--line);
 }
 
 .editorial-hero-has-mark {
@@ -3261,7 +3312,6 @@
   position: relative;
   overflow: hidden;
   padding: clamp(28px, 4vw, 48px) 0 clamp(28px, 3.6vw, 40px);
-  border-bottom: 1px solid var(--line);
 }
 
 .qb-prophets-hero-mark {

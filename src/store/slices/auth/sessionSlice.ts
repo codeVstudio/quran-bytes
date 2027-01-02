@@ -83,7 +83,7 @@ function buildUser(input?: Partial<AuthUserPayload> | null, prev?: SessionUser):
   return {
     email,
     full_name: fullName,
-    name: fullName || (email ? email.split('@')[0] : 'Guest Reader'),
+    name: fullName || (email ? email.split('@')[0] : ''),
     authority,
     auth_provider:
       input?.auth_provider !== undefined ? input.auth_provider : prev?.auth_provider ?? null,
@@ -124,7 +124,7 @@ function getInitialState(): SessionState {
     user: {
       email: persisted?.user?.email || '',
       full_name: persisted?.user?.full_name || persisted?.user?.name || '',
-      name: persisted?.user?.full_name || persisted?.user?.name || 'Guest Reader',
+      name: persisted?.user?.full_name || persisted?.user?.name || '',
       authority: persisted?.user?.authority || [READER],
       is_2fa_enabled: false,
     },
@@ -221,7 +221,7 @@ const sessionSlice = createSlice({
       state.user = {
         email: '',
         full_name: '',
-        name: 'Guest Reader',
+        name: '',
         authority: [READER],
         auth_provider: null,
         created_at: null,

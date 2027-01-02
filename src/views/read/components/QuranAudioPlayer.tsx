@@ -28,6 +28,7 @@ import AudioRangePanel, {
   type AudioRangeConfig,
 } from './AudioRangePanel'
 import ReciterPicker from './ReciterPicker'
+import ThemedSelect from './ThemedSelect'
 
 export type PlaybackMode = 'surah' | 'ayah'
 export type AyahRepeatMode = 1 | 3 | 'inf'
@@ -77,6 +78,10 @@ export interface QuranAudioPlayerProps {
 }
 
 const SPEED_OPTIONS = [0.75, 1, 1.25, 1.5] as const
+const SPEED_SELECT_OPTIONS = SPEED_OPTIONS.map((val) => ({
+  value: String(val),
+  label: `${val}x`,
+}))
 const REPEAT_OPTIONS: Array<{ value: AyahRepeatMode; label: string }> = [
   { value: 1, label: '1x' },
   { value: 3, label: '3x' },
@@ -161,6 +166,8 @@ export function QuranAudioPlayer({
   const selectedReciterUid = selectedReciter?.uid ?? null
   const [pickerOpen, setPickerOpen] = useState(false)
   const [rangeOpen, setRangeOpen] = useState(false)
+  const [speedOpen, setSpeedOpen] = useState(false)
+  const speedRef = useRef<HTMLDivElement>(null)
   const [range, setRange] = useState<AudioRangeConfig>({ kind: 'none' })
   const rangeRef = useRef<AudioRangeConfig>(range)
   rangeRef.current = range
@@ -1593,8 +1600,28 @@ export function QuranAudioPlayer({
   }, [isOpen, mode])
 
   useEffect(() => {
-    if (!isOpen) setHoverTip(null)
-  }, [isOpen])
+    if (!speedOpen) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (speedRef.current && !speedRef.current.contains(e.target as Node)) {
+        setSpeedOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [speedOpen])
+
+  useEffect(() => {
+    if (isOpen) return
+    pendingAutoPlayRef.current = false
+    audioRef.current?.pause()
+    setIsPlaying(false)
+    setPlayingBismillah(false)
+    setPickerOpen(false)
+    setRangeOpen(false)
+    setSpeedOpen(false)
+    setHoverTip(null)
+    onActiveWordChange?.(null)
+  }, [isOpen, onActiveWordChange])
 
   const handleDockPointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
     const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-mushaf-tip]')
@@ -1832,6 +1859,7 @@ export function QuranAudioPlayer({
             className={cn('qap-reciter-btn', pickerOpen && 'is-open')}
             onClick={() => {
               setRangeOpen(false)
+              setSpeedOpen(false)
               setPickerOpen((prev) => !prev)
             }}
             aria-expanded={pickerOpen}
@@ -1954,25 +1982,35 @@ export function QuranAudioPlayer({
         </div>
 
         <div className="qap-options">
-          <select
-            className="qap-mini-select"
-            value={speed}
-            onChange={(e) => setSpeed(Number(e.target.value))}
-            aria-label="Playback speed"
-            data-mushaf-tip="Playback speed"
+          <div
+            ref={speedRef}
+            className="qap-speed-wrap"
+            data-mushaf-tip={speedOpen ? undefined : 'Playback speed'}
           >
-            {SPEED_OPTIONS.map((val) => (
-              <option key={val} value={val}>
-                {val}x
-              </option>
-            ))}
-          </select>
+            <ThemedSelect
+              id="qap-speed-select"
+              value={String(speed)}
+              options={SPEED_SELECT_OPTIONS}
+              isOpen={speedOpen}
+              onOpenChange={(open) => {
+                if (open) {
+                  setPickerOpen(false)
+                  setRangeOpen(false)
+                }
+                setSpeedOpen(open)
+              }}
+              onChange={(next) => setSpeed(Number(next))}
+              ariaLabel="Playback speed"
+              direction="up"
+            />
+          </div>
 
           <button
             type="button"
             className={cn('qap-chip-btn', (range.kind !== 'none' || rangeOpen) && 'is-active')}
             onClick={() => {
               setPickerOpen(false)
+              setSpeedOpen(false)
               setRangeOpen((prev) => !prev)
             }}
             aria-expanded={rangeOpen}

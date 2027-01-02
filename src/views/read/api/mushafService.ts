@@ -1,11 +1,24 @@
 import { FALLBACK_SURAHS } from '@/data/quranFallback'
 import {
-  clampMushafPage,
   getPrimarySurahForPage,
   getSurahByNumber,
   MUSHAF_SURAHS,
   TOTAL_MUSHAF_PAGES,
+  clampMushafPage,
 } from '../mushafCatalog'
+import { fuzzyMatchScore, normalizeSearchText } from '../utils/fuzzySearch'
+
+const WELL_KNOWN_VERSE_ALIASES: ReadonlyArray<{
+  phrases: readonly string[]
+  surahNumber: number
+  ayahNumber: number
+  label: string
+}> = [
+  { phrases: ['ayatul kursi', 'ayat al kursi', 'ayah kursi', 'kursi', 'throne verse'], surahNumber: 2, ayahNumber: 255, label: 'Ayat al-Kursi' },
+  { phrases: ['amanar rasul', 'last two verses baqarah', 'last ayat baqarah'], surahNumber: 2, ayahNumber: 285, label: 'Amanar-Rasul' },
+  { phrases: ['light verse', 'ayat an nur', 'ayatul nur'], surahNumber: 24, ayahNumber: 35, label: 'Verse of Light' },
+  { phrases: ['bismillah', 'basmala'], surahNumber: 1, ayahNumber: 1, label: 'Bismillah' },
+]
 
 export interface MushafPageVerse {
   verseKey: string
@@ -318,17 +331,60 @@ export async function searchMushaf(
     }
   }
 
-  // 3. Matching Surah names locally
-  const lower = q.toLowerCase()
-  const surahHits = MUSHAF_SURAHS.filter(
-    (s) =>
-      s.englishName.toLowerCase().includes(lower) ||
-      s.englishNameTranslation.toLowerCase().includes(lower) ||
-      s.arabicName.includes(q) ||
-      String(s.number) === lower,
-  ).slice(0, 4)
+  // 3. Fuzzy alias match for famous verses (e.g. "ayatul kursi", "kusi", "throne verse")
+  const normQ = normalizeSearchText(q)
+  if (normQ.length >= 3) {
+    const aliasMatches = WELL_KNOWN_VERSE_ALIASES
+      .map((entry) => ({ entry, score: fuzzyMatchScore(q, entry.phrases) }))
+      .filter((m) => m.score >= 52)
+      .sort((a, b) => b.score - a.score)
 
-  for (const s of surahHits) {
+    for (const { entry } of aliasMatches.slice(0, 2)) {
+      const meta = getSurahByNumber(entry.surahNumber)
+      let pageNum = meta.startPage
+      let snippet = `${entry.label} · ${meta.englishName} ${entry.surahNumber}:${entry.ayahNumber}`
+      try {
+        const transId = TRANSLATION_ID_MAP[editionId] ?? 20
+        const data = await fetchJsonWithTimeout<{ verse?: QuranComVerseRaw }>(
+          `${QURAN_COM_BASE}/verses/by_key/${entry.surahNumber}:${entry.ayahNumber}?translations=${transId}&fields=page_number,verse_key`,
+          6000,
+        )
+        if (data.verse?.page_number) pageNum = data.verse.page_number
+        const tr = stripHtmlNotes(data.verse?.translations?.[0]?.text ?? '')
+        if (tr) snippet = `${entry.label} — ${tr}`
+      } catch {
+        // Keep friendly label snippet offline
+      }
+      results.push({
+        id: `alias-${entry.surahNumber}-${entry.ayahNumber}`,
+        surahNumber: entry.surahNumber,
+        surahName: meta.englishName,
+        ayahNumber: entry.ayahNumber,
+        pageNumber: pageNum,
+        snippet,
+        kind: 'verse',
+      })
+    }
+  }
+
+  // 4. Fuzzy & approximate Surah name matching (transliterations, typos, meanings, Arabic)
+  const lower = q.toLowerCase()
+  const rankedSurahs = MUSHAF_SURAHS.map((s) => {
+    if (String(s.number) === lower) return { s, score: 100 }
+    if (s.arabicName.includes(q)) return { s, score: 96 }
+    const score = fuzzyMatchScore(q, [
+      s.englishName,
+      s.englishNameTranslation,
+      s.arabicName,
+      `surah ${s.number}`,
+    ])
+    return { s, score }
+  })
+    .filter((entry) => entry.score >= 46)
+    .sort((a, b) => b.score - a.score || a.s.number - b.s.number)
+    .slice(0, 5)
+
+  for (const { s } of rankedSurahs) {
     results.push({
       id: `surah-${s.number}`,
       surahNumber: s.number,
@@ -339,9 +395,9 @@ export async function searchMushaf(
     })
   }
 
-  // 4. Full-text verse search on Quran.com
+  // 5. Full-text verse search on Quran.com (with fallback retry using corrected meaning/word if 0 hits)
   if (q.length >= 2) {
-    try {
+    const fetchVerseHits = async (term: string) => {
       const searchRes = await fetchJsonWithTimeout<{
         search?: {
           results?: Array<{
@@ -350,38 +406,63 @@ export async function searchMushaf(
             translations?: Array<{ text?: string; resource_id?: number }>
           }>
         }
-      }>(`${QURAN_COM_BASE}/search?q=${encodeURIComponent(q)}&size=8&page=1`, 9000)
+      }>(`${QURAN_COM_BASE}/search?q=${encodeURIComponent(term)}&size=8&page=1`, 9000)
+      return searchRes.search?.results ?? []
+    }
 
-      const hits = searchRes.search?.results ?? []
+    try {
+      let hits = await fetchVerseHits(q)
+      if (hits.length === 0) {
+        const fallbackCandidates: string[] = []
+        const collapsed = q.toLowerCase().replace(/(.)\1+/g, '$1')
+        if (collapsed !== q.toLowerCase() && collapsed.length >= 3) {
+          fallbackCandidates.push(collapsed)
+        }
+        if (rankedSurahs[0] && rankedSurahs[0].score >= 52) {
+          fallbackCandidates.push(rankedSurahs[0].s.englishNameTranslation)
+        }
+        for (const candidate of fallbackCandidates) {
+          const retryHits = await fetchVerseHits(candidate)
+          if (retryHits.length > 0) {
+            hits = retryHits
+            break
+          }
+        }
+      }
+
       const preferredId = TRANSLATION_ID_MAP[editionId] ?? 20
+      const seenKeys = new Set(results.map((r) => (r.ayahNumber ? `${r.surahNumber}:${r.ayahNumber}` : '')))
       const resolved = await Promise.all(
-        hits.slice(0, 6).map(async (item) => {
-          const [chapStr, ayahStr] = item.verse_key.split(':')
-          const sNum = Number(chapStr) || 1
-          const aNum = Number(ayahStr) || 1
-          const meta = getSurahByNumber(sNum)
-          let pageNum = meta.startPage
-          try {
-            const vRes = await fetchJsonWithTimeout<{ verse?: { page_number?: number } }>(
-              `${QURAN_COM_BASE}/verses/by_key/${item.verse_key}?fields=page_number`,
-              5000,
-            )
-            if (vRes.verse?.page_number) pageNum = vRes.verse.page_number
-          } catch {
-            // Keep surah startPage if individual lookup fails
-          }
-          const transHit =
-            item.translations?.find((t) => t.resource_id === preferredId) ?? item.translations?.[0]
-          return {
-            id: `hit-${item.verse_key}`,
-            surahNumber: sNum,
-            surahName: meta.englishName,
-            ayahNumber: aNum,
-            pageNumber: pageNum,
-            snippet: stripHtmlNotes(transHit?.text ?? item.text ?? item.verse_key),
-            kind: 'verse' as const,
-          }
-        }),
+        hits
+          .filter((item) => !seenKeys.has(item.verse_key))
+          .slice(0, 6)
+          .map(async (item) => {
+            const [chapStr, ayahStr] = item.verse_key.split(':')
+            const sNum = Number(chapStr) || 1
+            const aNum = Number(ayahStr) || 1
+            const meta = getSurahByNumber(sNum)
+            let pageNum = meta.startPage
+            try {
+              const vRes = await fetchJsonWithTimeout<{ verse?: { page_number?: number } }>(
+                `${QURAN_COM_BASE}/verses/by_key/${item.verse_key}?fields=page_number`,
+                5000,
+              )
+              if (vRes.verse?.page_number) pageNum = vRes.verse.page_number
+            } catch {
+              // Keep surah startPage if individual lookup fails
+            }
+            const transHit =
+              item.translations?.find((t) => t.resource_id === preferredId) ?? item.translations?.[0]
+            return {
+              id: `hit-${item.verse_key}`,
+              surahNumber: sNum,
+              surahName: meta.englishName,
+              ayahNumber: aNum,
+              pageNumber: pageNum,
+              snippet: stripHtmlNotes(transHit?.text ?? item.text ?? item.verse_key),
+              kind: 'verse' as const,
+            }
+          }),
       )
       results.push(...resolved)
     } catch {

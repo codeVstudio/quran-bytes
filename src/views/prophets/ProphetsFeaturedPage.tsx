@@ -31,7 +31,7 @@ export function ProphetsFeaturedPage() {
           </Link>
         </div>
 
-        <header className="max-w-3xl pb-6" style={{ borderBottom: '1px solid var(--line)' }}>
+        <header className="max-w-3xl pb-6 subpage-pattern-fade">
           <p className="label subpage-kicker inline-flex items-center gap-1.5">
             <StarIcon className="w-3.5 h-3.5" style={{ color: 'var(--gold)' }} />
             Most Read Stories
