@@ -191,6 +191,7 @@ export function DuaHadithView() {
         <div className="ayah-card-meta">
           <span className="ayah-ref-pill">
             {index + 1}. {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
+            {item.recommendedCount ? ` · ×${item.recommendedCount}` : ''}
           </span>
           <div className="ayah-card-actions">
             {hasAudio && (

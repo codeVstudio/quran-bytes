@@ -125,6 +125,7 @@ export interface DuaHadithEntry {
   ayahNumber?: string
   juzNumber?: number
   sourceUrl?: string
+  recommendedCount?: number
 }
 
 export interface AssistantCitationLink {

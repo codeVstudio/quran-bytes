@@ -2,10 +2,10 @@
  * Verified playable Arabic audio URLs from Hisnul Muslim (https://www.hisnmuslim.com/api/ar/husn_ar.json).
  *
  * Zikr Verification Gate:
- * - Playable Zikr entries: ONLY 2 directly listened & verified exact matches (#91, #96).
- * - Preserved Dua entries: 34 (unchanged).
- * - Pending Zikr entries: 80 text-matched mappings stored separately in PENDING_ZIKR_AUDIO_MAP
- *   and NOT playable until each MP3 recording is directly listened to and verified.
+ * - Playable Zikr entries in HISN_AUDIO_MAP: ONLY directly listened & verified exact matches (#91, #96).
+ * - Preserved Dua entries in HISN_AUDIO_MAP: 91.
+ * - Pending Zikr entries: 131 mappings stored separately in PENDING_ZIKR_AUDIO_MAP
+ *   until each MP3 recording is directly listened to and verified.
  */
 export const HISN_AUDIO_MAP: Record<string, string> = {
   'dua-contentment': 'https://www.hisnmuslim.com/audio/ar/87.mp3', // Hisn #87
@@ -44,12 +44,67 @@ export const HISN_AUDIO_MAP: Record<string, string> = {
   'sunnah-dua-7': 'https://www.hisnmuslim.com/audio/ar/57.mp3', // Hisn #57
   'zikr-istighfar-100': 'https://www.hisnmuslim.com/audio/ar/96.mp3', // Hisn #96
   'zikr-subhanallahi-wa-bihamdihi-100': 'https://www.hisnmuslim.com/audio/ar/91.mp3', // Hisn #91
+  'expanded-dua-hisn-3': 'https://www.hisnmuslim.com/audio/ar/3.mp3', // Hisn #3
+  'expanded-dua-hisn-18': 'https://www.hisnmuslim.com/audio/ar/18.mp3', // Hisn #18
+  'expanded-dua-hisn-20': 'https://www.hisnmuslim.com/audio/ar/20.mp3', // Hisn #20
+  'expanded-dua-hisn-21': 'https://www.hisnmuslim.com/audio/ar/21.mp3', // Hisn #21
+  'expanded-dua-hisn-7': 'https://www.hisnmuslim.com/audio/ar/7.mp3', // Hisn #7
+  'expanded-dua-hisn-52': 'https://www.hisnmuslim.com/audio/ar/52.mp3', // Hisn #52
+  'expanded-dua-hisn-54': 'https://www.hisnmuslim.com/audio/ar/54.mp3', // Hisn #54
+  'expanded-dua-hisn-55': 'https://www.hisnmuslim.com/audio/ar/55.mp3', // Hisn #55
+  'expanded-dua-hisn-56': 'https://www.hisnmuslim.com/audio/ar/56.mp3', // Hisn #56
+  'expanded-dua-hisn-58': 'https://www.hisnmuslim.com/audio/ar/58.mp3', // Hisn #58
+  'expanded-dua-hisn-63': 'https://www.hisnmuslim.com/audio/ar/63.mp3', // Hisn #63
+  'expanded-dua-hisn-64': 'https://www.hisnmuslim.com/audio/ar/64.mp3', // Hisn #64
+  'expanded-dua-hisn-65': 'https://www.hisnmuslim.com/audio/ar/65.mp3', // Hisn #65
+  'expanded-dua-hisn-118': 'https://www.hisnmuslim.com/audio/ar/118.mp3', // Hisn #118
+  'expanded-dua-hisn-123': 'https://www.hisnmuslim.com/audio/ar/123.mp3', // Hisn #123
+  'expanded-dua-hisn-127': 'https://www.hisnmuslim.com/audio/ar/127.mp3', // Hisn #127
+  'expanded-dua-hisn-129': 'https://www.hisnmuslim.com/audio/ar/129.mp3', // Hisn #129
+  'expanded-dua-hisn-131': 'https://www.hisnmuslim.com/audio/ar/131.mp3', // Hisn #131
+  'expanded-dua-hisn-107': 'https://www.hisnmuslim.com/audio/ar/107.mp3', // Hisn #107
+  'expanded-dua-hisn-4': 'https://www.hisnmuslim.com/audio/ar/4.mp3', // Hisn #4
+  'expanded-dua-hisn-19': 'https://www.hisnmuslim.com/audio/ar/19.mp3', // Hisn #19
+  'expanded-dua-hisn-29': 'https://www.hisnmuslim.com/audio/ar/29.mp3', // Hisn #29
+  'expanded-dua-hisn-32': 'https://www.hisnmuslim.com/audio/ar/32.mp3', // Hisn #32
+  'expanded-dua-hisn-74': 'https://www.hisnmuslim.com/audio/ar/74.mp3', // Hisn #74
+  'expanded-dua-hisn-130': 'https://www.hisnmuslim.com/audio/ar/130.mp3', // Hisn #130
+  'expanded-dua-hisn-132': 'https://www.hisnmuslim.com/audio/ar/132.mp3', // Hisn #132
+  'expanded-dua-hisn-134': 'https://www.hisnmuslim.com/audio/ar/134.mp3', // Hisn #134
+  'expanded-dua-hisn-135': 'https://www.hisnmuslim.com/audio/ar/135.mp3', // Hisn #135
+  'expanded-dua-hisn-139': 'https://www.hisnmuslim.com/audio/ar/139.mp3', // Hisn #139
+  'expanded-dua-hisn-145': 'https://www.hisnmuslim.com/audio/ar/145.mp3', // Hisn #145
+  'expanded-dua-hisn-150': 'https://www.hisnmuslim.com/audio/ar/150.mp3', // Hisn #150
+  'expanded-dua-hisn-151': 'https://www.hisnmuslim.com/audio/ar/151.mp3', // Hisn #151
+  'expanded-dua-hisn-152': 'https://www.hisnmuslim.com/audio/ar/152.mp3', // Hisn #152
+  'expanded-dua-hisn-153': 'https://www.hisnmuslim.com/audio/ar/153.mp3', // Hisn #153
+  'expanded-dua-hisn-155': 'https://www.hisnmuslim.com/audio/ar/155.mp3', // Hisn #155
+  'expanded-dua-hisn-158': 'https://www.hisnmuslim.com/audio/ar/158.mp3', // Hisn #158
+  'expanded-dua-hisn-159': 'https://www.hisnmuslim.com/audio/ar/159.mp3', // Hisn #159
+  'expanded-dua-hisn-160': 'https://www.hisnmuslim.com/audio/ar/160.mp3', // Hisn #160
+  'expanded-dua-hisn-161': 'https://www.hisnmuslim.com/audio/ar/161.mp3', // Hisn #161
+  'expanded-dua-hisn-162': 'https://www.hisnmuslim.com/audio/ar/162.mp3', // Hisn #162
+  'expanded-dua-hisn-163': 'https://www.hisnmuslim.com/audio/ar/163.mp3', // Hisn #163
+  'expanded-dua-hisn-164': 'https://www.hisnmuslim.com/audio/ar/164.mp3', // Hisn #164
+  'expanded-dua-hisn-166': 'https://www.hisnmuslim.com/audio/ar/166.mp3', // Hisn #166
+  'expanded-dua-hisn-170': 'https://www.hisnmuslim.com/audio/ar/170.mp3', // Hisn #170
+  'expanded-dua-hisn-171': 'https://www.hisnmuslim.com/audio/ar/171.mp3', // Hisn #171
+  'expanded-dua-hisn-175': 'https://www.hisnmuslim.com/audio/ar/175.mp3', // Hisn #175
+  'expanded-dua-hisn-177': 'https://www.hisnmuslim.com/audio/ar/177.mp3', // Hisn #177
+  'expanded-dua-hisn-178': 'https://www.hisnmuslim.com/audio/ar/178.mp3', // Hisn #178
+  'expanded-dua-hisn-179': 'https://www.hisnmuslim.com/audio/ar/179.mp3', // Hisn #179
+  'expanded-dua-hisn-184': 'https://www.hisnmuslim.com/audio/ar/184.mp3', // Hisn #184
+  'expanded-dua-hisn-187': 'https://www.hisnmuslim.com/audio/ar/187.mp3', // Hisn #187
+  'expanded-dua-hisn-188': 'https://www.hisnmuslim.com/audio/ar/188.mp3', // Hisn #188
+  'expanded-dua-hisn-189': 'https://www.hisnmuslim.com/audio/ar/189.mp3', // Hisn #189
+  'expanded-dua-hisn-191': 'https://www.hisnmuslim.com/audio/ar/191.mp3', // Hisn #191
+  'expanded-dua-hisn-195': 'https://www.hisnmuslim.com/audio/ar/195.mp3', // Hisn #195
+  'expanded-dua-hisn-197': 'https://www.hisnmuslim.com/audio/ar/197.mp3', // Hisn #197
+  'expanded-dua-hisn-200': 'https://www.hisnmuslim.com/audio/ar/200.mp3', // Hisn #200
 }
 
 /**
- * Pending verification (80 text-matched Zikr mappings from Hisnul Muslim).
- * Preserved for future direct audio inspection — intentionally NOT read by quranAudioHelper.ts
- * so their Listen buttons remain hidden in the UI until individually verified.
+ * Text-matched / API-paired Hisnul Muslim Zikr recordings pending individual direct audio listening.
  */
 export const PENDING_ZIKR_AUDIO_MAP: Record<string, string> = {
   'zikr-adhkar-1': 'https://www.hisnmuslim.com/audio/ar/5.mp3', // Hisn #5
@@ -132,4 +187,55 @@ export const PENDING_ZIKR_AUDIO_MAP: Record<string, string> = {
   'zikr-sunnah-9': 'https://www.hisnmuslim.com/audio/ar/50.mp3', // Hisn #50
   'zikr-tahlil-100': 'https://www.hisnmuslim.com/audio/ar/93.mp3', // Hisn #93
   'zikr-tahlil-10x': 'https://www.hisnmuslim.com/audio/ar/93.mp3', // Hisn #93
+  'zikr-hisn-82': 'https://www.hisnmuslim.com/audio/ar/82.mp3', // Hisn #82
+  'zikr-hisn-88': 'https://www.hisnmuslim.com/audio/ar/88.mp3', // Hisn #88
+  'zikr-hisn-89': 'https://www.hisnmuslim.com/audio/ar/89.mp3', // Hisn #89
+  'zikr-hisn-95': 'https://www.hisnmuslim.com/audio/ar/95.mp3', // Hisn #95
+  'zikr-hisn-97': 'https://www.hisnmuslim.com/audio/ar/97.mp3', // Hisn #97
+  'zikr-hisn-98': 'https://www.hisnmuslim.com/audio/ar/98.mp3', // Hisn #98
+  'zikr-hisn-106': 'https://www.hisnmuslim.com/audio/ar/106.mp3', // Hisn #106
+  'zikr-hisn-109': 'https://www.hisnmuslim.com/audio/ar/109.mp3', // Hisn #109
+  'zikr-hisn-14': 'https://www.hisnmuslim.com/audio/ar/14.mp3', // Hisn #14
+  'zikr-hisn-31': 'https://www.hisnmuslim.com/audio/ar/31.mp3', // Hisn #31
+  'zikr-hisn-37': 'https://www.hisnmuslim.com/audio/ar/37.mp3', // Hisn #37
+  'zikr-hisn-38': 'https://www.hisnmuslim.com/audio/ar/38.mp3', // Hisn #38
+  'zikr-hisn-40': 'https://www.hisnmuslim.com/audio/ar/40.mp3', // Hisn #40
+  'zikr-hisn-44': 'https://www.hisnmuslim.com/audio/ar/44.mp3', // Hisn #44
+  'zikr-hisn-51': 'https://www.hisnmuslim.com/audio/ar/51.mp3', // Hisn #51
+  'zikr-hisn-69': 'https://www.hisnmuslim.com/audio/ar/69.mp3', // Hisn #69
+  'zikr-hisn-119': 'https://www.hisnmuslim.com/audio/ar/119.mp3', // Hisn #119
+  'zikr-hisn-201': 'https://www.hisnmuslim.com/audio/ar/201.mp3', // Hisn #201
+  'zikr-hisn-202': 'https://www.hisnmuslim.com/audio/ar/202.mp3', // Hisn #202
+  'zikr-hisn-203': 'https://www.hisnmuslim.com/audio/ar/203.mp3', // Hisn #203
+  'zikr-hisn-204': 'https://www.hisnmuslim.com/audio/ar/204.mp3', // Hisn #204
+  'zikr-hisn-205': 'https://www.hisnmuslim.com/audio/ar/205.mp3', // Hisn #205
+  'zikr-hisn-206': 'https://www.hisnmuslim.com/audio/ar/206.mp3', // Hisn #206
+  'zikr-hisn-207': 'https://www.hisnmuslim.com/audio/ar/207.mp3', // Hisn #207
+  'zikr-hisn-208': 'https://www.hisnmuslim.com/audio/ar/208.mp3', // Hisn #208
+  'zikr-hisn-211': 'https://www.hisnmuslim.com/audio/ar/211.mp3', // Hisn #211
+  'zikr-hisn-215': 'https://www.hisnmuslim.com/audio/ar/215.mp3', // Hisn #215
+  'zikr-hisn-217': 'https://www.hisnmuslim.com/audio/ar/217.mp3', // Hisn #217
+  'zikr-hisn-218': 'https://www.hisnmuslim.com/audio/ar/218.mp3', // Hisn #218
+  'zikr-hisn-230': 'https://www.hisnmuslim.com/audio/ar/230.mp3', // Hisn #230
+  'zikr-hisn-232': 'https://www.hisnmuslim.com/audio/ar/232.mp3', // Hisn #232
+  'zikr-hisn-233': 'https://www.hisnmuslim.com/audio/ar/233.mp3', // Hisn #233
+  'zikr-hisn-234': 'https://www.hisnmuslim.com/audio/ar/234.mp3', // Hisn #234
+  'zikr-hisn-236': 'https://www.hisnmuslim.com/audio/ar/236.mp3', // Hisn #236
+  'zikr-hisn-237': 'https://www.hisnmuslim.com/audio/ar/237.mp3', // Hisn #237
+  'zikr-hisn-243': 'https://www.hisnmuslim.com/audio/ar/243.mp3', // Hisn #243
+  'zikr-hisn-246': 'https://www.hisnmuslim.com/audio/ar/246.mp3', // Hisn #246
+  'zikr-hisn-247': 'https://www.hisnmuslim.com/audio/ar/247.mp3', // Hisn #247
+  'zikr-hisn-250': 'https://www.hisnmuslim.com/audio/ar/250.mp3', // Hisn #250
+  'zikr-hisn-254': 'https://www.hisnmuslim.com/audio/ar/254.mp3', // Hisn #254
+  'zikr-hisn-255': 'https://www.hisnmuslim.com/audio/ar/255.mp3', // Hisn #255
+  'zikr-hisn-256': 'https://www.hisnmuslim.com/audio/ar/256.mp3', // Hisn #256
+  'zikr-hisn-257': 'https://www.hisnmuslim.com/audio/ar/257.mp3', // Hisn #257
+  'zikr-hisn-258': 'https://www.hisnmuslim.com/audio/ar/258.mp3', // Hisn #258
+  'zikr-hisn-259': 'https://www.hisnmuslim.com/audio/ar/259.mp3', // Hisn #259
+  'zikr-hisn-260': 'https://www.hisnmuslim.com/audio/ar/260.mp3', // Hisn #260
+  'zikr-hisn-261': 'https://www.hisnmuslim.com/audio/ar/261.mp3', // Hisn #261
+  'zikr-hisn-262': 'https://www.hisnmuslim.com/audio/ar/262.mp3', // Hisn #262
+  'zikr-hisn-263': 'https://www.hisnmuslim.com/audio/ar/263.mp3', // Hisn #263
+  'zikr-hisn-264': 'https://www.hisnmuslim.com/audio/ar/264.mp3', // Hisn #264
+  'zikr-hisn-265': 'https://www.hisnmuslim.com/audio/ar/265.mp3', // Hisn #265
 }
