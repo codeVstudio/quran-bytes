@@ -79,9 +79,9 @@ export function ProphetDetailPage() {
                     onClick={() => setViewMode('article')}
                     className="qb-wiki-mode-btn"
                   >
-                    Full Article
+                    Full Story
                   </button>
-                  <span className="qb-wiki-mode-btn is-active">Tabbed Summary</span>
+                  <span className="qb-wiki-mode-btn is-active">Quick Overview</span>
                 </div>
               </div>
             )}
