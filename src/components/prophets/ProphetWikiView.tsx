@@ -1,10 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatProphetHeading, formatProphetShortName, getAdjacentProphets } from '@/lib/prophets'
+import {
+  CATEGORY_INFO,
+  ERA_INFO,
+  formatProphetHeading,
+  formatProphetShortName,
+  getAdjacentProphets,
+} from '@/lib/prophets'
 import type { Prophet } from '@/types/prophet'
 import type { ProphetWikiArticle } from '@/types/prophetWiki'
 import { DisclaimerBox } from './DisclaimerBox'
-import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon } from './ProphetIcons'
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  BookOpenIcon,
+  ClockIcon,
+  LightbulbIcon,
+  UsersIcon,
+} from './ProphetIcons'
 
 export interface ProphetWikiViewProps {
   prophet: Prophet
@@ -13,44 +26,57 @@ export interface ProphetWikiViewProps {
 }
 
 export function ProphetWikiView({ prophet, article, onSwitchToTabs }: ProphetWikiViewProps) {
-  const [tocOpen, setTocOpen] = useState(true)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [sourcesOpen, setSourcesOpen] = useState(false)
+
   const heading = formatProphetHeading(prophet)
+  const categoryInfo = CATEGORY_INFO[prophet.category]
+  const eraInfo = ERA_INFO[prophet.era]
   const { previous, next } = getAdjacentProphets(prophet.slug)
 
-  const tocItems: { id: string; label: string }[] = [
-    ...article.sections.map((s) => ({ id: s.id, label: s.title })),
-    { id: 'timeline', label: 'Chronological Timeline' },
-    { id: 'quran-verses', label: 'Quranic Verses' },
-    { id: 'lessons', label: 'Key Lessons' },
-    { id: 'see-also', label: 'See Also' },
-    { id: 'references', label: 'References & Sources' },
-  ]
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollTop = window.scrollY
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      if (docHeight <= 0) {
+        setScrollProgress(0)
+        return
+      }
+      setScrollProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)))
+    }
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    updateProgress()
+    return () => window.removeEventListener('scroll', updateProgress)
+  }, [prophet.slug])
 
   const jumpTo = (id: string) => {
     const el = document.getElementById(id)
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const infoboxRows: { label: string; value: string }[] = [
-    { label: 'Classification', value: article.infobox.classification },
-    { label: 'Epithet / Title', value: article.infobox.epithet },
-    { label: 'Origin', value: article.infobox.origin },
-    { label: 'Era', value: article.infobox.era },
-    { label: 'Region', value: article.infobox.region },
-    { label: 'People Sent To', value: article.infobox.people },
-    { label: 'Lineage', value: article.infobox.lineage },
-    { label: 'Notable Family', value: article.infobox.relatives },
-    ...(article.infobox.scripture ? [{ label: 'Scripture', value: article.infobox.scripture }] : []),
-    { label: 'Major Signs', value: article.infobox.miracles },
-    { label: 'Qur’an Mentions', value: article.infobox.quranMentions },
-    { label: 'Passing / Status', value: article.infobox.passing },
+  const chapterPills = [
+    ...article.sections.map((s) => ({ id: s.id, label: s.title })),
+    { id: 'story-journey', label: 'Key Moments' },
+    { id: 'story-verses', label: 'Qur’an Verses' },
+    { id: 'story-lessons', label: 'Lessons' },
+    { id: 'story-sources', label: 'Sources' },
   ]
 
   return (
-    <article className="space-y-6">
-      {/* Subpage Topbar */}
-      <nav aria-label="Breadcrumb" className="subpage-topbar mb-0">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium" style={{ color: 'var(--muted)' }}>
+    <article className="qb-story-wrap">
+      {/* Subtle Top Reading Progress Line */}
+      <div
+        className="qb-reading-progress"
+        style={{ width: `${scrollProgress}%` }}
+        aria-hidden="true"
+      />
+
+      {/* Breadcrumb & Mode Switch */}
+      <div className="subpage-topbar mb-0">
+        <div
+          className="flex flex-wrap items-center gap-2 text-xs font-medium"
+          style={{ color: 'var(--muted)' }}
+        >
           <Link to="/" className="hover:underline" style={{ color: 'var(--green)' }}>
             Home
           </Link>
@@ -59,318 +85,327 @@ export function ProphetWikiView({ prophet, article, onSwitchToTabs }: ProphetWik
             Prophets
           </Link>
           <span aria-hidden="true">›</span>
-          <Link to="/prophets/category/quran" className="hover:underline" style={{ color: 'var(--green)' }}>
-            25 Quran-Named
-          </Link>
-          <span aria-hidden="true">›</span>
           <span className="font-semibold" style={{ color: 'var(--ink)' }}>
             {prophet.name}
           </span>
         </div>
 
-        <Link to="/prophets" className="back-link">
-          <span aria-hidden="true">←</span> Back to Prophets
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {onSwitchToTabs && (
+            <div className="qb-wiki-mode-toggle">
+              <span className="qb-wiki-mode-btn is-active">Full Story</span>
+              <button
+                type="button"
+                onClick={onSwitchToTabs}
+                className="qb-wiki-mode-btn"
+              >
+                Quick Overview
+              </button>
+            </div>
+          )}
+          <Link to="/prophets" className="back-link">
+            <span aria-hidden="true">←</span> All Stories
+          </Link>
+        </div>
+      </div>
+
+      {/* Immersive Forest-Emerald Islamic Storytelling Hero */}
+      <header className="qb-story-hero">
+        <svg className="qb-story-hero-arch" viewBox="0 0 180 220" aria-hidden="true">
+          <path d="M16 214V98C16 56 54 34 90 8c36 26 74 48 74 90v116" />
+          <path d="M40 214V104c0-28 24-46 50-66 26 20 50 38 50 66v110" />
+          <circle cx="90" cy="84" r="22" />
+          <path d="M90 18v24M90 116v98" />
+        </svg>
+
+        <div className="qb-story-hero-grid">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="qb-badge qb-badge-featured-dark">{categoryInfo.label}</span>
+              <span className="qb-badge qb-badge-featured-dark">{eraInfo.label}</span>
+              <span className="qb-badge qb-badge-featured-dark">
+                {article.infobox.quranMentions}
+              </span>
+            </div>
+
+            <h1 className="qb-story-hero-title">{heading}</h1>
+            <p className="qb-story-hero-epithet">{article.infobox.epithet}</p>
+            <p className="qb-story-hero-lead">{article.lead}</p>
+          </div>
+
+          <div className="qb-story-calligraphy">
+            <p lang="ar" dir="rtl" className="qb-story-arabic-name">
+              {prophet.arabic}
+            </p>
+            {prophet.honorific && (
+              <p lang="ar" dir="rtl" className="qb-story-arabic-honorific">
+                {prophet.honorific}
+              </p>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Clean 4-Card Highlights Strip */}
+      <section aria-label="Life highlights" className="qb-story-highlights">
+        <div className="qb-story-highlight-card">
+          <div className="flex items-center gap-2">
+            <ClockIcon className="w-3.5 h-3.5" style={{ color: 'var(--gold-text)' }} />
+            <p className="qb-story-highlight-label">Era &amp; Origin</p>
+          </div>
+          <p className="qb-story-highlight-value">{article.infobox.era}</p>
+          <p className="qb-story-highlight-sub">{article.infobox.origin}</p>
+        </div>
+
+        <div className="qb-story-highlight-card">
+          <div className="flex items-center gap-2">
+            <UsersIcon className="w-3.5 h-3.5" style={{ color: 'var(--gold-text)' }} />
+            <p className="qb-story-highlight-label">People &amp; Region</p>
+          </div>
+          <p className="qb-story-highlight-value">{article.infobox.people}</p>
+          <p className="qb-story-highlight-sub">{article.infobox.region}</p>
+        </div>
+
+        <div className="qb-story-highlight-card">
+          <div className="flex items-center gap-2">
+            <BookOpenIcon className="w-3.5 h-3.5" style={{ color: 'var(--gold-text)' }} />
+            <p className="qb-story-highlight-label">
+              {article.infobox.scripture ? 'Scripture & Signs' : 'Major Signs'}
+            </p>
+          </div>
+          <p className="qb-story-highlight-value">
+            {article.infobox.scripture || article.infobox.miracles}
+          </p>
+          {article.infobox.scripture && (
+            <p className="qb-story-highlight-sub">{article.infobox.miracles}</p>
+          )}
+        </div>
+
+        <div className="qb-story-highlight-card">
+          <div className="flex items-center gap-2">
+            <LightbulbIcon className="w-3.5 h-3.5" style={{ color: 'var(--gold-text)' }} />
+            <p className="qb-story-highlight-label">Lineage &amp; Family</p>
+          </div>
+          <p className="qb-story-highlight-value">{article.infobox.lineage}</p>
+          <p className="qb-story-highlight-sub">{article.infobox.relatives}</p>
+        </div>
+      </section>
+
+      {/* Modern Chapter Quick-Jump Pills */}
+      <nav aria-label="Story chapters" className="qb-story-jumpbar">
+        {chapterPills.map((pill) => (
+          <button
+            key={pill.id}
+            type="button"
+            onClick={() => jumpTo(pill.id)}
+            className="qb-story-jump-pill"
+          >
+            {pill.label}
+          </button>
+        ))}
       </nav>
 
-      {/* Main Manuscript Encyclopedia Sheet */}
-      <div className="qb-wiki-sheet">
-        <header className="qb-wiki-header">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="label" style={{ color: 'var(--gold-text)' }}>
-              Full Life History · Quran Bytes Encyclopedia
+      {/* Centered Long-Form Islamic Storytelling Reader */}
+      <div className="qb-story-reader">
+        {article.sections.map((section, idx) => (
+          <section key={section.id} id={section.id} className="scroll-mt-28 qb-story-chapter">
+            <p className="qb-story-chapter-kicker">
+              Chapter {String(idx + 1).padStart(2, '0')}
             </p>
-            <div className="qb-wiki-mode-toggle">
-              <span className="qb-wiki-mode-btn is-active">Full Article</span>
-              {onSwitchToTabs && (
-                <button
-                  type="button"
-                  onClick={onSwitchToTabs}
-                  className="qb-wiki-mode-btn"
-                >
-                  Tabbed Summary
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="qb-wiki-title">{heading}</h1>
-              <p className="mt-1.5 text-sm md:text-[15px]" style={{ color: 'var(--muted)' }}>
-                {article.subtitle}
-              </p>
-            </div>
-            <p
-              lang="ar"
-              dir="rtl"
-              className="shrink-0 font-arabic text-3xl md:text-4xl leading-snug"
-              style={{ color: 'var(--green)' }}
-            >
-              {prophet.arabic} {prophet.honorific ?? ''}
-            </p>
-          </div>
-        </header>
-
-        {/* 2-Column Wikipedia Layout: Right Sticky Infobox + Left Article Body */}
-        <div className="mt-7 flex flex-col gap-8 lg:flex-row-reverse lg:items-start">
-          {/* Infobox */}
-          <aside
-            aria-label={`${heading} biography infobox`}
-            className="qb-wiki-infobox w-full shrink-0 lg:sticky lg:top-28 lg:w-[320px] xl:w-[348px]"
-          >
-            <div className="qb-wiki-infobox-head">
-              <h2 className="font-serif text-2xl font-normal tracking-tight text-white">
-                {heading}
-              </h2>
-              <p lang="ar" dir="rtl" className="mt-0.5 font-arabic text-2xl" style={{ color: '#f3dfb0' }}>
-                {prophet.arabic}
-              </p>
-              {prophet.honorific && (
-                <p lang="ar" dir="rtl" className="font-arabic text-sm text-[#dbe3d8]">
-                  {prophet.honorific}
-                </p>
-              )}
-            </div>
-
-            <dl>
-              {infoboxRows.map((row) => (
-                <div key={row.label} className="qb-wiki-infobox-row">
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {(article.infobox.predecessorSlug || article.infobox.successorSlug) && (
-              <div className="qb-wiki-infobox-foot">
+            <h2 className="qb-story-chapter-title">{section.title}</h2>
+            <div className="qb-story-chapter-body">
+              {section.paragraphs.map((paragraph, pIdx) => (
                 <p
-                  className="label text-center"
-                  style={{ fontSize: '10px', color: 'var(--gold-text)' }}
+                  key={pIdx}
+                  className={
+                    idx === 0 && pIdx === 0
+                      ? 'qb-story-paragraph is-dropcap'
+                      : 'qb-story-paragraph'
+                  }
                 >
-                  Prophetic Succession
+                  {paragraph}
                 </p>
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs font-semibold">
-                  {article.infobox.predecessorSlug ? (
-                    <Link
-                      to={`/prophets/${article.infobox.predecessorSlug}`}
-                      className="hover:underline"
-                      style={{ color: 'var(--green)' }}
-                    >
-                      ← {article.infobox.predecessorLabel}
-                    </Link>
-                  ) : (
-                    <span style={{ color: 'var(--muted)' }}>First Prophet</span>
-                  )}
-                  {article.infobox.successorSlug ? (
-                    <Link
-                      to={`/prophets/${article.infobox.successorSlug}`}
-                      className="text-right hover:underline"
-                      style={{ color: 'var(--green)' }}
-                    >
-                      {article.infobox.successorLabel} →
-                    </Link>
-                  ) : (
-                    <span className="text-right" style={{ color: 'var(--muted)' }}>
-                      Final Prophet
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-          </aside>
+              ))}
+            </div>
+          </section>
+        ))}
 
-          {/* Main Article Column */}
-          <div className="min-w-0 flex-1 space-y-8">
-            <p className="text-[15.5px] md:text-[16.5px] leading-[1.85]" style={{ color: 'var(--ink)' }}>
-              {article.lead}
+        {/* Decorative Divider */}
+        <div className="qb-story-divider" aria-hidden="true">
+          <span className="qb-story-divider-diamond" />
+        </div>
+
+        {/* Visual Journey Moments Timeline (replaces table) */}
+        <section id="story-journey" className="scroll-mt-28 space-y-6">
+          <div className="text-center">
+            <p className="label" style={{ color: 'var(--gold-text)' }}>
+              Key Turning Points
             </p>
+            <h2 className="qb-section-title mt-1">
+              Moments Along the <em>Journey</em>
+            </h2>
+          </div>
 
-            {/* Collapsible Table of Contents */}
-            <nav aria-label="Table of contents" className="qb-wiki-toc">
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="label" style={{ color: 'var(--ink)' }}>
-                  Contents
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setTocOpen((prev) => !prev)}
-                  className="text-xs font-semibold hover:underline"
-                  style={{ color: 'var(--green)' }}
-                >
-                  [{tocOpen ? 'hide' : 'show'}]
-                </button>
+          <div className="qb-journey-list">
+            {article.timeline.map((row, rIdx) => (
+              <div key={rIdx} className="qb-journey-card">
+                <span className="qb-journey-node" aria-hidden="true" />
+                <span className="qb-journey-stage">{row.stage}</span>
+                <h3 className="qb-journey-event">{row.event}</h3>
+                <p className="qb-journey-sig">{row.significance}</p>
               </div>
-              {tocOpen && (
-                <ol className="mt-3 space-y-1.5 text-[13.5px]">
-                  {tocItems.map((item, idx) => (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        onClick={() => jumpTo(item.id)}
-                        className="text-left hover:underline"
-                        style={{ color: 'var(--green)' }}
-                      >
-                        <span className="mr-2 font-semibold" style={{ color: 'var(--gold-text)' }}>
-                          {idx + 1}.
-                        </span>
-                        {item.label}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </nav>
-
-            {/* Numbered Encyclopedia Narrative Sections */}
-            {article.sections.map((section, idx) => (
-              <section key={section.id} id={section.id} className="scroll-mt-28 space-y-4">
-                <h2 className="qb-wiki-h2">
-                  <span
-                    className="mr-2 font-sans text-sm font-semibold"
-                    style={{ color: 'var(--gold-text)' }}
-                  >
-                    {idx + 1}.
-                  </span>
-                  {section.title}
-                  {section.citations && section.citations.length > 0 && (
-                    <span className="ml-2 inline-flex gap-1 align-super font-sans text-xs font-semibold">
-                      {section.citations.map((num) => (
-                        <button
-                          key={num}
-                          type="button"
-                          onClick={() => jumpTo(`ref-${num}`)}
-                          className="hover:underline"
-                          style={{ color: 'var(--green)' }}
-                        >
-                          [{num}]
-                        </button>
-                      ))}
-                    </span>
-                  )}
-                </h2>
-
-                {section.paragraphs.map((paragraph, pIdx) => (
-                  <p key={pIdx} className="qb-wiki-prose">
-                    {paragraph}
-                  </p>
-                ))}
-              </section>
             ))}
+          </div>
+        </section>
 
-            {/* Chronological Timeline Table */}
-            <section id="timeline" className="scroll-mt-28 space-y-4">
-              <h2 className="qb-wiki-h2">Chronological Timeline</h2>
-              <div className="qb-wiki-table-wrap">
-                <table className="qb-wiki-table">
-                  <thead>
-                    <tr>
-                      <th className="w-32">Stage</th>
-                      <th>Key Event</th>
-                      <th>Significance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {article.timeline.map((row, rIdx) => (
-                      <tr key={rIdx}>
-                        <td className="font-semibold" style={{ color: 'var(--green)' }}>
-                          {row.stage}
-                        </td>
-                        <td style={{ color: 'var(--ink)' }}>{row.event}</td>
-                        <td style={{ color: 'var(--muted)' }}>{row.significance}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        {/* Qur'an Verses Gallery */}
+        <section id="story-verses" className="scroll-mt-28 space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="label" style={{ color: 'var(--gold-text)' }}>
+                From the Holy Qur’an
+              </p>
+              <h2 className="qb-section-title mt-1">
+                Verses Remembering <em>{prophet.name}</em>
+              </h2>
+            </div>
+            <Link to="/read" className="topbar-secondary-link inline-flex items-center gap-1.5">
+              <BookOpenIcon className="w-4 h-4" />
+              <span>Open Quran Reader</span>
+            </Link>
+          </div>
+
+          <div className="space-y-5">
+            {prophet.quranVerses.map((verse) => (
+              <blockquote key={verse.ref} className="qb-story-verse-card">
+                <span className="qb-badge qb-badge-quran">Surah {verse.ref}</span>
+                <p lang="ar" dir="rtl" className="qb-story-verse-arabic">
+                  {verse.arabic}
+                </p>
+                <p className="qb-story-verse-translation">“{verse.translation}”</p>
+              </blockquote>
+            ))}
+          </div>
+        </section>
+
+        {/* Timeless Lessons Cards */}
+        <section id="story-lessons" className="scroll-mt-28 space-y-6">
+          <div className="text-center">
+            <p className="label" style={{ color: 'var(--gold-text)' }}>
+              Reflections for Today
+            </p>
+            <h2 className="qb-section-title mt-1">
+              Timeless <em>Lessons</em>
+            </h2>
+          </div>
+
+          <div className="qb-lessons-grid">
+            {prophet.lessons.map((lesson, lIdx) => (
+              <div key={lIdx} className="qb-lesson-card">
+                <span className="qb-lesson-num">{lIdx + 1}</span>
+                <p className="text-[14.5px] leading-relaxed" style={{ color: '#293227' }}>
+                  {lesson}
+                </p>
               </div>
-            </section>
+            ))}
+          </div>
+        </section>
 
-            {/* Quranic Verses */}
-            <section id="quran-verses" className="scroll-mt-28 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5" style={{ borderBottom: '1px solid var(--line)' }}>
-                <h2 className="font-serif text-[26px] md:text-[31px] font-normal" style={{ color: 'var(--ink)' }}>
-                  Quranic Verses
-                </h2>
-                <Link to="/read" className="topbar-secondary-link inline-flex items-center gap-1.5">
-                  <BookOpenIcon className="w-4 h-4" />
-                  <span>Open Quran Reader</span>
+        {/* Prophetic Lineage & Connected Stories */}
+        <section className="space-y-5">
+          <div className="qb-lineage-banner">
+            <div>
+              <p className="label" style={{ fontSize: '10px', color: 'var(--gold-text)' }}>
+                Prophetic Lineage &amp; Passing
+              </p>
+              <p className="mt-1 text-sm font-medium" style={{ color: 'var(--ink)' }}>
+                {article.infobox.passing}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              {article.infobox.predecessorSlug && (
+                <Link
+                  to={`/prophets/${article.infobox.predecessorSlug}`}
+                  className="pill-btn"
+                >
+                  ← {article.infobox.predecessorLabel}
                 </Link>
-              </div>
-              <div className="space-y-4">
-                {prophet.quranVerses.map((verse) => (
-                  <blockquote key={verse.ref} className="qb-wiki-verse">
-                    <span className="qb-badge qb-badge-quran">Surah {verse.ref}</span>
-                    <p lang="ar" dir="rtl" className="qb-wiki-arabic">
-                      {verse.arabic}
-                    </p>
-                    <p
-                      className="mt-3 pt-3 text-sm md:text-[15px] italic leading-relaxed"
-                      style={{ borderTop: '1px solid #d5d8c8', color: '#2f372a' }}
-                    >
-                      {verse.translation}
-                    </p>
-                  </blockquote>
-                ))}
-              </div>
-            </section>
+              )}
+              {article.infobox.successorSlug && (
+                <Link
+                  to={`/prophets/${article.infobox.successorSlug}`}
+                  className="pill-btn is-active"
+                >
+                  {article.infobox.successorLabel} →
+                </Link>
+              )}
+            </div>
+          </div>
 
-            {/* Key Lessons */}
-            <section id="lessons" className="scroll-mt-28 space-y-4">
-              <h2 className="qb-wiki-h2">Key Lessons</h2>
-              <ul className="space-y-2.5 pl-5 list-disc text-[15px] leading-relaxed" style={{ color: '#2b3328' }}>
-                {prophet.lessons.map((lesson, lIdx) => (
-                  <li key={lIdx}>{lesson}</li>
-                ))}
-              </ul>
-            </section>
-
-            {/* See Also */}
-            <section id="see-also" className="scroll-mt-28 space-y-3">
-              <h2 className="qb-wiki-h2">See Also</h2>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          {article.seeAlso.length > 0 && (
+            <div className="space-y-3">
+              <p className="label" style={{ color: 'var(--gold-text)' }}>
+                Connected Stories
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {article.seeAlso.map((item) => (
-                  <li key={item.slug} className="qb-seealso-item">
-                    <Link
-                      to={`/prophets/${item.slug}`}
-                      className="font-semibold hover:underline"
-                      style={{ color: 'var(--green)' }}
-                    >
+                  <Link
+                    key={item.slug}
+                    to={`/prophets/${item.slug}`}
+                    className="qb-seealso-item block"
+                  >
+                    <p className="font-serif text-xl" style={{ color: 'var(--green)' }}>
                       {item.label}
-                    </Link>
+                    </p>
                     <p className="mt-0.5 text-xs" style={{ color: 'var(--muted)' }}>
                       {item.relation}
                     </p>
-                  </li>
+                  </Link>
                 ))}
-              </ul>
-            </section>
+              </div>
+            </div>
+          )}
+        </section>
 
-            {/* References */}
-            <section id="references" className="scroll-mt-28 space-y-3">
-              <h2 className="qb-wiki-h2">References &amp; Sources</h2>
-              <ol className="space-y-2 text-xs sm:text-[13.5px] leading-relaxed" style={{ color: 'var(--muted)' }}>
+        {/* Collapsible Authentic Sources & References */}
+        <section id="story-sources" className="scroll-mt-28 qb-sources-box">
+          <button
+            type="button"
+            className="qb-sources-toggle"
+            aria-expanded={sourcesOpen}
+            onClick={() => setSourcesOpen((prev) => !prev)}
+          >
+            <span>Authentic Sources &amp; Qur’anic References ({article.references.length})</span>
+            <span style={{ color: 'var(--green)' }}>{sourcesOpen ? 'Hide −' : 'View +'}</span>
+          </button>
+          {sourcesOpen && (
+            <div className="qb-sources-body">
+              <ol
+                className="mt-4 space-y-2.5 text-xs sm:text-[13.5px] leading-relaxed"
+                style={{ color: 'var(--muted)' }}
+              >
                 {article.references.map((ref) => (
-                  <li key={ref.number} id={`ref-${ref.number}`} className="scroll-mt-28 flex gap-2.5">
+                  <li key={ref.number} className="flex gap-2.5">
                     <span className="shrink-0 font-bold" style={{ color: 'var(--gold-text)' }}>
-                      [{ref.number}]
+                      {ref.number}.
                     </span>
                     <span>{ref.text}</span>
                   </li>
                 ))}
               </ol>
-            </section>
-          </div>
-        </div>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Previous / Next Navigation */}
+      {/* Previous / Next Story Navigation */}
       <nav aria-label="Previous and next prophet" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {previous ? (
           <Link to={`/prophets/${previous.slug}`} className="qb-nav-card">
             <ArrowLeftIcon className="w-5 h-5 shrink-0" style={{ color: 'var(--green)' }} />
             <div className="min-w-0">
               <p className="label" style={{ fontSize: '10px', color: 'var(--gold-text)' }}>
-                Previous Prophet
+                Previous Story
               </p>
               <p className="truncate font-serif text-xl" style={{ color: 'var(--ink)' }}>
                 {formatProphetShortName(previous)}
@@ -385,7 +420,7 @@ export function ProphetWikiView({ prophet, article, onSwitchToTabs }: ProphetWik
           <Link to={`/prophets/${next.slug}`} className="qb-nav-card justify-end text-right">
             <div className="min-w-0">
               <p className="label" style={{ fontSize: '10px', color: 'var(--gold-text)' }}>
-                Next Prophet
+                Next Story
               </p>
               <p className="truncate font-serif text-xl" style={{ color: 'var(--ink)' }}>
                 {formatProphetShortName(next)}

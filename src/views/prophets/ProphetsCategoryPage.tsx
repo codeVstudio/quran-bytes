@@ -95,8 +95,8 @@ export function ProphetsCategoryPage() {
             }}
           >
             <strong>Full Life History Edition:</strong> Select any of the 25 Qur’an-named prophets
-            below to read a structured, Wikipedia-style biography with an infobox, table of
-            contents, chronological timeline, Qur’anic verses, and references.
+            below to read an in-depth Islamic storytelling journey with chapters, key moments,
+            Qur’anic verses, reflections, and authentic sources.
           </div>
         )}
 
