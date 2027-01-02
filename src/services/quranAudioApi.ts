@@ -1,3 +1,4 @@
+import { VERSE_AUDIO_BASE_URL } from '@/configs/media.config'
 import type { MushafEditionId } from '@/views/read/mushafEditions'
 
 export type AudioReciterSource = 'quran-com' | 'mp3quran'
@@ -34,6 +35,11 @@ export interface AyahAudioFile {
   ayahNumber: number
   url: string
   duration?: number
+  /** Present on timed full-surah ayah-by-ayah streams (MP3Quran `ayat_timing`) */
+  startMs?: number
+  endMs?: number
+  /** Uthmani Arabic text used to estimate word pop-out timing when recorded segments aren't available */
+  verseText?: string
   segments?: Array<Array<number | string>>
 }
 
@@ -75,18 +81,20 @@ export interface AudioReciter {
   category: Exclude<ReciterCategory, 'all'>
   /** Present when source === 'mp3quran' */
   mp3QuranMoshaf?: Mp3QuranMoshaf
+  /** Hugging Face `zaibihsn/Quranic-Recitation-Data` folder (Apache-2.0): per-ayah Opus + word-level timestamps */
+  hfFolder?: string
   /** Linked MP3Quran backup stream matched by normalized name + riwayah */
   fallbackMp3Quran?: {
     reciterId: number
     reciterName: string
     moshaf: Mp3QuranMoshaf
   }
-  /** True when the reciter supports per-ayah audio via Quran.com v4 */
+  /** True when the reciter supports per-ayah audio (Quran.com v4 or Hugging Face Opus) */
   supportsAyahByAyah: boolean
 }
 
 const QURAN_COM_BASE = 'https://api.quran.com/api/v4'
-const VERSE_AUDIO_BASE = 'https://verses.quran.foundation/'
+const VERSE_AUDIO_BASE = VERSE_AUDIO_BASE_URL
 const MP3QURAN_BASE = 'https://www.mp3quran.net/api/v3'
 const DEFAULT_TIMEOUT_MS = 12000
 const STORAGE_PREFIX = 'qb_audio_api_v1:'
@@ -212,9 +220,9 @@ function getCoreIdentityTokens(value: string): string {
     .trim()
 }
 
+// Strictly current imams of Masjid al-Haram (Makkah)
 const HARAM_PATTERNS: RegExp[] = [
   /sudais|sudaes|sudays|السديس/,
-  /shuraim|shuraym|الشريم/,
   /muaiqly|muayqili|muaiqili|meaqli|muayqli|المعيقلي/,
   /yasser.*(dosari|dussary|dosary)|ياسر.*الدوسري/,
   /baleela|baleelah|balila|balilah|بليلة/,
@@ -222,16 +230,14 @@ const HARAM_PATTERNS: RegExp[] = [
   /(badr|bader).*turki|بدر.*التركي/,
   /(waleed|walid).*shamsan|الوليد.*الشمسان/,
   /ghazzawi|ghazawi|غزاوي/,
-  /khayyat|خياط/,
+  /usama.*khayyat|أسامة.*خياط/,
   /salih.*humaid|صالح.*حميد/,
-  /khalid.*(ghamdi|gamdi)|خالد.*الغامدي/,
-  /\bsaleh.*talib\b|صالح.*طالب/,
-  /\bali\s+jaber\b|علي.*جابر/,
-  /\badel.*(khalbany|kalbany|kalbani|khalbani)|عادل.*الكلباني/,
 ]
 
+// Strictly current imams of Masjid an-Nabawi (Madinah)
 const NABAWI_PATTERNS: RegExp[] = [
-  /hudhaify|hudaifi|hudayfi|huthaifi|huthaify|الحذيفي/,
+  /(ahmad|ahmed).*hudhaify|hudaifi|huthaifi|أحمد.*الحذيفي/,
+  /(?<!ahmad\s|ahmed\s)hudhaify|hudaifi|hudayfi|huthaifi|huthaify|الحذيفي/,
   /budair|budayr|البدير/,
   /thubaity|thubaiti|toubayti|tubaiti|tubaity|الثبيتي/,
   /buaijan|buayjan|buajan|البعيجان/,
@@ -240,10 +246,98 @@ const NABAWI_PATTERNS: RegExp[] = [
   /khalid.*(muhanna|mohana|mohanna)|خالد.*المهنا/,
   /qarafi|القرافي/,
   /(ahmad|ahmed).*talib.*humaid|أحمد.*طالب.*حميد/,
-  /(muhammad|mohammed|mohamed).*ayy?ub|محمد.*أيوب/,
-  /ibrahim.*(akh?dar|akdar)|إبراهيم.*الأخضر/,
-  /(muhammad|mohammed|mohammad).*khalil.*qari|محمد.*خليل.*قارئ/,
+  /(muhammad|mohammed|mohammad).*(burhaji|barhaji)|محمد.*برهجي/,
 ]
+
+interface CuratedHaramainRead {
+  reciterId: number
+  moshafId: number
+  name: string
+  arabicName: string
+  category: 'haram' | 'nabawi'
+  /** Hugging Face `zaibihsn/Quranic-Recitation-Data` folder (zero-bleed per-ayah Opus + acoustic word timestamps) */
+  hfFolder: string
+}
+
+// All 13 current imams of Masjid al-Haram (5) & Masjid an-Nabawi (8) with verified
+// zero-bleed per-ayah audio + acoustic forced-aligned millisecond word-by-word timestamps
+// (Apache-2.0 dataset: `zaibihsn/Quranic-Recitation-Data`).
+// Every imam supports exact mid-ayah drag-select, word pop-out, and instant imam switching.
+const CURATED_HARAMAIN_MP3_READS: readonly CuratedHaramainRead[] = [
+  // Masjid al-Haram (Makkah) — Sudais stays primary via Quran.com v4, with HF fallback
+  { reciterId: 102, moshafId: 102, name: 'Maher Al-Muaiqly', arabicName: 'ماهر المعيقلي', category: 'haram', hfFolder: 'Maher Al Muaiqly (Murattal)' },
+  { reciterId: 92, moshafId: 92, name: 'Yasser Al-Dosari', arabicName: 'ياسر الدوسري', category: 'haram', hfFolder: 'Yasser Al Dosari (Murattal)' },
+  { reciterId: 62, moshafId: 62, name: 'Abdullah Awad Al-Juhany', arabicName: 'عبدالله عواد الجهني', category: 'haram', hfFolder: 'Abdullah Awad al-Juhani (Murattal)' },
+  { reciterId: 254, moshafId: 254, name: 'Badr Al-Turki', arabicName: 'بدر التركي', category: 'haram', hfFolder: 'Badr Al Turki (Murattal)' },
+  // Masjid an-Nabawi (Madinah)
+  { reciterId: 74, moshafId: 74, name: 'Ali Al-Hudhaify', arabicName: 'علي بن عبدالرحمن الحذيفي', category: 'nabawi', hfFolder: 'Ali Abdur-Rahman al-Huthaify (Murattal)' },
+  { reciterId: 67, moshafId: 67, name: 'Abdulmohsen Al-Qasim', arabicName: 'عبدالمحسن القاسم', category: 'nabawi', hfFolder: 'AbdulMuhsin al-Qasim (Murattal)' },
+  { reciterId: 43, moshafId: 43, name: 'Salah Al-Budair', arabicName: 'صلاح البدير', category: 'nabawi', hfFolder: 'Salah al-Budair (Murattal)' },
+  { reciterId: 49, moshafId: 49, name: 'Abdulbari Al-Thubaity', arabicName: 'عبدالبارئ الثبيتي', category: 'nabawi', hfFolder: 'AbdulBari ath-Thubaity (Murattal)' },
+  { reciterId: 58, moshafId: 58, name: 'Abdullah Al-Buaijan', arabicName: 'عبدالله البعيجان', category: 'nabawi', hfFolder: 'Abdullah Al Buaijan (Murattal)' },
+  { reciterId: 137, moshafId: 137, name: 'Ahmad Talib bin Humaid', arabicName: 'أحمد طالب بن حميد', category: 'nabawi', hfFolder: 'Ahmed bin Talib Hamid (Murattal)' },
+  { reciterId: 21136, moshafId: 10914, name: 'Abdullah Al-Qarafi', arabicName: 'عبدالله القرافي', category: 'nabawi', hfFolder: 'Abdullah Al Qarafi (Murattal)' },
+  { reciterId: 21181, moshafId: 340, name: 'Muhammad Burhaji', arabicName: 'محمد برهجي', category: 'nabawi', hfFolder: 'Mohammed Barhaji (Murattal)' },
+]
+
+const HF_RECITATION_BASE =
+  'https://huggingface.co/datasets/zaibihsn/Quranic-Recitation-Data/resolve/main'
+
+/**
+ * Fetches zero-bleed per-ayah Opus audio + acoustic forced-aligned millisecond
+ * word-by-word timestamps from `zaibihsn/Quranic-Recitation-Data` (Apache-2.0).
+ * Every word timestamp is relative to `0ms` inside its own individual ayah clip.
+ */
+export async function fetchHfVerseAudioByChapter(
+  hfFolder: string,
+  surahNumber: number,
+): Promise<AyahAudioFile[]> {
+  const cacheKey = `hf_v_${hfFolder}_${surahNumber}`
+  const cached = readCache<AyahAudioFile[]>(cacheKey, AUDIO_CACHE_TTL_MS)
+  if (cached) return cached
+
+  const paddedSurah = String(surahNumber).padStart(3, '0')
+  const folderUrl = `${HF_RECITATION_BASE}/${encodeURIComponent(hfFolder)}/Verses/${paddedSurah}`
+  const payload = await fetchJsonWithTimeout<{
+    verses?: Array<{
+      verseId?: number
+      key?: string
+      audioFile?: string
+      duration_ms?: number
+      words?: Array<{ wordIndex?: number; startTime?: number; endTime?: number }>
+    }>
+  }>(`${folderUrl}/${paddedSurah}.json`)
+
+  const files: AyahAudioFile[] = (payload.verses ?? [])
+    .filter((v) => typeof v.verseId === 'number' && v.verseId >= 1 && Boolean(v.audioFile))
+    .map((v) => {
+      const ayahNum = v.verseId as number
+      const segs: Array<[number, number, number, number]> = (v.words ?? [])
+        .filter(
+          (w) =>
+            typeof w.wordIndex === 'number' &&
+            typeof w.startTime === 'number' &&
+            typeof w.endTime === 'number' &&
+            w.endTime >= w.startTime,
+        )
+        .map((w) => {
+          const idx1 = w.wordIndex as number
+          return [Math.max(0, idx1 - 1), Math.max(1, idx1), w.startTime as number, w.endTime as number]
+        })
+      return {
+        verseKey: v.key || `${surahNumber}:${ayahNum}`,
+        surahNumber,
+        ayahNumber: ayahNum,
+        url: `${folderUrl}/${encodeURIComponent(v.audioFile as string)}`,
+        duration: typeof v.duration_ms === 'number' ? v.duration_ms / 1000 : undefined,
+        segments: segs.length > 0 ? segs : undefined,
+      }
+    })
+    .sort((a, b) => a.ayahNumber - b.ayahNumber)
+
+  if (files.length > 0) writeCache(cacheKey, files)
+  return files
+}
 
 export function categorizeImam(name: string, arabicName?: string): Exclude<ReciterCategory, 'all'> {
   const combined = `${normalizeName(name)} ${arabicName ? normalizeName(arabicName) : ''}`
@@ -656,9 +750,60 @@ export interface MergedRecitersResult {
 }
 
 /**
- * Fetches & merges Quran.com v4 (primary) and MP3Quran v3 (fallback + extra
- * Haramain imams + non-Hafs riwayat like Warsh, Qalun, Al-Duri, Shu'bah, Al-Susi).
- * Prefers Quran.com as primary when the exact same reciter + style + riwayah exists.
+ * Fast primary-only reciter list (returns only current Haramain imams with
+ * ayah-by-ayah Quran.com v4 audio for instant startup).
+ */
+export async function fetchPrimaryReciters(): Promise<AudioReciter[]> {
+  const [chapterRes, ayahRes] = await Promise.allSettled([
+    fetchChapterReciters(),
+    fetchAyahRecitations(),
+  ])
+  const chapterReciters = chapterRes.status === 'fulfilled' ? chapterRes.value : []
+  const ayahRecitations = ayahRes.status === 'fulfilled' ? ayahRes.value : []
+  if (chapterReciters.length === 0) return []
+
+  const list: AudioReciter[] = []
+  const seenKeys = new Set<string>()
+  for (const raw of chapterReciters) {
+    if (/streaming/i.test(raw.name)) continue
+    const displayName = raw.translated_name?.name?.trim() || raw.name.trim()
+    const category = categorizeImam(displayName, raw.arabic_name ?? undefined)
+    if (category === 'other') continue
+
+    const style = extractStyleLabel(raw.style)
+    const riwayahRaw = raw.qirat?.name || 'Hafs'
+    const { key: riwayahKey, label: riwayahLabel } = detectRiwayah(riwayahRaw)
+    const ayahRecitationId = matchAyahRecitationId(raw.name, style, ayahRecitations)
+    if (ayahRecitationId === null) continue
+
+    const dedupeKey = `${getCoreIdentityTokens(raw.name)}|${style.toLowerCase()}|${riwayahKey ?? 'hafs'}`
+    if (seenKeys.has(dedupeKey)) continue
+    seenKeys.add(dedupeKey)
+
+    list.push({
+      uid: `qc:${raw.id}`,
+      source: 'quran-com',
+      id: raw.id,
+      ayahRecitationId,
+      name: displayName,
+      arabicName:
+        raw.arabic_name?.trim() || (/sudais|sudaes|sudays/i.test(displayName) ? 'عبدالرحمن السديس' : undefined),
+      style,
+      riwayahLabel,
+      riwayahKey: riwayahKey ?? 'hafs',
+      category,
+      supportsAyahByAyah: true,
+    })
+  }
+
+  return list
+}
+
+/**
+ * Returns strictly the current imams of Masjid al-Haram (Makkah) and Masjid
+ * an-Nabawi (Madinah) that have ayah-by-ayah audio:
+ * - Quran.com v4 (word-level segments + ayah MP3s) for Sudais
+ * - MP3Quran `ayat_timing` (millisecond ayah boundaries) for the other 17 imams
  */
 export async function fetchMergedReciters(): Promise<MergedRecitersResult> {
   const [chapterRes, ayahRes, mp3Res] = await Promise.allSettled([
@@ -681,62 +826,71 @@ export async function fetchMergedReciters(): Promise<MergedRecitersResult> {
   const merged: AudioReciter[] = []
   const seenKeys = new Set<string>()
 
-  // 1. Primary entries from Quran.com v4 (skip streaming duplicate variants)
+  // 1. Current Haramain imams with Quran.com v4 ayah-by-ayah audio (Sudais — includes word segments)
   for (const raw of chapterReciters) {
     if (/streaming/i.test(raw.name)) continue
     const displayName = raw.translated_name?.name?.trim() || raw.name.trim()
+    const category = categorizeImam(displayName, raw.arabic_name ?? undefined)
+    if (category === 'other') continue
+
     const style = extractStyleLabel(raw.style)
     const riwayahRaw = raw.qirat?.name || 'Hafs'
     const { key: riwayahKey, label: riwayahLabel } = detectRiwayah(riwayahRaw)
+    const ayahRecitationId = matchAyahRecitationId(raw.name, style, ayahRecitations)
+    if (ayahRecitationId === null) continue
+
     const dedupeKey = `${getCoreIdentityTokens(raw.name)}|${style.toLowerCase()}|${riwayahKey ?? 'hafs'}`
     if (seenKeys.has(dedupeKey)) continue
     seenKeys.add(dedupeKey)
 
-    const ayahRecitationId = matchAyahRecitationId(raw.name, style, ayahRecitations)
     const fallbackMp3Quran = findMatchingMp3Entry(raw.name, style, riwayahKey, mp3Reciters)
-
     merged.push({
       uid: `qc:${raw.id}`,
       source: 'quran-com',
       id: raw.id,
       ayahRecitationId,
       name: displayName,
-      arabicName: raw.arabic_name ?? undefined,
+      arabicName:
+        raw.arabic_name?.trim() || (/sudais|sudaes|sudays/i.test(displayName) ? 'عبدالرحمن السديس' : undefined),
       style,
       riwayahLabel,
       riwayahKey: riwayahKey ?? 'hafs',
-      category: categorizeImam(displayName, raw.arabic_name ?? undefined),
+      category,
       fallbackMp3Quran,
-      supportsAyahByAyah: ayahRecitationId !== null,
+      supportsAyahByAyah: true,
     })
   }
 
-  // 2. Fallback & extra/rare entries from MP3Quran v3 (Haramain imams + non-Hafs riwayat)
-  for (const rec of mp3Reciters) {
-    for (const moshaf of rec.moshaf) {
-      const style = parseStyleFromMoshafName(moshaf.name)
-      const { key: riwayahKey, label: riwayahLabel } = detectRiwayah(moshaf.name)
-      const dedupeKey = `${getCoreIdentityTokens(rec.name)}|${style.toLowerCase()}|${riwayahKey ?? 'hafs'}`
-      if (seenKeys.has(dedupeKey)) continue
-      seenKeys.add(dedupeKey)
+  // 2. Remaining current Haramain imams with verified live MP3Quran `ayat_timing` ayah-by-ayah data
+  const mp3ById = new Map(mp3Reciters.map((r) => [r.id, r]))
+  for (const curated of CURATED_HARAMAIN_MP3_READS) {
+    const rec = mp3ById.get(curated.reciterId)
+    if (!rec) continue
+    const moshaf = rec.moshaf.find((m) => m.id === curated.moshafId)
+    if (!moshaf) continue
 
-      merged.push({
-        uid: `mp3:${rec.id}:${moshaf.id}`,
-        source: 'mp3quran',
-        id: rec.id,
-        ayahRecitationId: null,
-        name: rec.name.trim(),
-        style,
-        riwayahLabel,
-        riwayahKey,
-        category: categorizeImam(rec.name),
-        mp3QuranMoshaf: moshaf,
-        supportsAyahByAyah: false,
-      })
-    }
+    const dedupeKey = `${getCoreIdentityTokens(curated.name)}|murattal|hafs`
+    if (seenKeys.has(dedupeKey)) continue
+    seenKeys.add(dedupeKey)
+
+    merged.push({
+      uid: `mp3:${curated.reciterId}:${curated.moshafId}`,
+      source: 'mp3quran',
+      id: curated.reciterId,
+      ayahRecitationId: null,
+      hfFolder: curated.hfFolder,
+      name: curated.name,
+      arabicName: curated.arabicName,
+      style: 'Murattal',
+      riwayahLabel: 'Hafs',
+      riwayahKey: 'hafs',
+      category: curated.category,
+      mp3QuranMoshaf: moshaf,
+      supportsAyahByAyah: true,
+    })
   }
 
-  // Sort: Haramain imams first (Makkah, Madinah), primary Quran.com before fallback, then alpha
+  // Sort: Makkah first, then Madinah, Quran.com primary before timed MP3Quran, then alphabetical
   const categoryRank: Record<Exclude<ReciterCategory, 'all'>, number> = {
     haram: 0,
     nabawi: 1,

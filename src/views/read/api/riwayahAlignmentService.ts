@@ -9,6 +9,8 @@ export interface RiwayahWordRef {
 export interface SurahAlignment {
   /** Map from Hafs `${verseKey}:${wordIdx}` -> Riwayah `{ key, wIdx }` */
   hToR: Map<string, RiwayahWordRef>
+  /** Map from Riwayah `${verseKey}:${wordIdx}` -> Hafs `{ key, wIdx }` */
+  rToH: Map<string, RiwayahWordRef>
   /** Map from Hafs `verseKey` -> Set of Riwayah `verseKey`s it overlaps */
   hVerseToRVerses: Map<string, Set<string>>
   /** Map from Riwayah `verseKey` -> first matching Hafs `verseKey` (for click-to-play) */
@@ -164,11 +166,15 @@ function computeSurahAlignment(
   }
 
   const hToR = new Map<string, RiwayahWordRef>()
+  const rToH = new Map<string, RiwayahWordRef>()
   const hVerseToRVerses = new Map<string, Set<string>>()
   const rVerseToHVerse = new Map<string, string>()
 
   const recordMatch = (h: { key: string; wIdx: number }, r: { key: string; wIdx: number }) => {
     hToR.set(`${h.key}:${h.wIdx}`, { key: r.key, wIdx: r.wIdx })
+    if (!rToH.has(`${r.key}:${r.wIdx}`)) {
+      rToH.set(`${r.key}:${r.wIdx}`, { key: h.key, wIdx: h.wIdx })
+    }
     let set = hVerseToRVerses.get(h.key)
     if (!set) {
       set = new Set<string>()
@@ -217,7 +223,7 @@ function computeSurahAlignment(
     }
   }
 
-  return { hToR, hVerseToRVerses, rVerseToHVerse }
+  return { hToR, rToH, hVerseToRVerses, rVerseToHVerse }
 }
 
 export function fetchSurahAlignment(

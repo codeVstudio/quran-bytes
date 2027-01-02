@@ -4,7 +4,9 @@ import {
   fetchAyahAudioByChapter,
   fetchChapterAudioFiles,
   fetchChapterVersePages,
+  fetchHfVerseAudioByChapter,
   fetchMergedReciters,
+  fetchPrimaryReciters,
   findMp3QuranFallbackUrl,
   type AudioReciter,
   type AyahAudioFile,
@@ -18,6 +20,7 @@ import {
   normalizeRecitationSegments,
   type ActiveWordHighlight,
   type NormalizedSegment,
+  type WordSelectionRange,
 } from '../utils/arabicWordTokens'
 import AudioRangePanel, {
   compareVerseRefs,
@@ -33,15 +36,40 @@ export interface AudioPlayRequest {
   surahNumber: number
   mode?: PlaybackMode
   ayahKey?: string
+  range?: AudioRangeConfig
   nonce: number
+}
+
+function findSegmentStartMs(segments: readonly NormalizedSegment[], wordIdx: number): number {
+  if (segments.length === 0) return 0
+  for (const seg of segments) {
+    if (wordIdx >= seg.startIdx && wordIdx < seg.endIdx) return seg.startMs
+  }
+  const after = segments.find((seg) => seg.startIdx >= wordIdx)
+  return after ? after.startMs : segments[0].startMs
+}
+
+function findSegmentEndMs(segments: readonly NormalizedSegment[], wordIdx: number): number | null {
+  if (segments.length === 0) return null
+  let best: NormalizedSegment | null = null
+  for (const seg of segments) {
+    if (wordIdx >= seg.startIdx && wordIdx < seg.endIdx) {
+      best = seg
+    } else if (seg.endIdx - 1 <= wordIdx) {
+      best = seg
+    }
+  }
+  return best ? best.endMs : segments[segments.length - 1].endMs
 }
 
 export interface QuranAudioPlayerProps {
   isOpen: boolean
+  alwaysVisible?: boolean
   activeEdition: MushafEdition
   initialSurahNumber: number
   playRequest: AudioPlayRequest | null
-  onClose: () => void
+  selectedWordRange?: WordSelectionRange | null
+  onClose?: () => void
   onActiveAyahChange?: (verseKey: string | null, pageNumber?: number) => void
   onActiveWordChange?: (highlight: ActiveWordHighlight | null) => void
   onActiveSurahChange?: (surahNumber: number, startPage: number) => void
@@ -54,6 +82,29 @@ const REPEAT_OPTIONS: Array<{ value: AyahRepeatMode; label: string }> = [
   { value: 3, label: '3x' },
   { value: 'inf', label: '∞' },
 ]
+
+function stripMediaFragment(url: string): string {
+  const hashIdx = url.indexOf('#')
+  return hashIdx >= 0 ? url.slice(0, hashIdx) : url
+}
+
+function withStartFragment(url: string, startMs: number): string {
+  const base = stripMediaFragment(url)
+  return startMs > 0 ? `${base}#t=${(startMs / 1000).toFixed(2)}` : base
+}
+
+function isAudioTimeSeekable(audio: HTMLAudioElement, targetSec: number): boolean {
+  if (audio.seekable.length === 0) return false
+  for (let i = 0; i < audio.seekable.length; i += 1) {
+    if (
+      targetSec >= audio.seekable.start(i) - 0.05 &&
+      targetSec <= audio.seekable.end(i) + 0.05
+    ) {
+      return true
+    }
+  }
+  return false
+}
 
 function formatTime(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return '0:00'
@@ -69,9 +120,11 @@ function formatTime(sec: number): string {
 
 export function QuranAudioPlayer({
   isOpen,
+  alwaysVisible = false,
   activeEdition,
   initialSurahNumber,
   playRequest,
+  selectedWordRange,
   onClose,
   onActiveAyahChange,
   onActiveWordChange,
@@ -86,14 +139,31 @@ export function QuranAudioPlayer({
   const desiredAyahKeyRef = useRef<string | null>(null)
   const bismillahUrlRef = useRef<string | null>(null)
   const lastWordKeyRef = useRef<string>('')
+  const lastActiveWordRef = useRef<{ verseKey: string; wordIdx: number } | null>(null)
+  const pendingStartSeekWordRef = useRef<{ verseKey: string; wordIdx: number } | null>(null)
+  const rangeEndHandledRef = useRef(false)
+  const pendingAyahSeekMsRef = useRef<number | null>(null)
+  const seekAttemptsRef = useRef<{ key: string; count: number }>({ key: '', count: 0 })
+  const timedAyahEndHandledRef = useRef<number>(-1)
+  const handleEndedRef = useRef<() => void>(() => {})
+  const prefetchAudioRef = useRef<HTMLAudioElement | null>(null)
+  const handleTogglePlayRef = useRef<() => void>(() => {})
+  const handleStepAyahRef = useRef<(delta: number) => void>(() => {})
+  const [hoverTip, setHoverTip] = useState<{ text: string; x: number; y: number } | null>(null)
 
+  const mergedLoadedRef = useRef(false)
   const [reciters, setReciters] = useState<AudioReciter[]>([])
   const [recitersLoading, setRecitersLoading] = useState(false)
   const [recitersError, setRecitersError] = useState<string | null>(null)
   const [selectedReciter, setSelectedReciter] = useState<AudioReciter | null>(null)
+  const selectedReciterRef = useRef<AudioReciter | null>(selectedReciter)
+  selectedReciterRef.current = selectedReciter
+  const selectedReciterUid = selectedReciter?.uid ?? null
   const [pickerOpen, setPickerOpen] = useState(false)
   const [rangeOpen, setRangeOpen] = useState(false)
   const [range, setRange] = useState<AudioRangeConfig>({ kind: 'none' })
+  const rangeRef = useRef<AudioRangeConfig>(range)
+  rangeRef.current = range
 
   const mode: PlaybackMode =
     selectedReciter && !selectedReciter.supportsAyahByAyah ? 'surah' : 'ayah'
@@ -101,12 +171,18 @@ export function QuranAudioPlayer({
   const [speed, setSpeed] = useState<number>(1)
   const [autoPlayNext, setAutoPlayNext] = useState<boolean>(true)
   const [repeatMode, setRepeatMode] = useState<AyahRepeatMode>(1)
+  const repeatModeRef = useRef<AyahRepeatMode>(repeatMode)
+  repeatModeRef.current = repeatMode
 
   const chapterFilesRef = useRef<ChapterAudioFile[]>([])
   const [ayahFiles, setAyahFiles] = useState<AyahAudioFile[]>([])
   const [versePageMap, setVersePageMap] = useState<Record<string, number>>({})
   const [playingBismillah, setPlayingBismillah] = useState<boolean>(false)
+  const playingBismillahRef = useRef<boolean>(playingBismillah)
+  playingBismillahRef.current = playingBismillah
   const [currentAyahIndex, setCurrentAyahIndex] = useState<number>(0)
+  const currentAyahIndexRef = useRef<number>(currentAyahIndex)
+  currentAyahIndexRef.current = currentAyahIndex
   const [currentSrc, setCurrentSrc] = useState<string>('')
 
   const [isLoadingStream, setIsLoadingStream] = useState<boolean>(false)
@@ -118,22 +194,55 @@ export function QuranAudioPlayer({
 
   const surahMeta = useMemo(() => getSurahByNumber(surahNumber), [surahNumber])
   const currentAyah = mode === 'ayah' ? ayahFiles[currentAyahIndex] ?? null : null
+  const currentAyahRef = useRef<AyahAudioFile | null>(currentAyah)
+  currentAyahRef.current = currentAyah
+  const lastKnownVerseKeyRef = useRef<string | null>(null)
+  if (currentAyah?.verseKey) {
+    lastKnownVerseKeyRef.current = currentAyah.verseKey
+  }
 
-  const loadReciters = useCallback(async () => {
+  const seekToAyahStart = useCallback((file: AyahAudioFile, keepPlaying: boolean) => {
+    timedAyahEndHandledRef.current = -1
+    if (file.startMs === undefined) {
+      pendingAyahSeekMsRef.current = null
+      setCurrentSrc(file.url)
+      return
+    }
+    const audio = audioRef.current
+    if (audio && stripMediaFragment(audio.src) === stripMediaFragment(file.url) && audio.readyState >= 1) {
+      pendingAyahSeekMsRef.current = null
+      setCurrentSrc(file.url)
+      audio.currentTime = file.startMs / 1000
+      if (keepPlaying) {
+        void audio.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+      }
+    } else {
+      pendingAyahSeekMsRef.current = file.startMs
+      // Native W3C Media Fragment guarantees browsers start byte-range fetch at the exact ayah
+      setCurrentSrc(withStartFragment(file.url, file.startMs))
+    }
+  }, [])
+
+  const pickDefaultReciter = (list: AudioReciter[], prev: AudioReciter | null): AudioReciter | null => {
+    // Keep the exact same object reference when the current reciter is still available
+    // so merging the full reciter directory never reloads audio or resets to ayah 1.
+    if (prev && list.some((r) => r.uid === prev.uid)) {
+      return prev
+    }
+    const alafasy = list.find((r) => r.source === 'quran-com' && /afasy/i.test(r.name))
+    const firstPrimary = list.find((r) => r.source === 'quran-com')
+    return alafasy ?? firstPrimary ?? list[0] ?? null
+  }
+
+  const loadFullReciters = useCallback(async () => {
+    if (mergedLoadedRef.current) return
     setRecitersLoading(true)
     setRecitersError(null)
     try {
       const result = await fetchMergedReciters()
+      mergedLoadedRef.current = true
       setReciters(result.reciters)
-      setSelectedReciter((prev) => {
-        if (prev && result.reciters.some((r) => r.uid === prev.uid)) return prev
-        // Default to Mishari Alafasy (primary) if present, else first primary reciter, else first available
-        const alafasy = result.reciters.find(
-          (r) => r.source === 'quran-com' && /afasy/i.test(r.name),
-        )
-        const firstPrimary = result.reciters.find((r) => r.source === 'quran-com')
-        return alafasy ?? firstPrimary ?? result.reciters[0] ?? null
-      })
+      setSelectedReciter((prev) => pickDefaultReciter(result.reciters, prev))
     } catch (err) {
       setRecitersError(
         err instanceof Error ? err.message : 'Unable to load reciters right now.',
@@ -143,6 +252,31 @@ export function QuranAudioPlayer({
     }
   }, [])
 
+  const loadReciters = useCallback(async () => {
+    setRecitersLoading(true)
+    setRecitersError(null)
+    try {
+      // Load lightweight primary directory first for instant playback; fall back immediately if empty
+      const primary = await fetchPrimaryReciters()
+      if (primary.length > 0) {
+        setReciters(primary)
+        setSelectedReciter((prev) => pickDefaultReciter(primary, prev))
+        setRecitersLoading(false)
+        return
+      }
+      await loadFullReciters()
+    } catch {
+      await loadFullReciters()
+    }
+  }, [loadFullReciters])
+
+  // Lazily fetch full merged directory (incl. MP3Quran) only when user opens the reciter picker
+  useEffect(() => {
+    if (pickerOpen && !mergedLoadedRef.current) {
+      void loadFullReciters()
+    }
+  }, [loadFullReciters, pickerOpen])
+
   // Fetch merged reciter directory when player opens for the first time
   useEffect(() => {
     if (isOpen && reciters.length === 0 && !recitersLoading) {
@@ -150,16 +284,42 @@ export function QuranAudioPlayer({
     }
   }, [isOpen, loadReciters, reciters.length, recitersLoading])
 
-  // Respond to external play requests (e.g., toolbar "Listen" or companion panel ayah "Play")
+  // Respond to external play requests (e.g., toolbar "Listen", ayah click, or drag-selected word range)
   useEffect(() => {
     if (!playRequest || lastHandledNonceRef.current === playRequest.nonce) return
     lastHandledNonceRef.current = playRequest.nonce
     pendingAutoPlayRef.current = true
+    rangeEndHandledRef.current = false
+
+    const hasExplicitRange = Boolean(playRequest.range)
+    const explicitAyahRange =
+      playRequest.range?.kind === 'ayah' ? playRequest.range : null
+
+    if (playRequest.range) {
+      setRange(playRequest.range)
+    } else if (
+      playRequest.ayahKey &&
+      rangeRef.current.kind === 'ayah' &&
+      (rangeRef.current.fromWordIdx !== undefined || rangeRef.current.toWordIdx !== undefined)
+    ) {
+      // Plain click on a single ayah clears an older word-snippet selection
+      setRange({ kind: 'none' })
+    }
+
+    if (explicitAyahRange?.fromWordIdx !== undefined) {
+      pendingStartSeekWordRef.current = {
+        verseKey: `${explicitAyahRange.fromSurah}:${explicitAyahRange.fromAyah}`,
+        wordIdx: explicitAyahRange.fromWordIdx,
+      }
+    } else {
+      pendingStartSeekWordRef.current = null
+    }
+
     setSurahNumber(playRequest.surahNumber)
     if (playRequest.ayahKey) {
       desiredAyahKeyRef.current = playRequest.ayahKey
     }
-    if (playRequest.ayahKey || playRequest.mode === 'ayah') {
+    if (playRequest.ayahKey || playRequest.mode === 'ayah' || hasExplicitRange) {
       if (selectedReciter && !selectedReciter.supportsAyahByAyah) {
         // Silently switch to a reciter supporting ayah-by-ayah when user taps a specific verse
         const ayahReady = reciters.find((r) => r.supportsAyahByAyah)
@@ -182,12 +342,49 @@ export function QuranAudioPlayer({
           desiredAyahKeyRef.current = null
           repeatCountRef.current = 0
           setCurrentAyahIndex(idx)
-          if (idx === 0 && surahNumber !== 1 && surahNumber !== 9 && bismillahUrlRef.current) {
+          const skipBismillah = explicitAyahRange?.fromWordIdx !== undefined
+          if (
+            !skipBismillah &&
+            idx === 0 &&
+            surahNumber !== 1 &&
+            surahNumber !== 9 &&
+            bismillahUrlRef.current
+          ) {
             setPlayingBismillah(true)
             setCurrentSrc(bismillahUrlRef.current)
           } else {
+            const targetFile = ayahFiles[idx]
             setPlayingBismillah(false)
-            setCurrentSrc(ayahFiles[idx].url)
+            timedAyahEndHandledRef.current = -1
+            const audio = audioRef.current
+            if (
+              audio &&
+              stripMediaFragment(audio.src) === stripMediaFragment(targetFile.url) &&
+              audio.readyState >= 1
+            ) {
+              setCurrentSrc(targetFile.url)
+              if (explicitAyahRange?.fromWordIdx !== undefined && targetFile.segments?.length) {
+                const segs = normalizeRecitationSegments(targetFile.segments)
+                audio.currentTime = findSegmentStartMs(segs, explicitAyahRange.fromWordIdx) / 1000
+                pendingStartSeekWordRef.current = null
+                pendingAyahSeekMsRef.current = null
+              } else if (targetFile.startMs !== undefined) {
+                audio.currentTime = targetFile.startMs / 1000
+                pendingAyahSeekMsRef.current = null
+              } else {
+                audio.currentTime = 0
+              }
+              void audio.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+            } else if (explicitAyahRange?.fromWordIdx !== undefined && targetFile.segments?.length) {
+              const segs = normalizeRecitationSegments(targetFile.segments)
+              const startMs = findSegmentStartMs(segs, explicitAyahRange.fromWordIdx)
+              setCurrentSrc(withStartFragment(targetFile.url, startMs))
+            } else if (targetFile.startMs !== undefined) {
+              pendingAyahSeekMsRef.current = targetFile.startMs
+              setCurrentSrc(withStartFragment(targetFile.url, targetFile.startMs))
+            } else {
+              setCurrentSrc(targetFile.url)
+            }
           }
         }
       }
@@ -310,18 +507,21 @@ export function QuranAudioPlayer({
       bismillahUrlRef.current = null
       setPlayingBismillah(false)
       onActiveWordChange?.(null)
-      setCurrentAyahIndex(0)
+      if (!desiredAyahKeyRef.current) {
+        setCurrentAyahIndex(0)
+      }
     }
   }, [onActiveWordChange, selectedReciter])
 
-  // Load audio whenever player is open and reciter / surah / mode changes
+  // Load audio whenever player is open and reciter UID / surah / mode changes
   useEffect(() => {
-    if (!isOpen || !selectedReciter) return
+    const activeReciter = selectedReciterRef.current
+    if (!isOpen || !activeReciter || !selectedReciterUid) return
 
     let cancelled = false
     const run = async () => {
       if (mode === 'surah') {
-        if (selectedReciter.source === 'quran-com') {
+        if (activeReciter.source === 'quran-com') {
           setIsLoadingStream(true)
           setError(null)
           setNotice(null)
@@ -329,7 +529,7 @@ export function QuranAudioPlayer({
           setCurrentTime(0)
           setDuration(0)
           try {
-            const files = await fetchChapterAudioFiles(selectedReciter.id)
+            const files = await fetchChapterAudioFiles(activeReciter.id)
             if (cancelled) return
             chapterFilesRef.current = files
             const match = files.find((f) => f.chapterNumber === surahNumber)
@@ -337,7 +537,7 @@ export function QuranAudioPlayer({
               setCurrentSrc(match.audioUrl)
               return
             }
-            const fbUrl = await findMp3QuranFallbackUrl(selectedReciter, surahNumber)
+            const fbUrl = await findMp3QuranFallbackUrl(activeReciter, surahNumber)
             if (cancelled) return
             if (fbUrl) {
               fallbackAttemptedRef.current = true
@@ -348,7 +548,7 @@ export function QuranAudioPlayer({
           } catch (err) {
             if (cancelled) return
             // Silently fall back only if primary audio is unavailable
-            const fbUrl = await findMp3QuranFallbackUrl(selectedReciter, surahNumber)
+            const fbUrl = await findMp3QuranFallbackUrl(activeReciter, surahNumber)
             if (cancelled) return
             if (fbUrl) {
               fallbackAttemptedRef.current = true
@@ -362,11 +562,96 @@ export function QuranAudioPlayer({
             if (!cancelled) setIsLoadingStream(false)
           }
         } else {
-          await loadSurahStream(selectedReciter, surahNumber)
+          await loadSurahStream(activeReciter, surahNumber)
         }
       } else {
-        // Always play ayah-by-ayah when available
-        if (selectedReciter.ayahRecitationId === null) {
+        // Ayah-by-ayah playback priority (ALL 13 current Haramain imams have real per-ayah audio + word timestamps):
+        // 0. Hugging Face `zaibihsn/Quranic-Recitation-Data` (zero-bleed per-ayah Opus + acoustic word timestamps)
+        if (activeReciter.hfFolder) {
+          const hfFolder = activeReciter.hfFolder
+          setIsLoadingStream(true)
+          setError(null)
+          setNotice(null)
+          repeatCountRef.current = 0
+          timedAyahEndHandledRef.current = -1
+          pendingAyahSeekMsRef.current = null
+          if (
+            pendingStartSeekWordRef.current &&
+            Number(pendingStartSeekWordRef.current.verseKey.split(':')[0]) !== surahNumber
+          ) {
+            pendingStartSeekWordRef.current = null
+          }
+          setCurrentTime(0)
+          setDuration(0)
+
+          try {
+            const needsBismillahLookup = surahNumber !== 1 && surahNumber !== 9
+            const [files, pageMap, fatihahFiles] = await Promise.all([
+              fetchHfVerseAudioByChapter(hfFolder, surahNumber),
+              fetchChapterVersePages(surahNumber).catch(() => ({} as Record<string, number>)),
+              needsBismillahLookup
+                ? fetchHfVerseAudioByChapter(hfFolder, 1).catch(() => [])
+                : Promise.resolve([]),
+            ])
+            if (cancelled) return
+            if (files.length === 0) {
+              throw new Error('No ayah audio files returned for this surah.')
+            }
+            setVersePageMap((prev) => ({ ...prev, ...pageMap }))
+            setAyahFiles(files)
+            const targetKey = desiredAyahKeyRef.current
+            const matchesCurrentSurah =
+              Boolean(targetKey) && Number(targetKey?.split(':')[0]) === surahNumber
+            const foundIdx =
+              matchesCurrentSurah && targetKey
+                ? files.findIndex((f) => f.verseKey === targetKey)
+                : -1
+            const idx = foundIdx >= 0 ? foundIdx : 0
+            if (matchesCurrentSurah) {
+              desiredAyahKeyRef.current = null
+            }
+            setCurrentAyahIndex(idx)
+            const bismillahAyah = needsBismillahLookup
+              ? fatihahFiles.find((f) => f.verseKey === '1:1') ?? null
+              : null
+            if (bismillahAyah) {
+              bismillahUrlRef.current = bismillahAyah.url
+            } else if (surahNumber === 1) {
+              bismillahUrlRef.current = files.find((f) => f.verseKey === '1:1')?.url ?? null
+            }
+            const skipBismillah = pendingStartSeekWordRef.current !== null
+            const targetFile = files[idx]
+            const pendingWord = pendingStartSeekWordRef.current
+            const hasWordSeek =
+              pendingWord !== null &&
+              pendingWord.verseKey === targetFile.verseKey &&
+              Boolean(targetFile.segments?.length)
+            if (!skipBismillah && idx === 0 && bismillahAyah) {
+              setPlayingBismillah(true)
+              setCurrentSrc(bismillahAyah.url)
+            } else if (hasWordSeek && pendingWord) {
+              const segs = normalizeRecitationSegments(targetFile.segments)
+              const startMs = findSegmentStartMs(segs, pendingWord.wordIdx)
+              setPlayingBismillah(false)
+              setCurrentSrc(withStartFragment(targetFile.url, startMs))
+            } else {
+              setPlayingBismillah(false)
+              setCurrentSrc(targetFile.url)
+            }
+          } catch (err) {
+            if (cancelled) return
+            setAyahFiles([])
+            setPlayingBismillah(false)
+            setCurrentSrc('')
+            setIsPlaying(false)
+            setError(err instanceof Error ? err.message : 'Unable to load ayah audio.')
+          } finally {
+            if (!cancelled) setIsLoadingStream(false)
+          }
+          return
+        }
+
+        if (activeReciter.ayahRecitationId === null) {
           return
         }
 
@@ -380,10 +665,10 @@ export function QuranAudioPlayer({
         try {
           const needsBismillahLookup = surahNumber !== 1 && surahNumber !== 9
           const [files, pageMap, fatihahFiles] = await Promise.all([
-            fetchAyahAudioByChapter(selectedReciter.ayahRecitationId, surahNumber),
+            fetchAyahAudioByChapter(activeReciter.ayahRecitationId, surahNumber),
             fetchChapterVersePages(surahNumber).catch(() => ({} as Record<string, number>)),
             needsBismillahLookup
-              ? fetchAyahAudioByChapter(selectedReciter.ayahRecitationId, 1).catch(() => [])
+              ? fetchAyahAudioByChapter(activeReciter.ayahRecitationId, 1).catch(() => [])
               : Promise.resolve([]),
           ])
           if (cancelled) return
@@ -414,12 +699,24 @@ export function QuranAudioPlayer({
             const first = files.find((f) => f.verseKey === '1:1')
             bismillahUrlRef.current = first?.url ?? null
           }
-          if (idx === 0 && bismillahAudioUrl) {
+          const skipBismillah = pendingStartSeekWordRef.current !== null
+          const targetFile = files[idx]
+          const pendingWord = pendingStartSeekWordRef.current
+          const hasWordSeek =
+            pendingWord !== null &&
+            pendingWord.verseKey === targetFile.verseKey &&
+            Boolean(targetFile.segments?.length)
+          if (!skipBismillah && idx === 0 && bismillahAudioUrl) {
             setPlayingBismillah(true)
             setCurrentSrc(bismillahAudioUrl)
+          } else if (hasWordSeek && pendingWord) {
+            const segs = normalizeRecitationSegments(targetFile.segments)
+            const startMs = findSegmentStartMs(segs, pendingWord.wordIdx)
+            setPlayingBismillah(false)
+            setCurrentSrc(withStartFragment(targetFile.url, startMs))
           } else {
             setPlayingBismillah(false)
-            setCurrentSrc(files[idx].url)
+            setCurrentSrc(targetFile.url)
           }
         } catch (err) {
           if (cancelled) return
@@ -438,7 +735,7 @@ export function QuranAudioPlayer({
     return () => {
       cancelled = true
     }
-  }, [isOpen, loadSurahStream, mode, selectedReciter, surahNumber])
+  }, [isOpen, loadSurahStream, mode, seekToAyahStart, selectedReciterUid, surahNumber])
 
   // High-frequency (60fps) word-by-word tracking from recitation millisecond segments
   const activeSegments = useMemo<NormalizedSegment[]>(() => {
@@ -452,35 +749,223 @@ export function QuranAudioPlayer({
   activeSegmentsRef.current = activeSegments
   activeWordVerseKeyRef.current = activeWordVerseKey
 
+  const ayahFilesRef = useRef<AyahAudioFile[]>(ayahFiles)
+  ayahFilesRef.current = ayahFiles
+
+  const applyPendingStartSeek = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio || audio.readyState < 1 || audio.seeking) return false
+    // Always prioritize exact word-level seek (drag-selected range) over whole-ayah start seek
+    const pending = pendingStartSeekWordRef.current
+    const vKey = activeWordVerseKeyRef.current
+    const segs = activeSegmentsRef.current
+    if (pending && pending.verseKey === vKey) {
+      if (segs.length === 0) {
+        // Imam has no word-level timestamps for this ayah — clear stale word seek so playback starts cleanly at the ayah
+        pendingStartSeekWordRef.current = null
+      } else {
+        const rawTargetSec = findSegmentStartMs(segs, pending.wordIdx) / 1000
+        const targetSec =
+          Number.isFinite(audio.duration) && audio.duration > 0 && rawTargetSec >= audio.duration - 0.05
+            ? Math.max(0, audio.duration - 0.25)
+            : rawTargetSec
+        const isSeekable = isAudioTimeSeekable(audio, targetSec)
+        const attemptKey = `${stripMediaFragment(audio.src)}|${targetSec.toFixed(2)}`
+        const attempts = seekAttemptsRef.current.key === attemptKey ? seekAttemptsRef.current.count : 0
+        if (Math.abs(audio.currentTime - targetSec) <= 0.25) {
+          pendingStartSeekWordRef.current = null
+          pendingAyahSeekMsRef.current = null
+          seekAttemptsRef.current = { key: '', count: 0 }
+          return true
+        }
+        // Wait until the browser's seekable range actually covers targetSec (prevents clamping to 0:00 & looping)
+        if (!isSeekable) {
+          if (audio.readyState >= 3 && attempts >= 3) {
+            pendingStartSeekWordRef.current = null
+            seekAttemptsRef.current = { key: '', count: 0 }
+            return true
+          }
+          return false
+        }
+        if (attempts >= 3) {
+          pendingStartSeekWordRef.current = null
+          seekAttemptsRef.current = { key: '', count: 0 }
+          return true
+        }
+        seekAttemptsRef.current = { key: attemptKey, count: attempts + 1 }
+        rangeEndHandledRef.current = false
+        timedAyahEndHandledRef.current = -1
+        try {
+          audio.currentTime = targetSec
+        } catch {
+          return false
+        }
+        return false // Still seeking — caller must wait for onSeeked before calling play()
+      }
+    }
+    const pendingMs = pendingAyahSeekMsRef.current
+    if (pendingMs !== null) {
+      const targetSec = pendingMs / 1000
+      if (Math.abs(audio.currentTime - targetSec) <= 0.75) {
+        pendingAyahSeekMsRef.current = null
+        seekAttemptsRef.current = { key: '', count: 0 }
+        return true
+      }
+      if (!isAudioTimeSeekable(audio, targetSec)) {
+        return false
+      }
+      const attemptKey = `${stripMediaFragment(audio.src)}|ms:${targetSec.toFixed(2)}`
+      const attempts = seekAttemptsRef.current.key === attemptKey ? seekAttemptsRef.current.count : 0
+      if (attempts >= 3) {
+        pendingAyahSeekMsRef.current = null
+        seekAttemptsRef.current = { key: '', count: 0 }
+        return true
+      }
+      seekAttemptsRef.current = { key: attemptKey, count: attempts + 1 }
+      timedAyahEndHandledRef.current = -1
+      try {
+        audio.currentTime = targetSec
+      } catch {
+        return false
+      }
+      return false // Still seeking — caller must wait for onSeeked before calling play()
+    }
+    return true
+  }, [])
+
   const syncWordNow = useCallback(() => {
     const audio = audioRef.current
+    const currFile = currentAyahRef.current
+    if (!audio || !currFile) return
+    // Guard against stale audio.currentTime from the previous ayah or an in-flight seek
+    if (stripMediaFragment(audio.src) !== stripMediaFragment(currFile.url) || audio.readyState < 1 || audio.seeking) return
+
+    if (pendingAyahSeekMsRef.current !== null) {
+      applyPendingStartSeek()
+      return
+    }
+
+    if (pendingStartSeekWordRef.current?.verseKey === activeWordVerseKeyRef.current) {
+      applyPendingStartSeek()
+      return
+    }
+
+    // Track timed full-surah ayah boundaries (MP3Quran `ayat_timing`)
+    if (currFile.endMs !== undefined && !playingBismillahRef.current) {
+      const ms = audio.currentTime * 1000
+      // Directly lock active ayah to live playback time during normal continuous playback
+      if (repeatModeRef.current === 1 && rangeRef.current.kind !== 'ayah') {
+        const files = ayahFilesRef.current
+        const liveIdx = files.findIndex(
+          (f) => f.startMs !== undefined && f.endMs !== undefined && ms >= f.startMs && ms < f.endMs,
+        )
+        if (liveIdx >= 0 && liveIdx !== currentAyahIndexRef.current) {
+          timedAyahEndHandledRef.current = -1
+          setCurrentAyahIndex(liveIdx)
+          return
+        }
+      }
+      if (
+        ms >= currFile.endMs - 15 &&
+        timedAyahEndHandledRef.current !== currFile.ayahNumber
+      ) {
+        timedAyahEndHandledRef.current = currFile.ayahNumber
+        handleEndedRef.current()
+        return
+      }
+      // Fall through so word-by-word pop-out & drag-select range cutoff run for timed imams too
+    }
+
     const segs = activeSegmentsRef.current
     const vKey = activeWordVerseKeyRef.current
-    if (!audio || !vKey || segs.length === 0) {
+    if (!vKey || segs.length === 0) {
       if (lastWordKeyRef.current !== '') {
         lastWordKeyRef.current = ''
         onActiveWordChange?.(null)
       }
       return
     }
+
+    if (pendingStartSeekWordRef.current?.verseKey === vKey && audio.readyState >= 1) {
+      applyPendingStartSeek()
+    }
+
     const ms = audio.currentTime * 1000
+
+    // Enforce exact end-word cutoff for drag-selected word ranges
+    const activeRange = rangeRef.current
+    if (
+      activeRange.kind === 'ayah' &&
+      activeRange.toWordIdx !== undefined &&
+      !playingBismillahRef.current &&
+      !rangeEndHandledRef.current &&
+      vKey === `${activeRange.toSurah}:${activeRange.toAyah}`
+    ) {
+      const endMs = findSegmentEndMs(segs, activeRange.toWordIdx)
+      if (endMs !== null && ms >= endMs + 40) {
+        rangeEndHandledRef.current = true
+        if (activeRange.loop) {
+          const startKey = `${activeRange.fromSurah}:${activeRange.fromAyah}`
+          const startWord = activeRange.fromWordIdx ?? 0
+          if (startKey === vKey) {
+            const startMs = findSegmentStartMs(segs, startWord)
+            audio.currentTime = startMs / 1000
+            rangeEndHandledRef.current = false
+            void audio.play().catch(() => setIsPlaying(false))
+            return
+          }
+          pendingAutoPlayRef.current = true
+          pendingStartSeekWordRef.current =
+            activeRange.fromWordIdx !== undefined
+              ? { verseKey: startKey, wordIdx: startWord }
+              : null
+          const files = ayahFilesRef.current
+          if (files[0]?.surahNumber === activeRange.fromSurah) {
+            const startIdx = Math.max(0, files.findIndex((f) => f.verseKey === startKey))
+            setPlayingBismillah(false)
+            setCurrentAyahIndex(startIdx)
+            setCurrentSrc(files[startIdx].url)
+          } else {
+            desiredAyahKeyRef.current = startKey
+            setSurahNumber(activeRange.fromSurah)
+          }
+          return
+        }
+        pendingAutoPlayRef.current = false
+        audio.pause()
+        setIsPlaying(false)
+        return
+      }
+    }
+
     const hit = findActiveWordHighlight(segs, ms, vKey)
+    if (hit) {
+      lastActiveWordRef.current = { verseKey: hit.verseKey, wordIdx: hit.startIdx }
+    }
     const nextKey = hit ? `${hit.verseKey}:${hit.startIdx}-${hit.endIdx}` : ''
     if (nextKey !== lastWordKeyRef.current) {
       lastWordKeyRef.current = nextKey
       onActiveWordChange?.(hit)
     }
-  }, [onActiveWordChange])
+  }, [applyPendingStartSeek, onActiveWordChange])
 
   // Clear stale word highlight immediately when switching verses
   useEffect(() => {
     lastWordKeyRef.current = ''
+    if (lastActiveWordRef.current?.verseKey !== activeWordVerseKey && activeWordVerseKey) {
+      lastActiveWordRef.current = null
+    }
     onActiveWordChange?.(null)
   }, [activeWordVerseKey, onActiveWordChange])
 
-  // Continuous rAF loop while playing (never terminates on transient buffering)
+  // Continuous rAF loop while playing (tracks both word segments & timed ayah boundaries)
+  const hasTimedAyah = currentAyah?.endMs !== undefined
   useEffect(() => {
-    if (!isOpen || mode !== 'ayah' || !activeWordVerseKey || activeSegments.length === 0) {
+    if (
+      !isOpen ||
+      mode !== 'ayah' ||
+      (!hasTimedAyah && (!activeWordVerseKey || activeSegments.length === 0))
+    ) {
       return
     }
 
@@ -497,7 +982,7 @@ export function QuranAudioPlayer({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [activeSegments, activeWordVerseKey, currentSrc, isOpen, isPlaying, mode, syncWordNow])
+  }, [activeSegments, activeWordVerseKey, currentSrc, hasTimedAyah, isOpen, isPlaying, mode, syncWordNow])
 
   // Clear active word highlight on unmount
   useEffect(() => {
@@ -506,16 +991,20 @@ export function QuranAudioPlayer({
     }
   }, [onActiveWordChange])
 
-  // Sync <audio> src & auto-play when requested
+  // Sync <audio> src & auto-play when requested (never start playing at 0:00 while a seek is pending)
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !currentSrc || !isOpen) return
-    if (audio.src !== currentSrc) {
+    if (stripMediaFragment(audio.src) !== stripMediaFragment(currentSrc)) {
       audio.src = currentSrc
       audio.playbackRate = speed
+      rangeEndHandledRef.current = false
+      seekAttemptsRef.current = { key: '', count: 0 }
       audio.load()
     }
-    if (pendingAutoPlayRef.current) {
+    const hasPendingSeek =
+      pendingStartSeekWordRef.current !== null || pendingAyahSeekMsRef.current !== null
+    if (pendingAutoPlayRef.current && !hasPendingSeek) {
       audio
         .play()
         .then(() => {
@@ -529,6 +1018,91 @@ export function QuranAudioPlayer({
     }
   }, [currentSrc, isOpen, speed])
 
+  // Sync drag-selected word range directly into the always-shown audio bar (ready when Play is pressed)
+  const lastSelectionRef = useRef<WordSelectionRange | null | undefined>(undefined)
+  useEffect(() => {
+    if (lastSelectionRef.current === selectedWordRange) return
+    lastSelectionRef.current = selectedWordRange
+    if (!selectedWordRange) {
+      if (
+        rangeRef.current.kind === 'ayah' &&
+        (rangeRef.current.fromWordIdx !== undefined || rangeRef.current.toWordIdx !== undefined)
+      ) {
+        pendingStartSeekWordRef.current = null
+        rangeEndHandledRef.current = false
+        setRange({ kind: 'none' })
+      }
+      return
+    }
+
+    const startKey = selectedWordRange.from.verseKey
+    const nextRange: AudioRangeConfig = {
+      kind: 'ayah',
+      fromSurah: selectedWordRange.from.surahNumber,
+      fromAyah: selectedWordRange.from.ayahNumber,
+      fromWordIdx: selectedWordRange.from.wordIdx,
+      toSurah: selectedWordRange.to.surahNumber,
+      toAyah: selectedWordRange.to.ayahNumber,
+      toWordIdx: selectedWordRange.to.wordIdx,
+      loop: rangeRef.current.kind === 'ayah' ? rangeRef.current.loop : false,
+    }
+    setRange(nextRange)
+    pendingAyahSeekMsRef.current = null
+    pendingStartSeekWordRef.current = {
+      verseKey: startKey,
+      wordIdx: selectedWordRange.from.wordIdx,
+    }
+    rangeEndHandledRef.current = false
+    pendingAutoPlayRef.current = false
+    setPlayingBismillah(false)
+
+    if (selectedReciter && !selectedReciter.supportsAyahByAyah) {
+      const ayahReady = reciters.find((r) => r.supportsAyahByAyah)
+      if (ayahReady) setSelectedReciter(ayahReady)
+    }
+
+    if (
+      mode === 'ayah' &&
+      surahNumber === selectedWordRange.from.surahNumber &&
+      ayahFiles.length > 0 &&
+      ayahFiles[0].surahNumber === selectedWordRange.from.surahNumber
+    ) {
+      const idx = ayahFiles.findIndex((f) => f.verseKey === startKey)
+      if (idx >= 0) {
+        desiredAyahKeyRef.current = null
+        setCurrentAyahIndex(idx)
+        const targetFile = ayahFiles[idx]
+        if (targetFile.startMs !== undefined && !targetFile.segments?.length) {
+          seekToAyahStart(targetFile, false)
+        } else {
+          const audio = audioRef.current
+          const targetSegs = normalizeRecitationSegments(targetFile.segments)
+          const wordStartMs = findSegmentStartMs(targetSegs, selectedWordRange.from.wordIdx)
+          if (
+            audio &&
+            stripMediaFragment(audio.src) === stripMediaFragment(targetFile.url) &&
+            audio.readyState >= 1 &&
+            audio.seekable.length > 0
+          ) {
+            setCurrentSrc(targetFile.url)
+            const targetSec = wordStartMs / 1000
+            if (Math.abs(audio.currentTime - targetSec) > 0.2) {
+              audio.currentTime = targetSec
+            } else {
+              pendingStartSeekWordRef.current = null
+            }
+            pendingAyahSeekMsRef.current = null
+          } else {
+            setCurrentSrc(withStartFragment(targetFile.url, wordStartMs))
+          }
+        }
+      }
+    } else {
+      desiredAyahKeyRef.current = startKey
+      setSurahNumber(selectedWordRange.from.surahNumber)
+    }
+  }, [ayahFiles, mode, reciters, seekToAyahStart, selectedReciter, selectedWordRange, surahNumber])
+
   const handleTogglePlay = async () => {
     const audio = audioRef.current
     if (!audio) return
@@ -541,12 +1115,55 @@ export function QuranAudioPlayer({
     if (!currentSrc) {
       if (selectedReciter) {
         pendingAutoPlayRef.current = true
-        void loadSurahStream(selectedReciter, surahNumber)
+        // Never fall back to the full-surah stream loader while in ayah-by-ayah mode
+        if (mode === 'surah') {
+          void loadSurahStream(selectedReciter, surahNumber)
+        }
       }
       return
     }
     try {
       pendingAutoPlayRef.current = true
+      rangeEndHandledRef.current = false
+      const hasPendingSeek =
+        pendingStartSeekWordRef.current !== null || pendingAyahSeekMsRef.current !== null
+      if (hasPendingSeek) {
+        const readyToPlay = applyPendingStartSeek()
+        if (!readyToPlay) {
+          // Wait for onSeeked to fire at the exact ayah/word before emitting audio
+          return
+        }
+      } else {
+        // When replaying or starting a drag-selected word range, always jump back to the selected start word
+        const activeRange = rangeRef.current
+        const currFile = currentAyahRef.current
+        if (
+          activeRange.kind === 'ayah' &&
+          activeRange.fromWordIdx !== undefined &&
+          currFile &&
+          currFile.verseKey === `${activeRange.fromSurah}:${activeRange.fromAyah}` &&
+          currFile.segments?.length &&
+          audio.readyState >= 1
+        ) {
+          const segs = normalizeRecitationSegments(currFile.segments)
+          const startSec = findSegmentStartMs(segs, activeRange.fromWordIdx) / 1000
+          const isSameVerseRange =
+            activeRange.toSurah === activeRange.fromSurah &&
+            activeRange.toAyah === activeRange.fromAyah
+          const endSec =
+            isSameVerseRange && activeRange.toWordIdx !== undefined
+              ? (findSegmentEndMs(segs, activeRange.toWordIdx) ?? Infinity) / 1000
+              : Infinity
+          if (audio.currentTime < startSec - 0.1 || audio.currentTime >= endSec - 0.05) {
+            pendingStartSeekWordRef.current = {
+              verseKey: currFile.verseKey,
+              wordIdx: activeRange.fromWordIdx,
+            }
+            audio.currentTime = startSec
+            return
+          }
+        }
+      }
       await audio.play()
       setIsPlaying(true)
       setError(null)
@@ -590,6 +1207,11 @@ export function QuranAudioPlayer({
     }
 
     const startKey = `${nextRange.fromSurah}:${nextRange.fromAyah}`
+    rangeEndHandledRef.current = false
+    pendingStartSeekWordRef.current =
+      nextRange.fromWordIdx !== undefined
+        ? { verseKey: startKey, wordIdx: nextRange.fromWordIdx }
+        : null
 
     if (
       mode === 'ayah' &&
@@ -613,7 +1235,7 @@ export function QuranAudioPlayer({
         setCurrentSrc(bismillahUrlRef.current)
       } else {
         setPlayingBismillah(false)
-        setCurrentSrc(ayahFiles[idx].url)
+        seekToAyahStart(ayahFiles[idx], true)
       }
     } else {
       desiredAyahKeyRef.current = startKey
@@ -699,7 +1321,7 @@ export function QuranAudioPlayer({
     pendingAutoPlayRef.current = isPlaying
     setPlayingBismillah(false)
     setCurrentAyahIndex(nextIdx)
-    setCurrentSrc(ayahFiles[nextIdx].url)
+    seekToAyahStart(ayahFiles[nextIdx], isPlaying)
     onActiveAyahChange?.(
       ayahFiles[nextIdx].verseKey,
       versePageMap[ayahFiles[nextIdx].verseKey],
@@ -714,7 +1336,7 @@ export function QuranAudioPlayer({
         setPlayingBismillah(false)
         if (ayahFiles[0]) {
           setCurrentAyahIndex(0)
-          setCurrentSrc(ayahFiles[0].url)
+          seekToAyahStart(ayahFiles[0], true)
         } else {
           setIsPlaying(false)
         }
@@ -724,7 +1346,10 @@ export function QuranAudioPlayer({
       if (repeatMode === 'inf' || repeatCountRef.current < repeatMode) {
         const audio = audioRef.current
         if (audio) {
-          audio.currentTime = 0
+          timedAyahEndHandledRef.current = -1
+          const startSec =
+            currentAyah?.startMs !== undefined ? currentAyah.startMs / 1000 : 0
+          audio.currentTime = startSec
           void audio.play().catch(() => setIsPlaying(false))
         }
         return
@@ -744,13 +1369,14 @@ export function QuranAudioPlayer({
                 ayahFiles.findIndex((f) => f.verseKey === startKey),
               )
               setCurrentAyahIndex(startIdx)
-              setCurrentSrc(ayahFiles[startIdx].url)
+              seekToAyahStart(ayahFiles[startIdx], true)
             } else {
               desiredAyahKeyRef.current = startKey
               setSurahNumber(range.fromSurah)
             }
           } else {
             pendingAutoPlayRef.current = false
+            audioRef.current?.pause()
             setIsPlaying(false)
           }
           return
@@ -759,9 +1385,18 @@ export function QuranAudioPlayer({
 
       if (currentAyahIndex + 1 < ayahFiles.length) {
         const nextIdx = currentAyahIndex + 1
+        const nextFile = ayahFiles[nextIdx]
         pendingAutoPlayRef.current = true
+        rangeEndHandledRef.current = false
+        timedAyahEndHandledRef.current = -1
         setCurrentAyahIndex(nextIdx)
-        setCurrentSrc(ayahFiles[nextIdx].url)
+        // Timed full-surah streams already share the same playing <audio> element — advance without reloading!
+        if (
+          nextFile.startMs === undefined ||
+          stripMediaFragment(currentSrc) !== stripMediaFragment(nextFile.url)
+        ) {
+          seekToAyahStart(nextFile, true)
+        }
         return
       }
 
@@ -819,6 +1454,7 @@ export function QuranAudioPlayer({
       setIsPlaying(false)
     }
   }
+  handleEndedRef.current = handleEnded
 
   const handleAudioError = async () => {
     // Stream-level fallback for Full Surah mode on primary Quran.com URLs
@@ -844,8 +1480,21 @@ export function QuranAudioPlayer({
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const targetTime = Number(e.target.value)
     if (audioRef.current && Number.isFinite(targetTime)) {
+      pendingAyahSeekMsRef.current = null
+      pendingStartSeekWordRef.current = null
       audioRef.current.currentTime = targetTime
       setCurrentTime(targetTime)
+      timedAyahEndHandledRef.current = -1
+      // Snap active ayah to match scrubbed timestamp on timed full-surah streams
+      if (ayahFiles[0]?.startMs !== undefined) {
+        const ms = targetTime * 1000
+        const matchIdx = ayahFiles.findIndex(
+          (f) => f.startMs !== undefined && f.endMs !== undefined && ms >= f.startMs && ms <= f.endMs,
+        )
+        if (matchIdx >= 0 && matchIdx !== currentAyahIndex) {
+          setCurrentAyahIndex(matchIdx)
+        }
+      }
       syncWordNow()
     }
   }
@@ -859,7 +1508,19 @@ export function QuranAudioPlayer({
       return
     }
     pendingAutoPlayRef.current = true
-    if (mode === 'ayah' && selectedReciter.ayahRecitationId !== null) {
+    if (selectedReciter.hfFolder) {
+      const hfFolder = selectedReciter.hfFolder
+      setIsLoadingStream(true)
+      setPlayingBismillah(false)
+      void fetchHfVerseAudioByChapter(hfFolder, surahNumber)
+        .then((files) => {
+          setAyahFiles(files)
+          const idx = Math.min(currentAyahIndex, Math.max(0, files.length - 1))
+          if (files[idx]) setCurrentSrc(files[idx].url)
+        })
+        .catch(() => setError('Unable to load ayah audio right now.'))
+        .finally(() => setIsLoadingStream(false))
+    } else if (mode === 'ayah' && selectedReciter.ayahRecitationId !== null) {
       setIsLoadingStream(true)
       setPlayingBismillah(false)
       void fetchAyahAudioByChapter(selectedReciter.ayahRecitationId, surahNumber)
@@ -875,6 +1536,84 @@ export function QuranAudioPlayer({
     }
   }
 
+  handleTogglePlayRef.current = () => {
+    void handleTogglePlay()
+  }
+  handleStepAyahRef.current = handleStepAyah
+
+  // Gapless next-ayah prefetch while playing individual ayah files
+  useEffect(() => {
+    if (!isOpen || mode !== 'ayah' || !isPlaying) return
+    const nextFile = playingBismillah ? ayahFiles[0] : ayahFiles[currentAyahIndex + 1]
+    if (!nextFile?.url) return
+    const nextUrl = stripMediaFragment(nextFile.url)
+    if (!nextUrl || nextUrl === stripMediaFragment(currentSrc)) return
+    let preloader = prefetchAudioRef.current
+    if (!preloader) {
+      preloader = new Audio()
+      preloader.preload = 'auto'
+      prefetchAudioRef.current = preloader
+    }
+    if (stripMediaFragment(preloader.src) !== nextUrl) {
+      preloader.src = nextUrl
+      preloader.load()
+    }
+  }, [ayahFiles, currentAyahIndex, currentSrc, isOpen, isPlaying, mode, playingBismillah])
+
+  // Keyboard shortcuts on the active audio player: Space (play/pause), [ / ] (prev/next ayah)
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'A' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      if (e.key === ' ') {
+        e.preventDefault()
+        handleTogglePlayRef.current()
+      } else if (e.key === '[' && mode === 'ayah') {
+        e.preventDefault()
+        handleStepAyahRef.current(-1)
+      } else if (e.key === ']' && mode === 'ayah') {
+        e.preventDefault()
+        handleStepAyahRef.current(1)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, mode])
+
+  useEffect(() => {
+    if (!isOpen) setHoverTip(null)
+  }, [isOpen])
+
+  const handleDockPointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    const target = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-mushaf-tip]')
+    if (!target) {
+      setHoverTip((prev) => (prev ? null : prev))
+      return
+    }
+    const text = target.getAttribute('data-mushaf-tip')
+    if (!text) {
+      setHoverTip((prev) => (prev ? null : prev))
+      return
+    }
+    setHoverTip({ text, x: e.clientX, y: e.clientY })
+  }, [])
+
+  const handleDockPointerLeave = useCallback(() => {
+    setHoverTip(null)
+  }, [])
+
   const handleClose = () => {
     pendingAutoPlayRef.current = false
     audioRef.current?.pause()
@@ -883,7 +1622,7 @@ export function QuranAudioPlayer({
     setPickerOpen(false)
     setRangeOpen(false)
     onActiveAyahChange?.(null)
-    onClose()
+    onClose?.()
   }
 
   if (!isOpen) {
@@ -906,27 +1645,96 @@ export function QuranAudioPlayer({
       : currentAyahIndex >= ayahFiles.length - 1 && surahNumber >= 114
 
   return (
-    <section className="qap-dock" aria-label="Quran audio player">
+    <section
+      className="qap-dock"
+      aria-label="Quran audio player"
+      onPointerMove={handleDockPointerMove}
+      onPointerLeave={handleDockPointerLeave}
+      onPointerDown={handleDockPointerLeave}
+    >
       <audio
         ref={audioRef}
-        preload="metadata"
+        preload={mode === 'ayah' ? 'auto' : 'metadata'}
         onTimeUpdate={(e) => {
           setCurrentTime(e.currentTarget.currentTime)
           syncWordNow()
         }}
         onLoadedMetadata={(e) => {
-          setDuration(e.currentTarget.duration || 0)
-          e.currentTarget.playbackRate = speed
+          const el = e.currentTarget
+          setDuration(el.duration || 0)
+          el.playbackRate = speed
+          const ready = applyPendingStartSeek()
+          if (ready && pendingAutoPlayRef.current && el.paused) {
+            void el.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+          }
+        }}
+        onProgress={(e) => {
+          const el = e.currentTarget
+          if (pendingStartSeekWordRef.current === null && pendingAyahSeekMsRef.current === null) {
+            return
+          }
+          const ready = applyPendingStartSeek()
+          if (ready && pendingAutoPlayRef.current && el.paused) {
+            void el.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+          }
+        }}
+        onCanPlay={(e) => {
+          const el = e.currentTarget
+          const ready = applyPendingStartSeek()
+          if (ready && pendingAutoPlayRef.current && el.paused) {
+            void el.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+          }
+        }}
+        onCanPlayThrough={(e) => {
+          const el = e.currentTarget
+          if (pendingStartSeekWordRef.current === null && pendingAyahSeekMsRef.current === null) {
+            return
+          }
+          const ready = applyPendingStartSeek()
+          if (ready && pendingAutoPlayRef.current && el.paused) {
+            void el.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+          }
         }}
         onPlay={() => {
           setIsPlaying(true)
-          syncWordNow()
+          rangeEndHandledRef.current = false
+          const ready = applyPendingStartSeek()
+          if (ready) {
+            syncWordNow()
+          }
         }}
         onPlaying={() => {
           setIsPlaying(true)
           syncWordNow()
         }}
-        onSeeked={syncWordNow}
+        onSeeked={() => {
+          rangeEndHandledRef.current = false
+          const audio = audioRef.current
+          if (audio && pendingAyahSeekMsRef.current !== null) {
+            if (Math.abs(audio.currentTime - pendingAyahSeekMsRef.current / 1000) <= 1.5) {
+              pendingAyahSeekMsRef.current = null
+              seekAttemptsRef.current = { key: '', count: 0 }
+            }
+          }
+          if (audio && pendingStartSeekWordRef.current) {
+            const segs = activeSegmentsRef.current
+            if (segs.length > 0 && pendingStartSeekWordRef.current.verseKey === activeWordVerseKeyRef.current) {
+              const targetSec = findSegmentStartMs(segs, pendingStartSeekWordRef.current.wordIdx) / 1000
+              if (Math.abs(audio.currentTime - targetSec) <= 1.5) {
+                pendingStartSeekWordRef.current = null
+                seekAttemptsRef.current = { key: '', count: 0 }
+              }
+            }
+          }
+          if (pendingAyahSeekMsRef.current !== null || pendingStartSeekWordRef.current !== null) {
+            // Do not re-enter applyPendingStartSeek synchronously from onSeeked — wait for onProgress / onCanPlayThrough
+            return
+          }
+          if (audio && pendingAutoPlayRef.current && audio.paused) {
+            void audio.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false))
+          }
+          syncWordNow()
+        }}
         onPause={() => setIsPlaying(false)}
         onEnded={handleEnded}
         onError={() => void handleAudioError()}
@@ -940,6 +1748,48 @@ export function QuranAudioPlayer({
           loading={recitersLoading}
           error={recitersError}
           onSelect={(rec) => {
+            const resumeKey = currentAyahRef.current?.verseKey ?? lastKnownVerseKeyRef.current
+            if (resumeKey) {
+              desiredAyahKeyRef.current = resumeKey
+            }
+            const targetSupportsWords =
+              rec.source === 'quran-com' || Boolean(rec.hfFolder)
+            const audio = audioRef.current
+            const activeRange = rangeRef.current
+            const liveWordForResume =
+              resumeKey && lastActiveWordRef.current?.verseKey === resumeKey
+                ? lastActiveWordRef.current.wordIdx
+                : null
+            if (targetSupportsWords && resumeKey && liveWordForResume !== null && liveWordForResume > 0) {
+              // Resume at the exact word the previous imam was reciting
+              pendingStartSeekWordRef.current = {
+                verseKey: resumeKey,
+                wordIdx: liveWordForResume,
+              }
+            } else if (
+              targetSupportsWords &&
+              activeRange.kind === 'ayah' &&
+              activeRange.fromWordIdx !== undefined &&
+              resumeKey === `${activeRange.fromSurah}:${activeRange.fromAyah}`
+            ) {
+              pendingStartSeekWordRef.current = {
+                verseKey: resumeKey,
+                wordIdx: activeRange.fromWordIdx,
+              }
+            } else {
+              pendingStartSeekWordRef.current = null
+            }
+            if (audio) {
+              audio.pause()
+              audio.removeAttribute('src')
+              audio.load()
+            }
+            pendingAutoPlayRef.current = isPlaying
+            timedAyahEndHandledRef.current = -1
+            rangeEndHandledRef.current = false
+            pendingAyahSeekMsRef.current = null
+            seekAttemptsRef.current = { key: '', count: 0 }
+            setCurrentSrc('')
             setSelectedReciter(rec)
             setError(null)
             setNotice(null)
@@ -947,9 +1797,8 @@ export function QuranAudioPlayer({
             if (!rec.supportsAyahByAyah && range.kind === 'ayah') {
               setRange({ kind: 'none' })
             }
-            pendingAutoPlayRef.current = true
           }}
-          onRetry={() => void loadReciters()}
+          onRetry={() => void loadFullReciters()}
           onClose={() => setPickerOpen(false)}
         />
       )}
@@ -1013,7 +1862,7 @@ export function QuranAudioPlayer({
             onClick={() => handleStepSurah(-1)}
             disabled={isPrevSurahDisabled}
             aria-label="Previous chapter"
-            title="Previous Surah"
+            data-mushaf-tip="Previous Surah"
           >
             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <rect x="2" y="3" width="2" height="10" rx="0.6" />
@@ -1028,7 +1877,7 @@ export function QuranAudioPlayer({
               onClick={() => handleStepAyah(-1)}
               disabled={isPrevAyahDisabled}
               aria-label="Previous ayah"
-              title="Previous Ayah"
+              data-mushaf-tip="Previous Ayah ([)"
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M7.6 3.5a.55.55 0 0 0-.84-.47L1.4 7.53a.55.55 0 0 0 0 .94l5.36 4.5a.55.55 0 0 0 .84-.47V3.5Z" />
@@ -1065,7 +1914,7 @@ export function QuranAudioPlayer({
               onClick={() => handleStepAyah(1)}
               disabled={isNextAyahDisabled}
               aria-label="Next ayah"
-              title="Next Ayah"
+              data-mushaf-tip="Next Ayah (])"
             >
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M1.6 3.5a.55.55 0 0 1 .84-.47l5.36 4.5a.55.55 0 0 1 0 .94l-5.36 4.5a.55.55 0 0 1-.84-.47V3.5Z" />
@@ -1080,7 +1929,7 @@ export function QuranAudioPlayer({
             onClick={() => handleStepSurah(1)}
             disabled={isNextSurahDisabled}
             aria-label="Next chapter"
-            title="Next Surah"
+            data-mushaf-tip="Next Surah"
           >
             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M2.5 3.3a.6.6 0 0 1 .9-.52l7.8 4.7a.6.6 0 0 1 0 1.04l-7.8 4.7a.6.6 0 0 1-.9-.52V3.3Z" />
@@ -1110,7 +1959,7 @@ export function QuranAudioPlayer({
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
             aria-label="Playback speed"
-            title="Playback speed"
+            data-mushaf-tip="Playback speed"
           >
             {SPEED_OPTIONS.map((val) => (
               <option key={val} value={val}>
@@ -1127,7 +1976,7 @@ export function QuranAudioPlayer({
               setRangeOpen((prev) => !prev)
             }}
             aria-expanded={rangeOpen}
-            title="Play a Surah-to-Surah or Ayah-to-Ayah range"
+            data-mushaf-tip="Play a Surah-to-Surah or Ayah-to-Ayah range"
           >
             {formatRangeChipLabel(range)}
           </button>
@@ -1140,7 +1989,7 @@ export function QuranAudioPlayer({
                 const idx = REPEAT_OPTIONS.findIndex((o) => o.value === repeatMode)
                 setRepeatMode(REPEAT_OPTIONS[(idx + 1) % REPEAT_OPTIONS.length].value)
               }}
-              title="Repeat current ayah"
+              data-mushaf-tip="Repeat current ayah"
               aria-label={`Repeat ayah: ${repeatMode}`}
             >
               Repeat {REPEAT_OPTIONS.find((o) => o.value === repeatMode)?.label}
@@ -1151,7 +2000,7 @@ export function QuranAudioPlayer({
               className={cn('qap-chip-btn', autoPlayNext && 'is-active')}
               onClick={() => setAutoPlayNext((prev) => !prev)}
               aria-pressed={autoPlayNext}
-              title="Auto-play next surah"
+              data-mushaf-tip="Auto-play next surah"
             >
               Auto-next
             </button>
@@ -1164,24 +2013,36 @@ export function QuranAudioPlayer({
               target="_blank"
               rel="noopener noreferrer"
               download={`surah-${String(surahNumber).padStart(3, '0')}.mp3`}
-              title="Download current surah MP3"
+              data-mushaf-tip="Download current surah MP3"
               aria-label="Download current surah MP3"
             >
               ↓ MP3
             </a>
           )}
 
-          <button
-            type="button"
-            className="qap-icon-btn qap-close-btn"
-            onClick={handleClose}
-            aria-label="Close audio player"
-            title="Close player"
-          >
-            ✕
-          </button>
+          {!alwaysVisible && (
+            <button
+              type="button"
+              className="qap-icon-btn qap-close-btn"
+              onClick={handleClose}
+              aria-label="Close audio player"
+              data-mushaf-tip="Close player"
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
+
+      {hoverTip && (
+        <div
+          className="mushaf-hover-tooltip"
+          style={{ left: hoverTip.x, top: hoverTip.y }}
+          role="tooltip"
+        >
+          {hoverTip.text}
+        </div>
+      )}
     </section>
   )
 }

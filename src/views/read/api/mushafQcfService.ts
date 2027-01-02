@@ -1,3 +1,4 @@
+import { mediaUrl } from '@/configs/media.config'
 import { clampMushafPage, getSurahByNumber } from '../mushafCatalog'
 
 export interface QcfWord {
@@ -41,15 +42,61 @@ export interface QcfPageData {
   rows: QcfPageRow[]
 }
 
-const QURAN_COM_BASE = 'https://api.quran.com/api/v4'
-const QCF_V2_FONT_BASE = 'https://verses.quran.foundation/fonts/quran/hafs/v2/woff2'
+const QURAN_COM_QDC_BASE = 'https://api.qurancdn.com/api/qdc'
+const LOCAL_QCF_V2_FONT_BASE = mediaUrl('fonts/qcf-v2')
+const CDN_QCF_V2_FONT_BASE = 'https://verses.quran.foundation/fonts/quran/hafs/v2/woff2'
+// v2 key invalidates cached pages previously fetched from api.quran.com/api/v4
+// (which ignored `mushaf=1` and returned v1 pagination/line numbers for QCF v2 fonts).
+const QCF_PAGE_STORAGE_PREFIX = 'qb_qcf_p_v2:'
+const QCF_PAGE_TTL_MS = 1000 * 60 * 60 * 24 * 7 // 7 days
 
 const pageDataCache = new Map<number, Promise<QcfPageData>>()
 const fontLoadCache = new Map<number, Promise<string>>()
 
+function readCachedQcfPage(pageNumber: number): QcfPageData | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(`${QCF_PAGE_STORAGE_PREFIX}${pageNumber}`)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { ts?: number; data?: QcfPageData }
+    if (
+      parsed &&
+      typeof parsed.ts === 'number' &&
+      Date.now() - parsed.ts < QCF_PAGE_TTL_MS &&
+      parsed.data &&
+      Array.isArray(parsed.data.rows)
+    ) {
+      return parsed.data
+    }
+  } catch {
+    // Ignore storage read errors / corrupted cache entries
+  }
+  return null
+}
+
+function writeCachedQcfPage(pageNumber: number, data: QcfPageData): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(
+      `${QCF_PAGE_STORAGE_PREFIX}${pageNumber}`,
+      JSON.stringify({ ts: Date.now(), data }),
+    )
+  } catch {
+    // Ignore storage quota errors (in-memory cache still holds the page)
+  }
+}
+
 export function getQcfFontFamily(pageNumber: number): string {
   const safe = clampMushafPage(pageNumber)
   return `QCF_V2_P${String(safe).padStart(3, '0')}`
+}
+
+async function tryLoadFontUrl(family: string, url: string): Promise<void> {
+  const face = new FontFace(family, `url("${url}") format("woff2")`, {
+    display: 'block',
+  })
+  const loaded = await face.load()
+  document.fonts.add(loaded)
 }
 
 export function loadQcfPageFont(pageNumber: number): Promise<string> {
@@ -58,17 +105,18 @@ export function loadQcfPageFont(pageNumber: number): Promise<string> {
   if (existing) return existing
 
   const family = getQcfFontFamily(safe)
-  const url = `${QCF_V2_FONT_BASE}/p${safe}.woff2`
+  const localUrl = `${LOCAL_QCF_V2_FONT_BASE}/p${safe}.woff2`
+  const cdnUrl = `${CDN_QCF_V2_FONT_BASE}/p${safe}.woff2`
 
   const promise = (async () => {
     if (typeof document === 'undefined' || typeof FontFace === 'undefined') {
       return family
     }
-    const face = new FontFace(family, `url("${url}") format("woff2")`, {
-      display: 'block',
-    })
-    const loaded = await face.load()
-    document.fonts.add(loaded)
+    try {
+      await tryLoadFontUrl(family, localUrl)
+    } catch {
+      await tryLoadFontUrl(family, cdnUrl)
+    }
     return family
   })().catch((err) => {
     fontLoadCache.delete(safe)
@@ -84,6 +132,7 @@ interface RawWord {
   position: number
   code_v2?: string
   line_number: number
+  v2_page?: number
   char_type_name: string
 }
 
@@ -137,6 +186,8 @@ function buildRowsFromVerses(pageNumber: number, verses: RawVerse[]): QcfPageRow
       const isWord = w.char_type_name === 'word'
       const wordIdx = isWord ? wordCounter : null
       if (isWord) wordCounter += 1
+      // Never render a glyph whose QCF v2 page doesn't match the loaded p{N}.woff2 font.
+      if (typeof w.v2_page === 'number' && w.v2_page !== pageNumber) continue
 
       const bucket = lineWords.get(w.line_number) ?? []
       bucket.push({
@@ -204,7 +255,14 @@ export function fetchQcfPageData(pageNumber: number): Promise<QcfPageData> {
   const existing = pageDataCache.get(safe)
   if (existing) return existing
 
-  const url = `${QURAN_COM_BASE}/verses/by_page/${safe}?words=true&word_fields=code_v2,line_number,position&per_page=50`
+  const stored = readCachedQcfPage(safe)
+  if (stored) {
+    const resolved = Promise.resolve(stored)
+    pageDataCache.set(safe, resolved)
+    return resolved
+  }
+
+  const url = `${QURAN_COM_QDC_BASE}/verses/by_page/${safe}?words=true&word_fields=code_v2,line_number,v2_page,position&mushaf=1&per_page=50`
 
   const promise = (async () => {
     const controller = new AbortController()
@@ -214,12 +272,16 @@ export function fetchQcfPageData(pageNumber: number): Promise<QcfPageData> {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const payload = (await res.json()) as { verses?: RawVerse[] }
       const verses = payload.verses ?? []
-      return {
+      const data: QcfPageData = {
         pageNumber: safe,
         fontFamily: getQcfFontFamily(safe),
         isOpeningPage: safe <= 2,
         rows: buildRowsFromVerses(safe, verses),
       }
+      if (data.rows.length > 0) {
+        writeCachedQcfPage(safe, data)
+      }
+      return data
     } finally {
       window.clearTimeout(timer)
     }

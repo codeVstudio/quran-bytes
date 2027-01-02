@@ -8,6 +8,55 @@ export interface ActiveWordHighlight {
   totalWords?: number
 }
 
+export interface WordRef {
+  surahNumber: number
+  ayahNumber: number
+  /** 0-based word index aligned with Quran.com Hafs recitation segments */
+  wordIdx: number
+  /** Hafs verse key e.g. "2:255" */
+  verseKey: string
+}
+
+export interface WordSelectionRange {
+  from: WordRef
+  to: WordRef
+}
+
+export function compareWordRefs(a: WordRef, b: WordRef): number {
+  if (a.surahNumber !== b.surahNumber) return a.surahNumber - b.surahNumber
+  if (a.ayahNumber !== b.ayahNumber) return a.ayahNumber - b.ayahNumber
+  return a.wordIdx - b.wordIdx
+}
+
+export function normalizeWordRange(a: WordRef, b: WordRef): WordSelectionRange {
+  return compareWordRefs(a, b) <= 0 ? { from: a, to: b } : { from: b, to: a }
+}
+
+export function isWordInSelectionRange(
+  verseKey: string,
+  wordIdx: number | null,
+  range: WordSelectionRange | null | undefined,
+): boolean {
+  if (!range || wordIdx === null) return false
+  const [sStr, aStr] = verseKey.split(':')
+  const surahNumber = Number(sStr)
+  const ayahNumber = Number(aStr)
+  if (!surahNumber || !ayahNumber) return false
+  const ref: WordRef = { surahNumber, ayahNumber, wordIdx, verseKey }
+  return compareWordRefs(ref, range.from) >= 0 && compareWordRefs(ref, range.to) <= 0
+}
+
+export function formatWordRangeLabel(range: WordSelectionRange): string {
+  const { from, to } = range
+  if (from.verseKey === to.verseKey) {
+    if (from.wordIdx === to.wordIdx) {
+      return `${from.verseKey} · word ${from.wordIdx + 1}`
+    }
+    return `${from.verseKey} · words ${from.wordIdx + 1}–${to.wordIdx + 1}`
+  }
+  return `${from.verseKey} (w${from.wordIdx + 1}) – ${to.verseKey} (w${to.wordIdx + 1})`
+}
+
 export interface ArabicWordToken {
   text: string
   wordIdx: number | null

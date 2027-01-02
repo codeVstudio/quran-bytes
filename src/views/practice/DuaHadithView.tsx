@@ -157,9 +157,9 @@ export function DuaHadithView() {
             <span>Back to Categories</span>
           </button>
         ) : (
-          <Link to="/get-started" className={backPillClass}>
-            <span aria-hidden="true">←</span>
-            <span>Back to Explore</span>
+          <Link to="/get-started" className="mushaf-back-btn" aria-label="Back to Explore">
+            <span className="mushaf-back-arrow" aria-hidden="true">←</span>
+            <span className="mushaf-back-label">Back to Explore</span>
           </Link>
         )}
         <Link to="/zikr" className="topbar-secondary-link">

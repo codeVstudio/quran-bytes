@@ -32,16 +32,6 @@ const navigationConfig: NavigationTree[] = [
     subMenu: [],
   },
   {
-    key: 'yassarnalQuran',
-    path: '/yassarnal-quran',
-    title: 'Yassarnal Quran',
-    translateKey: 'nav.yassarnal',
-    icon: 'explore',
-    type: 'item',
-    authority: [],
-    subMenu: [],
-  },
-  {
     key: 'prophets',
     path: '/prophets',
     title: 'Prophets',

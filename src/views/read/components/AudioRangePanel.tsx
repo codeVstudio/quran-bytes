@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/utils/classNames'
 import { getSurahByNumber, MUSHAF_SURAHS } from '../mushafCatalog'
+import ThemedSelect from './ThemedSelect'
 
 export type AudioRangeConfig =
   | { kind: 'none' }
@@ -9,8 +10,10 @@ export type AudioRangeConfig =
       kind: 'ayah'
       fromSurah: number
       fromAyah: number
+      fromWordIdx?: number
       toSurah: number
       toAyah: number
+      toWordIdx?: number
       loop: boolean
     }
 
@@ -33,10 +36,23 @@ export function formatRangeChipLabel(range: AudioRangeConfig): string {
     return range.loop ? `↻ ${label}` : label
   }
   if (range.kind === 'ayah') {
-    const label =
-      range.fromSurah === range.toSurah && range.fromAyah === range.toAyah
-        ? `${range.fromSurah}:${range.fromAyah}`
-        : `${range.fromSurah}:${range.fromAyah}–${range.toSurah}:${range.toAyah}`
+    const hasWords = range.fromWordIdx !== undefined || range.toWordIdx !== undefined
+    let label: string
+    if (hasWords) {
+      const fw = (range.fromWordIdx ?? 0) + 1
+      const tw = (range.toWordIdx ?? 0) + 1
+      label =
+        range.fromSurah === range.toSurah && range.fromAyah === range.toAyah
+          ? fw === tw
+            ? `${range.fromSurah}:${range.fromAyah} (w${fw})`
+            : `${range.fromSurah}:${range.fromAyah} (w${fw}–${tw})`
+          : `${range.fromSurah}:${range.fromAyah} w${fw}–${range.toSurah}:${range.toAyah} w${tw}`
+    } else {
+      label =
+        range.fromSurah === range.toSurah && range.fromAyah === range.toAyah
+          ? `${range.fromSurah}:${range.fromAyah}`
+          : `${range.fromSurah}:${range.fromAyah}–${range.toSurah}:${range.toAyah}`
+    }
     return range.loop ? `↻ ${label}` : label
   }
   return 'Range'
@@ -85,10 +101,23 @@ export function AudioRangePanel({
   const [loop, setLoop] = useState<boolean>(() =>
     range.kind === 'none' ? false : range.loop,
   )
+  const [openMenu, setOpenMenu] = useState<'from' | 'to' | null>(null)
+  const openMenuRef = useRef<'from' | 'to' | null>(null)
+  openMenuRef.current = openMenu
+
+  const surahOptions = useMemo(
+    () =>
+      MUSHAF_SURAHS.map((s) => ({
+        value: String(s.number),
+        label: `${s.number}. ${s.englishName}`,
+      })),
+    [],
+  )
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (openMenuRef.current) return
         e.stopPropagation()
         onClose()
       }
@@ -158,43 +187,37 @@ export function AudioRangePanel({
       onSubmit={handleApply}
     >
       <div className="qap-range-head">
-        <div>
-          <p className="reciter-picker-kicker">Playback Range</p>
-          <p className="reciter-picker-sub">
-            {tab === 'surah'
-              ? 'Play from one surah to another'
-              : 'Play from one ayah to another (works across surahs)'}
-          </p>
+        <div className="qap-range-head-left">
+          <p className="reciter-picker-kicker">Range</p>
+          <div className="qap-range-tabs" role="tablist" aria-label="Range mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'surah'}
+              className={cn('reciter-tab-btn qap-range-tab', tab === 'surah' && 'is-active')}
+              onClick={() => setTab('surah')}
+            >
+              Surah
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'ayah'}
+              className={cn('reciter-tab-btn qap-range-tab', tab === 'ayah' && 'is-active')}
+              onClick={() => setTab('ayah')}
+            >
+              Ayah
+            </button>
+          </div>
         </div>
 
         <button
           type="button"
-          className="mini-action-btn"
+          className="mini-action-btn qap-range-close"
           onClick={onClose}
           aria-label="Close range panel"
         >
-          Close
-        </button>
-      </div>
-
-      <div className="qap-range-tabs" role="tablist" aria-label="Range mode">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'surah'}
-          className={cn('reciter-tab-btn', tab === 'surah' && 'is-active')}
-          onClick={() => setTab('surah')}
-        >
-          Surah → Surah
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'ayah'}
-          className={cn('reciter-tab-btn', tab === 'ayah' && 'is-active')}
-          onClick={() => setTab('ayah')}
-        >
-          Ayah → Ayah
+          ✕
         </button>
       </div>
 
@@ -202,18 +225,16 @@ export function AudioRangePanel({
         <div className="qap-range-field">
           <label htmlFor="qap-range-from-surah">From</label>
           <div className="qap-range-inputs">
-            <select
+            <ThemedSelect
               id="qap-range-from-surah"
-              className="editorial-select qap-range-select"
-              value={fromSurah}
-              onChange={(e) => handleFromSurahChange(Number(e.target.value))}
-            >
-              {MUSHAF_SURAHS.map((s) => (
-                <option key={`rf-${s.number}`} value={s.number}>
-                  {s.number}. {s.englishName}
-                </option>
-              ))}
-            </select>
+              value={String(fromSurah)}
+              options={surahOptions}
+              isOpen={openMenu === 'from'}
+              onOpenChange={(open) => setOpenMenu(open ? 'from' : null)}
+              onChange={(val) => handleFromSurahChange(Number(val))}
+              ariaLabel="Starting surah"
+              direction="up"
+            />
 
             {tab === 'ayah' && (
               <div className="qap-range-ayah-wrap">
@@ -242,18 +263,16 @@ export function AudioRangePanel({
         <div className="qap-range-field">
           <label htmlFor="qap-range-to-surah">To</label>
           <div className="qap-range-inputs">
-            <select
+            <ThemedSelect
               id="qap-range-to-surah"
-              className="editorial-select qap-range-select"
-              value={toSurah}
-              onChange={(e) => handleToSurahChange(Number(e.target.value))}
-            >
-              {MUSHAF_SURAHS.map((s) => (
-                <option key={`rt-${s.number}`} value={s.number}>
-                  {s.number}. {s.englishName}
-                </option>
-              ))}
-            </select>
+              value={String(toSurah)}
+              options={surahOptions}
+              isOpen={openMenu === 'to'}
+              onOpenChange={(open) => setOpenMenu(open ? 'to' : null)}
+              onChange={(val) => handleToSurahChange(Number(val))}
+              ariaLabel="Ending surah"
+              direction="up"
+            />
 
             {tab === 'ayah' && (
               <div className="qap-range-ayah-wrap">

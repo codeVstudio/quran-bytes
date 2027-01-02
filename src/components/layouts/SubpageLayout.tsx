@@ -12,6 +12,16 @@ export interface SubpageLayoutProps {
   children: ReactNode
 }
 
+const EXCLUDED_PATTERN_PATHS = new Set([
+  '/',
+  '/get-started',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/forgot_password',
+  '/auth/callback',
+])
+
 export function SubpageLayout({
   shellClassName,
   containerClassName,
@@ -20,14 +30,21 @@ export function SubpageLayout({
   children,
 }: SubpageLayoutProps) {
   const { pathname } = useLocation()
+  const normalizedPath = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/'
   const isImmersive = hideFooter ?? isExploreWorkspacePath(pathname)
   const showFooter = pathname === '/' && !isImmersive
+  const showPatternBg = !EXCLUDED_PATTERN_PATHS.has(normalizedPath)
 
   return (
     <div className="subpage-page">
       <main
         id="main"
-        className={cn('subpage-shell', isImmersive && 'is-immersive-shell', shellClassName)}
+        className={cn(
+          'subpage-shell',
+          isImmersive && 'is-immersive-shell',
+          showPatternBg && 'has-geometric-pattern',
+          shellClassName,
+        )}
       >
         {backdrop}
         <div className={cn('subpage-container', containerClassName)}>

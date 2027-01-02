@@ -2,8 +2,17 @@
    bottom page medallions, and circular side arrows from readMushaf.css */
 .yassarnal-reader-shell .mushaf-page-slot,
 .yassarnal-reader-shell .mushaf-single-slot {
+  aspect-ratio: 815 / 1141;
   min-width: 0;
   min-height: 0;
+}
+
+.yassarnal-reader-shell .mushaf-desk.is-spread-mode .mushaf-cover {
+  width: min(100%, 1060px, max(680px, calc((100dvh - 135px) * 1.43)));
+}
+
+.yassarnal-reader-shell .mushaf-calligraphy-wrap {
+  padding: clamp(2px, 0.35vh, 5px) clamp(2px, 0.45%, 6px);
 }
 
 .yassarnal-reader-shell .mushaf-sheet {
@@ -32,13 +41,14 @@
   text-align: center;
 }
 
-/* Transparent PNG pages sit directly on the Mushaf parchment with zero box seam */
+/* Darken only the muted midtone English notes while keeping black Arabic ink & backgrounds unchanged */
 .yassarnal-reader-shell .mushaf-page-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center;
-  mix-blend-mode: normal;
+  mix-blend-mode: multiply;
+  filter: url(#yassarnal-english-boost);
 }
 
 /* Mobile / Phone: edge-to-edge single page with invisible left/right tap zones */
@@ -69,10 +79,14 @@
   }
 
   .yassarnal-reader-shell .mushaf-desk.is-single-mode .mushaf-cover {
-    width: min(100%, calc((100dvh - 140px) * 0.62), 560px);
+    width: min(100%, calc((100dvh - 140px) * 0.714), 560px);
   }
 
   .yassarnal-reader-shell.is-focus-mode .mushaf-desk.is-single-mode .mushaf-cover {
-    width: min(100%, calc((100dvh - 36px) * 0.62), 600px);
+    width: min(100%, calc((100dvh - 36px) * 0.714), 600px);
   }
+}
+
+.yassarnal-settings-panel {
+  width: min(268px, calc(100vw - 32px));
 }

@@ -120,10 +120,11 @@ export function QuranTranslationView() {
       <div className="subpage-topbar">
           <Link
             to="/get-started"
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white"
+            className="mushaf-back-btn"
+            aria-label="Back to Explore"
           >
-            <span aria-hidden="true">←</span>
-            <span>Back to Explore</span>
+            <span className="mushaf-back-arrow" aria-hidden="true">←</span>
+            <span className="mushaf-back-label">Back to Explore</span>
           </Link>
           <Link to={`/read?surah=${surahNumber}`} className="topbar-secondary-link">
             Distraction-Free Reader ↗
