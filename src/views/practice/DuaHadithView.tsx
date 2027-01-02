@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import type { DuaHadithCategory, DuaHadithTopic } from '@/@types/quran'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import type { DuaHadithCategory, DuaHadithEntry, DuaHadithTopic } from '@/@types/quran'
 import SubpageLayout from '@/components/layouts/SubpageLayout'
 import { DUA_HADITH_CATALOG } from '@/data/duaHadithCatalog'
+import { completeReadingSession } from '@/services/readingTrackerApi'
 import { useAppDispatch, useAppSelector } from '@/store/hook'
 import { toggleEntryBookmark } from '@/store/slices/base/studySlice'
 import { cn } from '@/utils/classNames'
+import {
+  QURAN_RECITERS,
+  getQuranAudioTracksForItem,
+  useQuranAudioPlayer,
+} from '@/views/memorize/quranAudioHelper'
 
 const TOPICS: DuaHadithTopic[] = [
   'Forgiveness and Repentance',
@@ -30,8 +36,12 @@ const TOPICS: DuaHadithTopic[] = [
 ]
 
 export function DuaHadithView() {
+  const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const bookmarkedIds = useAppSelector((state) => state.study.bookmarkedEntries)
+  const signedIn = useAppSelector((state) => state.auth.signedIn)
+  const userEmail = useAppSelector((state) => state.auth.user?.email)
+  const userId = signedIn ? userEmail || 'authenticated-user' : ''
   const { key: locationKey } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const rawCategory = searchParams.get('category')
@@ -46,6 +56,33 @@ export function DuaHadithView() {
   const [selectedTopic, setSelectedTopic] = useState<DuaHadithTopic | null>(null)
   const [search, setSearch] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [completedIds, setCompletedIds] = useState<Record<string, boolean>>({})
+  const [trackerNotice, setTrackerNotice] = useState<string | null>(null)
+  const { playingId, reciter, setReciter, toggleItem: toggleAudio } = useQuranAudioPlayer()
+
+  const handleMarkCompleted = async (item: DuaHadithEntry) => {
+    if (!signedIn) {
+      navigate('/login', { state: { from: { pathname: '/duas' } } })
+      return
+    }
+    try {
+      const res = await completeReadingSession(userId, {
+        content_id: item.id,
+        content_title: item.title,
+        content_category: item.topic,
+        content_type: 'dua',
+      })
+      setCompletedIds((prev) => ({ ...prev, [item.id]: true }))
+      setTrackerNotice(
+        res.deduplicated
+          ? `"${item.title}" was already recorded just now.`
+          : `Marked "${item.title}" as completed ✓`,
+      )
+      setTimeout(() => setTrackerNotice(null), 3500)
+    } catch {
+      setTrackerNotice('Could not save completion. Please try again.')
+    }
+  }
 
   useEffect(() => {
     setCategoryFilter(urlCategory)
@@ -137,6 +174,111 @@ export function DuaHadithView() {
   const backPillClass =
     'inline-flex h-9 items-center gap-2 rounded-full border border-[#103727]/15 bg-white/85 px-4 text-sm font-medium text-[#103727] shadow-sm transition-all hover:bg-white'
 
+  const renderDuaCard = (item: DuaHadithEntry, index: number) => {
+    const saved = bookmarkedIds.includes(item.id)
+    const hasAudio = getQuranAudioTracksForItem(item, reciter).length > 0
+    const isPlaying = playingId === item.id
+    return (
+      <li
+        key={item.id}
+        className="dua-card"
+        style={{
+          cursor: hasAudio ? 'pointer' : undefined,
+          borderColor: isPlaying ? 'rgba(15, 61, 46, 0.55)' : undefined,
+        }}
+        onClick={hasAudio ? () => toggleAudio(item.id, item) : undefined}
+      >
+        <div className="ayah-card-meta">
+          <span className="ayah-ref-pill">
+            {index + 1}. {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
+          </span>
+          <div className="ayah-card-actions">
+            {hasAudio && (
+              <button
+                type="button"
+                className={cn('mini-action-btn', isPlaying && 'is-saved')}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  toggleAudio(item.id, item)
+                }}
+                aria-pressed={isPlaying}
+              >
+                {isPlaying ? '❚❚ Pause' : '▶ Listen'}
+              </button>
+            )}
+            <button
+              type="button"
+              className="mini-action-btn"
+              onClick={(e) => {
+                e.stopPropagation()
+                void handleCopy(
+                  item.id,
+                  item.title,
+                  item.arabic,
+                  item.translation,
+                  item.source,
+                )
+              }}
+            >
+              {copiedId === item.id ? 'Copied' : 'Copy'}
+            </button>
+            <button
+              type="button"
+              className={cn('mini-action-btn', saved && 'is-saved')}
+              onClick={(e) => {
+                e.stopPropagation()
+                dispatch(toggleEntryBookmark(item.id))
+              }}
+              aria-pressed={saved}
+            >
+              {saved ? 'Saved' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className={cn('mini-action-btn', completedIds[item.id] && 'is-saved')}
+              onClick={(e) => {
+                e.stopPropagation()
+                void handleMarkCompleted(item)
+              }}
+              title="Record completed reading in My Reading Journey"
+            >
+              {completedIds[item.id] ? 'Completed ✓' : 'Mark as Completed ✓'}
+            </button>
+          </div>
+        </div>
+
+        <h2 className="dua-card-title">{item.title}</h2>
+        <p className="arabic dua-card-arabic" lang="ar" dir="rtl">
+          {item.arabic}
+        </p>
+        <p className="dua-card-translit">{item.transliteration}</p>
+        <p className="dua-card-translation">{item.translation}</p>
+
+        <div className="dua-card-footer">
+          <span className="source-label">
+            {item.source}
+            {hasAudio ? ' · Tap card to listen' : ''}
+            {item.sourceUrl && (
+              <>
+                {' · '}
+                <a
+                  href={item.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  style={{ color: 'var(--green)', textDecoration: 'underline' }}
+                >
+                  Source ↗
+                </a>
+              </>
+            )}
+          </span>
+          <span className="authenticity-tag">{item.authenticity}</span>
+        </div>
+      </li>
+    )
+  }
+
   return (
     <SubpageLayout shellClassName="dua-hadith-shell" hideFooter>
       <div className="subpage-topbar">
@@ -162,10 +304,36 @@ export function DuaHadithView() {
             <span className="mushaf-back-label">Back to Explore</span>
           </Link>
         )}
-        <Link to="/zikr" className="topbar-secondary-link">
-          Open Zikr ↗
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <Link to="/reading-tracker" className="topbar-secondary-link">
+            My Reading Tracker ↗
+          </Link>
+          <Link to="/memorize/duas" className="topbar-secondary-link">
+            Memorize Duas ↗
+          </Link>
+          <Link to="/zikr" className="topbar-secondary-link">
+            Open Zikr ↗
+          </Link>
+        </div>
       </div>
+
+      {trackerNotice && (
+        <div
+          role="status"
+          style={{
+            marginBottom: 12,
+            padding: '10px 16px',
+            borderRadius: 12,
+            background: 'rgba(15, 61, 46, 0.08)',
+            border: '1px solid rgba(15, 61, 46, 0.2)',
+            color: '#0f3d2e',
+            fontSize: '0.88rem',
+            fontWeight: 500,
+          }}
+        >
+          {trackerNotice}
+        </div>
+      )}
 
       <header className="tool-header">
         <div>
@@ -213,6 +381,20 @@ export function DuaHadithView() {
               }}
             >
               {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="pill-toggle-group" role="group" aria-label="Qur'an reciter">
+          {QURAN_RECITERS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={cn('pill-btn', reciter === r.id && 'is-active')}
+              onClick={() => setReciter(r.id)}
+              title={`Reciter: ${r.label}`}
+            >
+              {r.shortLabel}
             </button>
           ))}
         </div>
@@ -291,56 +473,8 @@ export function DuaHadithView() {
                   <p className="tool-status-banner">
                     Matching Duas ({filteredItems.length})
                   </p>
-                  <ul className="dua-grid">
-                    {filteredItems.map((item) => {
-                      const saved = bookmarkedIds.includes(item.id)
-                      return (
-                        <li key={item.id} className="dua-card">
-                          <div className="ayah-card-meta">
-                            <span className="ayah-ref-pill">
-                              {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
-                            </span>
-                            <div className="ayah-card-actions">
-                              <button
-                                type="button"
-                                className="mini-action-btn"
-                                onClick={() =>
-                                  void handleCopy(
-                                    item.id,
-                                    item.title,
-                                    item.arabic,
-                                    item.translation,
-                                    item.source,
-                                  )
-                                }
-                              >
-                                {copiedId === item.id ? 'Copied' : 'Copy'}
-                              </button>
-                              <button
-                                type="button"
-                                className={cn('mini-action-btn', saved && 'is-saved')}
-                                onClick={() => dispatch(toggleEntryBookmark(item.id))}
-                                aria-pressed={saved}
-                              >
-                                {saved ? 'Saved' : 'Save'}
-                              </button>
-                            </div>
-                          </div>
-
-                          <h2 className="dua-card-title">{item.title}</h2>
-                          <p className="arabic dua-card-arabic" lang="ar" dir="rtl">
-                            {item.arabic}
-                          </p>
-                          <p className="dua-card-translit">{item.transliteration}</p>
-                          <p className="dua-card-translation">{item.translation}</p>
-
-                          <div className="dua-card-footer">
-                            <span className="source-label">{item.source}</span>
-                            <span className="authenticity-tag">{item.authenticity}</span>
-                          </div>
-                        </li>
-                      )
-                    })}
+                  <ul className="dua-grid" style={{ gridTemplateColumns: '1fr' }}>
+                    {filteredItems.map(renderDuaCard)}
                   </ul>
                 </section>
               )}
@@ -363,56 +497,8 @@ export function DuaHadithView() {
           </button>
         </div>
       ) : (
-        <ul className="dua-grid">
-          {filteredItems.map((item) => {
-            const saved = bookmarkedIds.includes(item.id)
-            return (
-              <li key={item.id} className="dua-card">
-                <div className="ayah-card-meta">
-                  <span className="ayah-ref-pill">
-                    {item.category === 'dua' ? 'Dua' : 'Hadith'} · {item.topic}
-                  </span>
-                  <div className="ayah-card-actions">
-                    <button
-                      type="button"
-                      className="mini-action-btn"
-                      onClick={() =>
-                        void handleCopy(
-                          item.id,
-                          item.title,
-                          item.arabic,
-                          item.translation,
-                          item.source,
-                        )
-                      }
-                    >
-                      {copiedId === item.id ? 'Copied' : 'Copy'}
-                    </button>
-                    <button
-                      type="button"
-                      className={cn('mini-action-btn', saved && 'is-saved')}
-                      onClick={() => dispatch(toggleEntryBookmark(item.id))}
-                      aria-pressed={saved}
-                    >
-                      {saved ? 'Saved' : 'Save'}
-                    </button>
-                  </div>
-                </div>
-
-                <h2 className="dua-card-title">{item.title}</h2>
-                <p className="arabic dua-card-arabic" lang="ar" dir="rtl">
-                  {item.arabic}
-                </p>
-                <p className="dua-card-translit">{item.transliteration}</p>
-                <p className="dua-card-translation">{item.translation}</p>
-
-                <div className="dua-card-footer">
-                  <span className="source-label">{item.source}</span>
-                  <span className="authenticity-tag">{item.authenticity}</span>
-                </div>
-              </li>
-            )
-          })}
+        <ul className="dua-grid" style={{ gridTemplateColumns: '1fr' }}>
+          {filteredItems.map(renderDuaCard)}
         </ul>
       )}
     </SubpageLayout>

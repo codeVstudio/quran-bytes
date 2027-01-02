@@ -1,0 +1,600 @@
+/* ==========================================================================
+   Quran Bytes — Personal Dua & Zikr Reading Journey Styles
+   Parchment (#f5f1e6 / #fcfaf4), sage (#e5ece4 / #b7cfc0 / #5c8a72),
+   dark forest green (#103727). Responsive desktop, tablet & mobile.
+   ========================================================================== */
+
+.tracker-sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 55, 39, 0.14);
+  background: rgba(252, 250, 244, 0.9);
+  color: #2f5745;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.tracker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #3d7a5b;
+}
+
+.tracker-dot.is-local {
+  background: #9d7b38;
+}
+
+/* 6 Summary Cards */
+.tracker-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.tracker-stat-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 55, 39, 0.13);
+  background: #fcfaf4;
+  box-shadow: 0 3px 14px rgba(16, 55, 39, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tracker-stat-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #466153;
+}
+
+.tracker-stat-value {
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #103727;
+}
+
+.tracker-stat-sub {
+  font-size: 0.8rem;
+  color: #546b5f;
+}
+
+/* Prominent Streak Card */
+.tracker-streak-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(16, 55, 39, 0.16);
+  background: linear-gradient(135deg, #f3f7f2 0%, #fcfaf4 65%);
+  box-shadow: 0 6px 22px rgba(16, 55, 39, 0.055);
+}
+
+.tracker-streak-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 20px;
+  border-right: 1px solid rgba(16, 55, 39, 0.1);
+}
+
+.tracker-flame-wrap {
+  width: 66px;
+  height: 66px;
+  flex: 0 0 auto;
+  border-radius: 18px;
+  background: #e1ece3;
+  color: #103727;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tracker-flame-wrap.is-active {
+  background: #103727;
+  color: #f4ebd2;
+}
+
+.tracker-flame-wrap svg {
+  width: 34px;
+  height: 34px;
+}
+
+.tracker-streak-number {
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 0.95;
+  color: #103727;
+}
+
+.tracker-streak-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f4434;
+}
+
+.tracker-streak-record {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: #4d6759;
+}
+
+.tracker-week-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tracker-week-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: #2f5745;
+  font-weight: 500;
+}
+
+.tracker-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tracker-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(16, 55, 39, 0.1);
+  background: #f6f3ea;
+  color: #4d6357;
+  font-size: 0.76rem;
+}
+
+.tracker-week-day.is-active {
+  background: #e1ede3;
+  border-color: rgba(16, 55, 39, 0.3);
+  color: #103727;
+  font-weight: 600;
+}
+
+.tracker-week-day.is-today {
+  outline: 2px solid rgba(16, 55, 39, 0.38);
+  outline-offset: -1px;
+}
+
+.tracker-week-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 55, 39, 0.08);
+  color: #5c7065;
+  font-size: 0.78rem;
+}
+
+.tracker-week-day.is-active .tracker-week-icon {
+  background: #103727;
+  color: #faf6e8;
+}
+
+/* Period Breakdown (Today / Month / Year) */
+.tracker-periods-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.tracker-period-card {
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 55, 39, 0.13);
+  background: #fcfaf4;
+}
+
+.tracker-period-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #103727;
+}
+
+.tracker-period-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(16, 55, 39, 0.1);
+  font-size: 0.88rem;
+  color: #2f473c;
+}
+
+.tracker-period-row:last-child {
+  border-bottom: none;
+}
+
+/* Section Card */
+.tracker-panel {
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(16, 55, 39, 0.14);
+  background: #fcfaf4;
+  box-shadow: 0 4px 18px rgba(16, 55, 39, 0.04);
+}
+
+.tracker-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tracker-panel-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #103727;
+}
+
+.tracker-nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracker-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 55, 39, 0.18);
+  background: #fcfaf4;
+  color: #103727;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.tracker-btn:hover {
+  background: #ffffff;
+  border-color: rgba(16, 55, 39, 0.36);
+}
+
+.tracker-btn-primary {
+  background: #103727;
+  border-color: #103727;
+  color: #faf7ef;
+}
+
+.tracker-btn-primary:hover {
+  background: #1a4d38;
+  border-color: #1a4d38;
+}
+
+.tracker-btn-danger {
+  color: #8c2d23;
+  border-color: rgba(140, 45, 35, 0.28);
+}
+
+.tracker-btn-danger:hover {
+  background: #fdf2f0;
+}
+
+/* Monthly Activity Calendar */
+.tracker-calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.tracker-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #4d6658;
+  text-transform: uppercase;
+}
+
+.tracker-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tracker-day-cell {
+  min-height: 62px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 55, 39, 0.1);
+  background: #f5f1e6;
+  color: #213d30;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.tracker-day-cell:hover {
+  transform: translateY(-1px);
+  border-color: rgba(16, 55, 39, 0.35);
+}
+
+.tracker-day-cell.is-empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.tracker-day-cell.lvl-1 {
+  background: #e2eee3;
+  border-color: rgba(16, 55, 39, 0.18);
+}
+
+.tracker-day-cell.lvl-2 {
+  background: #b9d4bf;
+  border-color: rgba(16, 55, 39, 0.28);
+}
+
+.tracker-day-cell.lvl-3 {
+  background: #1d513b;
+  border-color: #103727;
+  color: #faf7ef;
+}
+
+.tracker-day-cell.is-selected {
+  outline: 2px solid #103727;
+  outline-offset: 1px;
+}
+
+.tracker-day-cell.is-today .tracker-day-num {
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.tracker-day-num {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.tracker-day-count {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.tracker-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: #4a6255;
+}
+
+.tracker-legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(16, 55, 39, 0.16);
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.tracker-detail-card {
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 55, 39, 0.14);
+  background: #f6f3ea;
+}
+
+.tracker-detail-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.tracker-detail-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 55, 39, 0.1);
+  background: #fcfaf4;
+  font-size: 0.85rem;
+}
+
+/* History Filters & Chronological Accordions */
+.tracker-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.tracker-select,
+.tracker-date-input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 55, 39, 0.16);
+  background: #ffffff;
+  color: #103727;
+  font-size: 0.84rem;
+}
+
+.tracker-history-year {
+  margin-bottom: 18px;
+}
+
+.tracker-year-heading {
+  margin: 0 0 10px;
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #103727;
+}
+
+.tracker-accordion {
+  margin-bottom: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(16, 55, 39, 0.12);
+  background: #f8f5ec;
+  overflow: hidden;
+}
+
+.tracker-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: #103727;
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tracker-accordion-body {
+  padding: 0 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tracker-record-row {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 55, 39, 0.1);
+  background: #fcfaf4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.tracker-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tracker-status-pill.is-completed {
+  background: #e1ede3;
+  color: #103727;
+}
+
+.tracker-status-pill.is-in_progress {
+  background: #f5ebd2;
+  color: #70531a;
+}
+
+.tracker-status-pill.is-abandoned {
+  background: #f2e8e6;
+  color: #7c352d;
+}
+
+/* Auth / Empty states */
+.tracker-empty-card {
+  text-align: center;
+  padding: 44px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(16, 55, 39, 0.14);
+  background: #fcfaf4;
+}
+
+.tracker-empty-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif, 'Cormorant Garamond', 'Playfair Display', Georgia, serif);
+  font-size: 1.7rem;
+  color: #103727;
+}
+
+.tracker-empty-card p {
+  margin: 0 auto 18px;
+  max-width: 48ch;
+  color: #3d5649;
+}
+
+@media (max-width: 960px) {
+  .tracker-streak-card,
+  .tracker-calendar-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tracker-streak-hero {
+    border-right: none;
+    padding-right: 0;
+    border-bottom: 1px solid rgba(16, 55, 39, 0.1);
+    padding-bottom: 16px;
+  }
+
+  .tracker-periods-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .tracker-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tracker-day-cell {
+    min-height: 48px;
+    padding: 4px;
+  }
+
+  .tracker-panel {
+    padding: 16px;
+  }
+}
